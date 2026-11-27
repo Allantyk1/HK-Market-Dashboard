@@ -1,17 +1,25 @@
-# This folder's GitHub repo is PUBLIC (GitHub Pages). Ignore EVERYTHING by
-# default and allow only the dashboard files, so code, spreadsheets, logs or
+# This folder's GitHub repo is PUBLIC for now (GitHub Pages). Ignore EVERYTHING by
+# default and allow only the shared dashboard files, so code, spreadsheets, logs or
 # anything personal can never be pushed by accident (even with "git add .").
+#
+# PERSONAL files stay blocked here on purpose:
+#   dashboard_data.json   (your HK holdings + P/L)  - publish_to_web.bat force-adds it
+#                          ONLY when PERSONAL_ON_WEB=1 and GitHub confirms the repo is private
+#   HK_Trade_Tracker.xlsx, hk_price_alerts.xlsx, *_state.json - never pushed
 *
 !.gitignore
 !.nojekyll
 !index.html
+!public.html
 !manifest.json
 !public_data.json
 !tracker.html
 !lookahead.html
 !hk_names.js
+!price_alerts.js
 !pick_tracker_data.json
 !dip_watch_data.json
 !vol_regime.json
+!strategy_test.json
 !history/
 !history/*.json

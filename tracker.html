@@ -105,6 +105,8 @@
   .setup{display:inline-block;font:600 10px var(--font-data);letter-spacing:.03em;border-radius:5px;padding:1px 6px;margin:1px 0;white-space:nowrap}
   .setup.sr{background:var(--amber);color:var(--bg);border:1px solid var(--amber)}
   .setup.nd{background:var(--red-soft);color:var(--red);border:1px solid var(--red)}
+  .setup.srx{background:transparent;color:var(--amber);border:1px dashed var(--amber)}
+  .setup-why{display:block;font:400 10.5px var(--font-body);color:var(--ink-faint);white-space:normal;max-width:190px}
   .t30tag{font:600 9.5px var(--font-data);color:var(--ink-dim);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px;white-space:nowrap}
   .score-tbl td.lbl{text-align:left;white-space:normal;font-family:var(--font-body);min-width:200px}
   .score-tbl .sub{display:block;font:400 11px var(--font-body);color:var(--ink-faint)}
@@ -129,6 +131,17 @@
   summary{cursor:pointer;color:var(--amber);font-weight:500;font-size:13px}
   .tip{position:fixed;z-index:20;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:12px var(--font-data);color:var(--ink);box-shadow:0 6px 20px rgba(0,0,0,.25);max-width:240px}
   .bar-cell{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+  /* rule scorecard stock lists (2026-11-21) */
+  .score-tbl tr.stk-row td{text-align:left;padding-top:0;white-space:normal}
+  .score-tbl details summary{cursor:pointer;font:500 12px var(--font-body);color:var(--ink-dim);padding:2px 0 6px}
+  .score-tbl details summary:hover{color:var(--amber)}
+  .score-tbl details summary:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+  .rule-stk{max-height:340px;max-width:1100px;overflow:auto;margin:0 0 8px;border:1px solid var(--line);border-radius:8px}
+  .rule-stk table{width:100%;min-width:720px}
+  .rule-stk th,.rule-stk td{font-size:12px}
+  .nowlist{max-width:1100px;font-size:12px;margin:0 0 8px}
+  .nowchips{display:inline-flex;flex-wrap:wrap;gap:4px;margin-left:6px;vertical-align:middle}
+  .nowchip{font:500 11px var(--font-data);padding:1px 7px;border-radius:999px;border:1px solid var(--line);background:var(--panel-2);color:var(--ink)}
   .mini{height:6px;border-radius:3px;background:var(--t4);display:inline-block}
   footer{margin-top:36px;color:var(--ink-faint);font-size:11.5px;max-width:90ch}
   @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -198,12 +211,52 @@
   .plan-sum{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--ink-dim);margin-top:10px}
   .plan-sum b{color:var(--ink)}
   tr.base td{color:var(--ink-dim);font-style:italic}
+  /* ---- ticker report card (2026-11-21): click any ticker on this page ---- */
+  [data-tk]{cursor:pointer}
+  [data-tk]:hover{text-decoration:underline;text-decoration-color:var(--amber);text-underline-offset:3px}
+  .pk[data-tk]:hover,.chip[data-tk]:hover{text-decoration:none;border-color:var(--amber);box-shadow:inset 0 0 0 1px var(--amber)}
+  #rcDlg{border:0;padding:0;background:transparent;max-width:min(680px,calc(100vw - 24px));width:100%;max-height:calc(100vh - 32px)}
+  #rcDlg::backdrop{background:rgba(5,10,20,.55)}
+  .rc{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:16px;max-height:calc(100vh - 32px);overflow:auto;padding:22px 24px 18px}
+  .rc-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+  .rc-tk{font:700 24px var(--font-data);letter-spacing:-.01em}
+  .rc-co{font-size:15px;color:var(--ink);margin-left:6px;font-weight:500}
+  .rc-sub{font-size:12px;color:var(--ink-dim);margin-top:3px}
+  .rc-x{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:10px;width:38px;height:38px;font-size:18px;cursor:pointer;flex:none}
+  .rc-hero{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;background:var(--panel-2);border-radius:12px;padding:14px 16px;margin:14px 0 6px}
+  .rc-big{font:700 34px var(--font-data);line-height:1}
+  .rc-big small{display:block;font:400 12px var(--font-body);color:var(--ink-dim);margin-top:5px}
+  .rc-pill{font:700 11px var(--font-data);border-radius:6px;padding:3px 8px;background:var(--panel);color:var(--ink-dim);letter-spacing:.04em}
+  .rc-pill.g{background:var(--green-soft);color:var(--green)} .rc-pill.r{background:var(--red-soft);color:var(--red)} .rc-pill.a{background:var(--amber-soft);color:var(--amber)}
+  .rc-h{font:700 11.5px var(--font-body);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-dim);margin:16px 0 4px}
+  .rc-grid{display:grid;grid-template-columns:1fr 1fr;column-gap:24px}
+  .rc-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line);font-size:13px}
+  .rc-row > span:first-child{color:var(--ink-dim)}
+  .rc-row b{font:600 13px var(--font-data);text-align:right}
+  .rc-row b.g,.rc-ck .g{color:var(--green)} .rc-row b.r,.rc-ck .r{color:var(--red)}
+  .rc-row i{font-style:normal;font-weight:400;color:var(--ink-dim);font-size:11.5px;margin-left:4px}
+  .rc-ck .rc-row{grid-column:1/-1}
+  .rc-note{font-size:11.5px;color:var(--ink-dim);margin-top:10px;line-height:1.5}
+  .rc-btn{font:600 12px var(--font-body);background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer}
+  .rc-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .rc-chart{background:var(--panel-2);border-radius:12px;padding:10px 12px 8px;margin:8px 0 4px}
+  .rc-chart-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .rc-rng{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:2px}
+  .rc-rng button{font:600 11px var(--font-data);background:none;border:0;color:var(--ink-dim);padding:4px 9px;border-radius:6px;cursor:pointer}
+  .rc-rng button[aria-pressed="true"]{background:var(--amber);color:var(--bg)}
+  .rc-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--ink-dim)}
+  .rc-legend i{display:inline-block;width:14px;height:0;border-top:2px solid;vertical-align:middle;margin-right:4px}
+  .rc-legend i.d{border-top-style:dashed}
+  .rc-read{font:500 11.5px var(--font-data);color:var(--ink);min-height:16px;margin-bottom:4px}
+  .rc-svg{display:block;max-width:100%;height:auto;touch-action:pan-y}
+  .rc-ax{font:10px var(--font-data);fill:var(--ink-dim)}
+  @media (max-width:600px){.rc{padding:16px 14px}.rc-grid{grid-template-columns:1fr}.rc-big{font-size:28px}}
 </style>
 
 <div class="wrap">
   <header class="top">
     <div>
-      <style>.page-nav{display:inline-flex;gap:4px;margin:0 0 10px;padding:3px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);flex-wrap:wrap}.page-nav a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:9px;color:var(--ink-dim);font:500 12px var(--font-data);letter-spacing:.04em;text-decoration:none;white-space:nowrap}.page-nav a:hover{color:var(--amber)}.page-nav a[aria-current="page"]{background:var(--amber);color:#111;cursor:default}.page-nav a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}</style><nav class="page-nav" aria-label="Market Desk pages"><a href="index.html" data-nav="desk" title="Back to HK Market Desk">‹ HK Market Desk</a><a href="tracker.html" data-nav="tracker" title="Pick Tracker: how past recommendations performed" aria-current="page">Tracker</a><a href="lookahead.html" data-nav="look" title="Look-ahead Strategy: what to change over the next 3 months">Look-ahead</a></nav><script>(function(){if(!/(^|[?&])from=public\b/.test(location.search))return;document.querySelectorAll(".page-nav a").forEach(function(a){a.href=a.dataset.nav==="desk"?"index.html":a.getAttribute("href")})})()</script>
+      <style>.page-nav{display:inline-flex;gap:4px;margin:0 0 10px;padding:3px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);flex-wrap:wrap}.page-nav a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:9px;color:var(--ink-dim);font:500 12px var(--font-data);letter-spacing:.04em;text-decoration:none;white-space:nowrap}.page-nav a:hover{color:var(--amber)}.page-nav a[aria-current="page"]{background:var(--amber);color:#111;cursor:default}.page-nav a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}</style><nav class="page-nav" aria-label="Market Desk pages"><a href="index.html" data-nav="desk" title="Back to HK Market Desk">‹ HK Market Desk</a><a href="tracker.html" data-nav="tracker" title="Pick Tracker: how past recommendations performed" aria-current="page">Tracker</a><a href="lookahead.html" data-nav="look" title="Look-ahead Strategy: what to change over the next 3 months">Look-ahead</a></nav><script>(function(){if(!/(^|[?&])from=public\b/.test(location.search))return;document.querySelectorAll(".page-nav a").forEach(function(a){a.href=a.dataset.nav==="desk"?"public.html":a.getAttribute("href")+"?from=public"})})()</script>
       <p class="eyebrow">Recommendation follow-through</p>
       <h1>Pick Tracker</h1>
     </div>
@@ -412,6 +465,21 @@ function streakAt(st,i){let k=i,wRun=null,gRun=0,curG=0,wCut=false,gCut=false;co
   if(st[i]===0){wRun=run(0);wCut=atStart();if(!wCut){gRun=run(1);gCut=atStart()}} else if(st[i]===1){curG=run(1);wRun=0} return {wRun,gRun,curG,wCut,gCut}}
 const isSR=(s,inTop)=>inTop&&!s.wCut&&s.wRun>=SR_MIN_WHITE&&s.wRun<=SR_MAX_WHITE&&s.gRun>=SR_MIN_GREEN;
 const isND=s=>!s.wCut&&!s.gCut&&s.wRun>=1&&s.gRun<=ND_MAX_GREEN;   // only when the dip (or lack of one) is actually visible
+/* STRONG REBOUND checklist (2026-11-21). A 4-year test (~15,000 rebound days on strong stocks,
+   Oct 2022 - Nov 2026) found the tag only helped when all three held on the tag day (US test; HK uses the same lines, with VHSI in place of VIX):
+   1. 10-25% above the 200-day average (healthy uptrend: not stretched, not broken)
+   2. not wildly volatile: 60-day volatility under 80% and 1-year beta under 2.5
+   3. VIX (HK: VHSI) under 30 (in a panic, simply owning strong stocks rebounded more than buying on the tag)
+   Inputs per session come from generate_pick_tracker.py: watch[t].s2 / vo / bt, D.vix. */
+const FIT={S2_MIN:10,S2_MAX:25,VOL_MAX:80,BETA_MAX:250,VIX_MAX:30};
+function vixAt(i){const v=D.vix&&D.vix[i];return v!=null?+v:null}
+function fitAt(t,i){const w=D.watch[t]; if(!w||!w.s2||w.s2[i]==null) return null;
+  const s2=w.s2[i], vo=w.vo?w.vo[i]:null, bt=w.bt?w.bt[i]:null, vx=vixAt(i), why=[];
+  const c1=s2>=FIT.S2_MIN&&s2<=FIT.S2_MAX, c2=(vo==null||vo<=FIT.VOL_MAX)&&(bt==null||bt<=FIT.BETA_MAX), c3=vx==null||vx<FIT.VIX_MAX;
+  if(!c1) why.push(s2>FIT.S2_MAX?`stretched (${s2}% above 200-day)`:s2<0?`below 200-day (${s2}%)`:`weak trend (${s2}% above 200-day)`);
+  if(!c2) why.push(`too volatile (vol ${vo??"–"}%, beta ${bt!=null?(bt/100).toFixed(1):"–"})`);
+  if(!c3) why.push(`high fear (VHSI ${vx.toFixed(0)})`);
+  return {ok:c1&&c2&&c3,why,s2,vo,bt,vx,c1,c2,c3}}
 const WCOLS=[["t","Stock","text"],["hits","Green days","int"],["setup","Setup","setup"],["wRun","White days since green","int"],["last","Close","money"],["bid","Bid now","money"],["gap","vs close","pct"],["mb","Mid BB","money"],["half","Ladder ½","money"],["lb","Support","money"],["ms","Score","int"],["hitDays","Which days","days"]];
 const TBL={board:{cols:BCOLS,key:"pickTrackerBoardFilters",F:{}},watch:{cols:WCOLS,key:"pickTrackerWatchFilters",F:{}}};
 for(const id in TBL){try{TBL[id].F=JSON.parse(localStorage.getItem(TBL[id].key)||"{}")||{}}catch(e){}}
@@ -448,7 +516,8 @@ const $=id=>document.getElementById(id);
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const fmtP=v=>v==null?"–":(v*100).toFixed(1)+"%";
 const fmtS=v=>v==null?"–":(v>=0?"+":"−")+(Math.abs(v*100)).toFixed(1)+"%";
-const money=(v,dp=0)=>v==null||isNaN(v)?"–":(v<0?"−HK$":"HK$")+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:dp,maximumFractionDigits:dp});
+// HK$ (2026-11-26): 2-decimal amounts show 3 decimals under HK$10, since HK tick sizes go to 0.001
+const money=(v,dp=0)=>{if(v==null||isNaN(v))return"–";const d=dp===2&&Math.abs(v)<10?3:dp;return (v<0?"−HK$":"HK$")+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})};
 const smoney=(v,dp=0)=>v==null||isNaN(v)?"–":(v>=0?"+":"")+money(v,dp);
 const cls=v=>v==null?"muted":v>0?"pos":v<0?"neg":"";
 const dshort=iso=>new Date(iso+"T00:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
@@ -497,7 +566,7 @@ function renderBoard(){
   const prank=new Map(sorted.map((r,i)=>[r.t,i+1])), rankBy={pct:"% gain / loss",usd:"HK$ per share",pos:"HK$ on HK$1,000"}[k]||"% gain / loss";
   const best=sorted.slice(0,10), worst=sorted.slice(-10).reverse();
   const maxAbs=Math.max(1e-9,...best.concat(worst).map(r=>Math.abs(r[k])));
-  const li=(r,i,col)=>`<li><span class="no">${i+1}</span><span class="who"><span class="tk">${esc(r.t)}</span>${D.watch[r.t]?`<button type="button" class="addw" data-add="${esc(r.t)}" title="Add ${esc(r.t)} to section 2" aria-label="Add ${esc(r.t)} to section 2">＋ boxes</button>`:""}${window.Valuation?Valuation.button(r.t):""}${r.t20?'<span class="t20tag">TOP 20</span>':""}${r.jump?`<span class="jumptag" title="One-day move of 50%+ on ${dshort(r.jump)}: check for a split, reverse split or spin-off">⚠ jump ${dshort(r.jump)}</span>`:""}<small>day 1 ${dshort(r.d)} · ${esc(r.co||"")}</small></span><span class="val"><b class="${cls(r[k])}">${fmt(r)}</b><small>${sub(r)}</small></span><span class="barline"><span style="width:${Math.max(2,Math.round(100*Math.abs(r[k])/maxAbs))}%;background:var(${col})"></span></span></li>`;
+  const li=(r,i,col)=>`<li><span class="no">${i+1}</span><span class="who"><span class="tk" data-tk="${esc(r.t)}">${esc(r.t)}</span>${D.watch[r.t]?`<button type="button" class="addw" data-add="${esc(r.t)}" title="Add ${esc(r.t)} to section 2" aria-label="Add ${esc(r.t)} to section 2">＋ boxes</button>`:""}${window.Valuation?Valuation.button(r.t):""}${r.t20?'<span class="t20tag">TOP 20</span>':""}${r.jump?`<span class="jumptag" title="One-day move of 50%+ on ${dshort(r.jump)}: check for a split, reverse split or spin-off">⚠ jump ${dshort(r.jump)}</span>`:""}<small>day 1 ${dshort(r.d)} · ${esc(r.co||"")}</small></span><span class="val"><b class="${cls(r[k])}">${fmt(r)}</b><small>${sub(r)}</small></span><span class="barline"><span style="width:${Math.max(2,Math.round(100*Math.abs(r[k])/maxAbs))}%;background:var(${col})"></span></span></li>`;
   $("best").innerHTML=best.length?best.map((r,i)=>li(r,i,"--green")).join(""):`<li class="muted">No picks in this window yet.</li>`;
   $("worst").innerHTML=worst.length?worst.map((r,i)=>li(r,i,"--red")).join(""):"";
   const up=rows.filter(r=>r.pct>0).length, tot=rows.reduce((a,r)=>a+r.pos,0);
@@ -515,7 +584,7 @@ function renderBoard(){
   list.sort((a,b)=>{const x=a[sk],y=b[sk];if(typeof x==="string")return dir*x.localeCompare(y);return dir*((x??-1e9)-(y??-1e9))});
   let h=`<thead><tr>${BCOLS.map(([c,l])=>`<th class="sort" data-k="${c}" ${sk===c?`aria-sort="${dir<0?"descending":"ascending"}"`:""} tabindex="0">${c==="t"?'<span class="rn" style="display:inline-block">#</span> ':""}${l}${fBtn("board",c,l)}</th>`).join("")}</tr></thead><tbody>`;
   for(const [i,r] of list.slice(0,boardShow).entries()){
-    h+=`<tr><td><div class="stk"><span class="rn">${i+1}</span><div><span class="tk">${esc(r.t)}</span>${q?`<span class="ranktag" title="Ranked ${prank.get(r.t)} of ${sorted.length} ${srcName()} in ${winTxt()} by ${rankBy} since day 1 (1 = best performer)">BEST #${prank.get(r.t)} of ${sorted.length}</span>`:""}${r.t20?'<span class="t20tag">TOP 20</span>':""}${window.Valuation?Valuation.button(r.t):""}${D.watch[r.t]?`<button type="button" class="addw" data-add="${esc(r.t)}" title="Add ${esc(r.t)} to section 2" aria-label="Add ${esc(r.t)} to section 2">＋ boxes</button>`:""}${r.jump?`<span class="jumptag" title="One-day move of 50%+ on ${dshort(r.jump)}: check for a split, reverse split or spin-off">⚠ jump ${dshort(r.jump)}</span>`:""}<span class="co">${esc(r.co||"")}</span></div></div></td><td>${dshort(r.d)}</td><td>${money(r.rp,2)}</td><td>${money(r.lc,2)}</td><td>${r.days}</td><td class="${cls(r.pct)}">${fmtS(r.pct)}</td><td class="${cls(r.usd)}">${smoney(r.usd,2)}</td><td class="${cls(r.pos)}">${smoney(r.pos)}</td><td class="${cls(r.hi)}">${fmtS(r.hi)}</td><td class="${cls(r.lo)}">${fmtS(r.lo)}</td><td>${r.n}</td><td>${r.sig?`<span class="sig ${r.sig}">${SIGN[r.sig]}</span>`:"–"}</td></tr>`;
+    h+=`<tr><td><div class="stk"><span class="rn">${i+1}</span><div><span class="tk" data-tk="${esc(r.t)}">${esc(r.t)}</span>${q?`<span class="ranktag" title="Ranked ${prank.get(r.t)} of ${sorted.length} ${srcName()} in ${winTxt()} by ${rankBy} since day 1 (1 = best performer)">BEST #${prank.get(r.t)} of ${sorted.length}</span>`:""}${r.t20?'<span class="t20tag">TOP 20</span>':""}${window.Valuation?Valuation.button(r.t):""}${D.watch[r.t]?`<button type="button" class="addw" data-add="${esc(r.t)}" title="Add ${esc(r.t)} to section 2" aria-label="Add ${esc(r.t)} to section 2">＋ boxes</button>`:""}${r.jump?`<span class="jumptag" title="One-day move of 50%+ on ${dshort(r.jump)}: check for a split, reverse split or spin-off">⚠ jump ${dshort(r.jump)}</span>`:""}<span class="co">${esc(r.co||"")}</span></div></div></td><td>${dshort(r.d)}</td><td>${money(r.rp,2)}</td><td>${money(r.lc,2)}</td><td>${r.days}</td><td class="${cls(r.pct)}">${fmtS(r.pct)}</td><td class="${cls(r.usd)}">${smoney(r.usd,2)}</td><td class="${cls(r.pos)}">${smoney(r.pos)}</td><td class="${cls(r.hi)}">${fmtS(r.hi)}</td><td class="${cls(r.lo)}">${fmtS(r.lo)}</td><td>${r.n}</td><td>${r.sig?`<span class="sig ${r.sig}">${SIGN[r.sig]}</span>`:"–"}</td></tr>`;
   }
   $("boardTable").innerHTML=h+(list.length?"":`<tr><td colspan="12" class="muted" style="text-align:left">No stocks match these filters. Use Reset to default to clear them.</td></tr>`)+"</tbody>";
   const nf=Object.keys(TBL.board.F).length;
@@ -569,7 +638,8 @@ function renderWatch(){
     const sk=streakAt(boxStates(w,S.ref),n-1), {wRun,gRun,curG,wCut,gCut}=sk, rank30=top30Now.get(t)||0;
     const setup=[]; if(isSR(sk,rank30>0))setup.push("SR"); if(valid&&hits/valid>0.5)setup.push("D"); if(isND(sk))setup.push("ND");
     if(hits>0)withHits++; totalHits+=hits; totalDays+=valid;
-    rows.push({t,co:info.co,info,cells,hits,valid,hitDays,bid,last,gap,pinned:extra.has(t),setup,wRun,gRun,curG,wCut,gCut,setupN:(setup.includes("SR")?3:0)+(setup.includes("D")?1:0)-(setup.includes("ND")?1:0),rank30,rank:rank30||null,
+    const fit=setup.includes("SR")?fitAt(t,n-1):null;
+    rows.push({t,co:info.co,info,cells,hits,valid,hitDays,bid,last,gap,pinned:extra.has(t),setup,fit,wRun,gRun,curG,wCut,gCut,setupN:(setup.includes("SR")?(fit&&!fit.ok?2:3):0)+(setup.includes("D")?1:0)-(setup.includes("ND")?1:0),rank30,rank:rank30||null,
       ratio:valid?hits/valid:-1,ms:info.ms??null,mb:info.mb??null,lb:info.lb??null,half:info.lb!=null&&info.mb!=null?info.lb+(info.mb-info.lb)/2:null});
   }
   const wk=S.wSortKey||"ratio", wd=S.wSortDir||-1;
@@ -601,7 +671,7 @@ function renderWatch(){
     const pill=r.valid===0?`<span class="pill cold">no data</span>`:ratio>=.5?`<span class="pill hot">${r.hits}/${r.valid}</span>`:r.hits>0?`<span class="pill warm">${r.hits}/${r.valid}</span>`:`<span class="pill cold">0/${r.valid}</span>`;
     const strip=r.cells.map(c=>`<i class="${c.st}${c.in20?" in20":""}${c.newWeek?" wk":""}" data-t="${esc(r.t)}" data-d="${c.d}" data-c="${c.c??""}" data-a="${c.avg??""}" data-in="${c.in20?1:0}"></i>`).join("");
     const hd=r.hitDays, daysTxt=!hd.length?`<span class="muted">none</span>`:hd.length<=6?hd.map(dlong).join(", "):`<span title="${esc(hd.map(dlong).join(", "))}">${hd.slice(-6).map(dshort).join(", ")} <span class="muted">+${hd.length-6} earlier</span></span>`;
-    h+=`<tr><td><div class="stk"><span class="rn">${ri+1}</span><div><span class="tk">${esc(r.t)}</span>${r.info.t20?'<span class="t20tag">TOP 20</span>':""}${r.rank30?`<span class="t30tag" title="Row ${r.rank30} of the top 30 in section 1">TOP 30 #${r.rank30}</span>`:""}${r.pinned?' <button type="button" class="btn" data-unpin="'+esc(r.t)+'" style="padding:0 6px;font-size:11px" aria-label="Remove '+esc(r.t)+'">×</button>':""}${r.info.trg?`<span class="trgtag" title="Buy trigger fired on ${dlong(r.info.trg)}">TRIGGER ${dshort(r.info.trg)}</span>`:""}<span class="co">${esc(r.info.co||"")}</span></div></div></td><td>${pill}</td><td style="text-align:left">${r.setup.map(x=>x==="SR"?'<span class="setup sr" title="Top-30 stock, 2–6 white days right after 2+ green: tested ~2-week edge">STRONG REBOUND</span>':x==="D"?'<span class="setup disc">DISCOUNT</span>':'<span class="setup nd" title="Above its weekly average without a real dip first: tested worse than average">NO DIP – DON\'T CHASE</span>').join("<br>")||'<span class="muted">–</span>'}</td><td style="text-align:left" class="streak" ${r.wCut||r.gCut?'title="This run goes back to the start of the tracker data, so what came before it is unknown"':""}>${r.wRun==null?"–":r.wRun>0?`<b>${r.wRun}${r.wCut?"+":""}</b> white${r.gRun?` ← <span class="pos"><b>${r.gRun}${r.gCut?"+":""}</b> green</span>`:""}`:`<span class="pos"><b>${r.curG}</b> green</span> now`}</td><td style="text-align:left"><span class="strip${L>20?" dense":""}">${strip}</span></td><td>${r.last!=null?money(r.last,2):"–"}</td><td>${r.bid!=null?money(r.bid,2):"<span class='muted'>–</span>"}</td><td class="${r.gap==null?"muted":r.gap>=0?"pos":"neg"}">${r.gap==null?"–":fmtS(r.gap)}</td>${ladder(r.info,r.last)}<td>${r.info.ms??"–"}</td><td class="days-list">${daysTxt}</td></tr>`;
+    h+=`<tr><td><div class="stk"><span class="rn">${ri+1}</span><div><span class="tk" data-tk="${esc(r.t)}">${esc(r.t)}</span>${r.info.t20?'<span class="t20tag">TOP 20</span>':""}${r.rank30?`<span class="t30tag" title="Row ${r.rank30} of the top 30 in section 1">TOP 30 #${r.rank30}</span>`:""}${r.pinned?' <button type="button" class="btn" data-unpin="'+esc(r.t)+'" style="padding:0 6px;font-size:11px" aria-label="Remove '+esc(r.t)+'">×</button>':""}${r.info.trg?`<span class="trgtag" title="Buy trigger fired on ${dlong(r.info.trg)}">TRIGGER ${dshort(r.info.trg)}</span>`:""}<span class="co">${esc(r.info.co||"")}</span></div></div></td><td>${pill}</td><td style="text-align:left">${r.setup.map(x=>x==="SR"?(r.fit&&!r.fit.ok?`<span class="setup srx" title="Rebound pattern, but it fails the 3-check rebound checklist">REBOUND – SKIP</span><span class="setup-why">${esc(r.fit.why.join(" · "))}</span>`:`<span class="setup sr" title="Top-30 stock, 2–6 white days right after 2+ green: tested ~2-week edge${r.fit?". Passes the 3-check rebound checklist":". Checklist data not available"}">STRONG REBOUND${r.fit?" ✓":""}</span>`):x==="D"?'<span class="setup disc">DISCOUNT</span>':'<span class="setup nd" title="Above its weekly average without a real dip first: tested worse than average">NO DIP – DON\'T CHASE</span>').join("<br>")||'<span class="muted">–</span>'}</td><td style="text-align:left" class="streak" ${r.wCut||r.gCut?'title="This run goes back to the start of the tracker data, so what came before it is unknown"':""}>${r.wRun==null?"–":r.wRun>0?`<b>${r.wRun}${r.wCut?"+":""}</b> white${r.gRun?` ← <span class="pos"><b>${r.gRun}${r.gCut?"+":""}</b> green</span>`:""}`:`<span class="pos"><b>${r.curG}</b> green</span> now`}</td><td style="text-align:left"><span class="strip${L>20?" dense":""}">${strip}</span></td><td>${r.last!=null?money(r.last,2):"–"}</td><td>${r.bid!=null?money(r.bid,2):"<span class='muted'>–</span>"}</td><td class="${r.gap==null?"muted":r.gap>=0?"pos":"neg"}">${r.gap==null?"–":fmtS(r.gap)}</td>${ladder(r.info,r.last)}<td>${r.info.ms??"–"}</td><td class="days-list">${daysTxt}</td></tr>`;
   }
   $("watchTable").innerHTML=h+(rows.length?"":`<tr><td colspan="13" class="muted" style="text-align:left">${preF?"No stocks match these filters. Use Reset to default to clear them.":"No stocks in this list today."}</td></tr>`)+"</tbody>";
 }
@@ -713,8 +783,8 @@ function ruleStats(){
   if(ruleCache&&ruleCache.ref===S.ref) return ruleCache;
   const dates=D.watch_dates, n=dates.length, H=RULE_HORIZON;
   const states={}; for(const t in D.watch) states[t]=boxStates(D.watch[t],S.ref);
-  const mk=()=>({n:0,up:0,sum:0,days:new Set(),stocks:new Set()});
-  const G={}; for(const per of ["live","hist"]) for(const g of ["SR","T30","ND","OTH"]) G[per+g]=mk();
+  const mk=()=>({n:0,up:0,sum:0,ps:0,days:new Set(),stocks:new Set(),by:{}});
+  const G={}; for(const per of ["live","hist"]) for(const g of ["SR","SRF","SRX","T30","ND","OTH"]) G[per+g]=mk();
   let lastScored=null;
   for(let i=0;i+H<n;i++){
     const per=dates[i]>=RULES_LIVE_FROM?"live":"hist", top=topRowsAt(i); lastScored=dates[i];
@@ -722,27 +792,48 @@ function ruleStats(){
       const c=D.watch[t].c, c0=c[i], c1=c[i+H]; if(c0==null||c1==null||!(c0>0)) continue;
       const st=states[t]; if(st[i]==null) continue;
       const k=streakAt(st,i), r=c1/c0-1;
-      const add=g=>{const x=G[per+g];x.n++;x.sum+=r;if(r>0)x.up++;x.days.add(dates[i]);x.stocks.add(t)};
-      if(top.has(t)) add(isSR(k,true)?"SR":"T30");
+      const add=g=>{const x=G[per+g];x.n++;x.sum+=r;x.ps+=c1-c0;if(r>0)x.up++;x.days.add(dates[i]);x.stocks.add(t);
+        if(g==="SR"||g==="ND"){const b=x.by[t]||(x.by[t]={n:0,up:0,sum:0,ps:0,last:null,fit:0,fitN:0});b.n++;b.sum+=r;b.ps+=c1-c0;if(r>0)b.up++;b.last=dates[i];
+          if(g==="SR"){const f=fitAt(t,i);if(f){b.fitN++;if(f.ok)b.fit++}}}};
+      if(top.has(t)){ if(isSR(k,true)){add("SR"); const f=fitAt(t,i); if(f) add(f.ok?"SRF":"SRX");} else add("T30"); }
       add(isND(k)?"ND":"OTH");
     }
   }
-  ruleCache={ref:S.ref,G,lastScored,firstLiveDue:(()=>{const i=dates.findIndex(d=>d>=RULES_LIVE_FROM);return i<0?null:i})()};
+  /* stocks carrying each tag on the latest session (not scored yet: their 10 sessions are still ahead) */
+  const now={SR:[],ND:[]}, iN=n-1, topN=topRowsAt(iN);
+  for(const t in D.watch){const st=states[t]; if(st[iN]==null) continue; const k=streakAt(st,iN);
+    if(topN.has(t)&&isSR(k,true)) now.SR.push({t,rank:topN.get(t),fit:fitAt(t,iN)}); if(isND(k)) now.ND.push({t});}
+  now.SR.sort((a,b)=>a.rank-b.rank); now.ND.sort((a,b)=>a.t<b.t?-1:1);
+  ruleCache={ref:S.ref,G,now,nowDate:dates[iN],lastScored,firstLiveDue:(()=>{const i=dates.findIndex(d=>d>=RULES_LIVE_FROM);return i<0?null:i})()};
   return ruleCache;
 }
 function renderRules(){
-  const {G,lastScored}=ruleStats(), H=RULE_HORIZON;
+  const {G,now,nowDate,lastScored}=ruleStats(), H=RULE_HORIZON;
+  /* same layout as the "Dollar gain by hit tier" table: HK$1,000 into every tagged stock-day, scored 10 sessions later */
   const fmtG=x=>x.n?`${x.n.toLocaleString()} <span class="muted">(${x.stocks.size} stocks, ${x.days.size} days)</span>`:'<span class="muted">none yet</span>';
-  const up=x=>x.n?`${Math.round(100*x.up/x.n)}%`:"–", avg=x=>x.n?`<span class="${cls(x.sum)}">${fmtS(x.sum/x.n)}</span>`:"–";
-  const diff=(a,b,good)=>{if(!a.n||!b.n)return"–";const d=a.sum/a.n-b.sum/b.n;return `<b class="${(good?d>0:d<0)?"pos":"neg"}">${fmtS(d)}</b>`};   // green = supports the rule
+  const up=x=>x.n?fmtP(x.up/x.n):"–", tot=x=>x.sum*1000, per=x=>x.n?1000*x.sum/x.n:null, ps=x=>x.n?x.ps/x.n:null;
+  const diff=(a,b,good)=>{if(!a.n||!b.n)return"–";const d=per(a)-per(b);return `<b class="${(good?d>0:d<0)?"pos":"neg"}">${smoney(d,2)}</b>`};   // green = supports the rule
   const verdict=(a,b,good)=>{if(a.n<30||b.n<30)return'<span class="muted">too few cases yet</span>';const d=a.sum/a.n-b.sum/b.n;return (good?d>0:d<0)?'<span class="pos">rule holding</span>':'<span class="neg">not holding</span>'};
-  const row=(label,sub,a,b,good)=>`<tr><td class="lbl"><b>${label}</b><span class="sub">${sub}</span></td><td>${fmtG(a)}</td><td>${up(a)}</td><td>${avg(a)}</td><td>${up(b)}</td><td>${avg(b)}</td><td>${diff(a,b,good)}</td><td style="text-align:left">${verdict(a,b,good)}</td></tr>`;
-  const head=`<thead><tr><th>Tag</th><th>Tagged stock-days</th><th>% up after ${H}</th><th>Avg after ${H}</th><th>Comparison % up</th><th>Comparison avg</th><th>Difference</th><th>Verdict</th></tr></thead>`;
-  const block=(per,title)=>`<tr><td colspan="8" style="text-align:left;padding-top:14px"><b>${title}</b></td></tr>`
-    +row("STRONG REBOUND","vs the same top-30 stocks on their other days",G[per+"SR"],G[per+"T30"],true)
-    +row("NO DIP – DON'T CHASE","vs all other stock-days (lower is what we expect)",G[per+"ND"],G[per+"OTH"],false);
+  const row=(key,label,sub,a,b,good,maxAbs)=>`<tr><td class="lbl"><b>${label}</b><span class="sub">${sub}</span></td><td>${fmtG(a)}</td><td>${up(a)}</td><td><span class="bar-cell"><span class="mini" style="width:${a.n?Math.max(2,Math.round(60*Math.abs(tot(a))/maxAbs)):0}px;background:var(${tot(a)>=0?"--green":"--red"})"></span><span class="${cls(tot(a))}">${a.n?smoney(tot(a)):"–"}</span></span></td><td class="${cls(per(a))}">${smoney(per(a),2)}</td><td class="${cls(ps(a))}">${smoney(ps(a),2)}</td><td>${up(b)}</td><td class="${cls(per(b))}">${smoney(per(b),2)}</td><td>${diff(a,b,good)}</td><td style="text-align:left">${verdict(a,b,good)}</td></tr>`;
+  const chips=list=>list.length?`<span class="nowchips">${list.map(x=>`<span class="nowchip"${x.fit?` title="${x.fit.ok?"Passes the rebound checklist":"Skip: "+esc(x.fit.why.join(", "))}"`:""}><span class="tk" data-tk="${esc(x.t)}">${esc(x.t)}</span>${x.rank?` <span class="muted">#${x.rank}</span>`:""}${x.fit?(x.fit.ok?' <span class="pos">✓ fits</span>':' <span class="neg">skip</span>'):""}</span>`).join("")}</span>`:' <span class="muted">none</span>';
+  const stocks=(key,a,showNow)=>{
+    const rows=Object.entries(a.by).map(([t,x])=>({t,...x})).sort((p,q)=>q.n-p.n||q.sum-p.sum);
+    const many=now[key].length>12, nowHead=`<b>tagged on ${dshort(nowDate)}</b> (not scored yet)`;
+    const nowTxt=showNow?(many?` · ${nowHead}: ${now[key].length} stocks, listed inside`:` · ${nowHead}:${chips(now[key])}`):"";
+    const nowIn=showNow&&many?`<div class="nowlist">${nowHead}:${chips(now[key])}</div>`:"";
+    if(!rows.length) return `<tr class="stk-row"><td colspan="10"><span class="muted" style="font-size:12px">Stocks: none scored yet</span>${nowTxt}</td></tr>`;
+    const mx=Math.max(1,...rows.map(r=>Math.abs(r.sum*1000)));
+    return `<tr class="stk-row"><td colspan="10"><details><summary>Show the ${rows.length} stock${rows.length>1?"s":""} behind this row${nowTxt}</summary>${nowIn}<div class="rule-stk"><table><thead><tr><th style="text-align:left">Stock</th><th>Times tagged</th><th>% up after ${H}</th><th>Total HK$ (per HK$1k each)</th><th>Avg HK$ per pick</th><th>Avg HK$ per share</th>${key==="SR"?"<th>Passed checklist</th>":""}<th>Last tagged</th></tr></thead><tbody>${rows.map(r=>`<tr><td style="text-align:left"><span class="tk" data-tk="${esc(r.t)}">${esc(r.t)}</span> <span class="muted">${esc((D.tickers[r.t]||{}).co||"")}</span></td><td>${r.n}</td><td>${fmtP(r.up/r.n)}</td><td><span class="bar-cell"><span class="mini" style="width:${Math.max(2,Math.round(60*Math.abs(r.sum*1000)/mx))}px;background:var(${r.sum>=0?"--green":"--red"})"></span><span class="${cls(r.sum)}">${smoney(r.sum*1000)}</span></span></td><td class="${cls(r.sum)}">${smoney(1000*r.sum/r.n,2)}</td><td class="${cls(r.ps)}">${smoney(r.ps/r.n,2)}</td>${key==="SR"?`<td>${r.fitN?`${r.fit} of ${r.fitN}`:'<span class="muted">–</span>'}</td>`:""}<td>${dshort(r.last)}</td></tr>`).join("")}</tbody></table></div></details></td></tr>`;
+  };
+  const head=`<thead><tr><th>Tag</th><th>Tagged stock-days</th><th>Hit rate (% up after ${H})</th><th>Total HK$ (per HK$1k each)</th><th>Avg HK$ per pick</th><th>Avg HK$ per share</th><th>Comparison % up</th><th>Comparison avg $ per pick</th><th>Difference per pick</th><th>Verdict</th></tr></thead>`;
+  const block=(p,title)=>{const mx=Math.max(1,...[G[p+"SR"],G[p+"ND"]].map(x=>Math.abs(tot(x)))), live=p==="live";
+    return `<tr><td colspan="10" style="text-align:left;padding-top:14px"><b>${title}</b></td></tr>`
+    +row("SR","STRONG REBOUND","vs the same top-30 stocks on their other days",G[p+"SR"],G[p+"T30"],true,mx)+stocks("SR",G[p+"SR"],live)
+    +(G[p+"SRF"].n+G[p+"SRX"].n?row("SR","↳ passes the 3-check checklist","10–25% above 200-day, vol under 80% and beta under 2.5, VHSI under 30",G[p+"SRF"],G[p+"T30"],true,mx)
+      +row("SR","↳ fails a check (skip)","stretched or broken trend, too volatile, or VHSI 30+",G[p+"SRX"],G[p+"T30"],true,mx):"")
+    +row("ND","NO DIP – DON'T CHASE","vs all other stock-days (lower is what we expect)",G[p+"ND"],G[p+"OTH"],false,mx)+stocks("ND",G[p+"ND"],live);};
   const live=G.liveSR.n+G.liveND.n;
-  $("ruleLede").innerHTML=`Each past session is replayed as if the tags had been on the dashboard that day, then scored on the close <b>${H} sessions (about 2 weeks) later</b>, using the same weekly average as the boxes above. <b>Live</b> counts only sessions from ${dlong(RULES_LIVE_FROM)}, when the rules were set, so it is a true forward test; <b>history</b> is the tracker's earlier data, shown for reference. A session can only be scored once ${H} more sessions have closed${live?`; the latest scored session is ${dlong(lastScored)}`:`, so the first live results appear about 2 weeks after ${dlong(RULES_LIVE_FROM)}`}. Treat “rule holding” as meaningful only after a few hundred tagged stock-days.`;
+  $("ruleLede").innerHTML=`Each past session is replayed as if the tags had been on the dashboard that day, then scored on the close <b>${H} sessions (about 2 weeks) later</b>, using the same weekly average as the boxes above. Dollars work like the hit-tier table in section 4: <b>HK$1,000 into every tagged stock-day</b>, so a stock tagged on 3 days counts 3 times. <b>Live</b> counts only sessions from ${dlong(RULES_LIVE_FROM)}, when the rules were set, so it is a true forward test; <b>history</b> is the tracker's earlier data, shown for reference. A session can only be scored once ${H} more sessions have closed${live?`; the latest scored session is ${dlong(lastScored)}`:`, so the first live results appear about 2 weeks after ${dlong(RULES_LIVE_FROM)}`}. Open <b>Show the stocks</b> under a row to see which stocks made it up, and which stocks carry the tag today. <b>Rebound checklist</b> (from a 4-year US test of ~15,000 rebound days, not yet re-run on HK data): only act on STRONG REBOUND when the stock is <b>10–25% above its 200-day average</b>, <b>not wildly volatile</b> (volatility under 80%, beta under 2.5) and <b>VHSI (the HK fear gauge) is under 30</b>. The two ↳ rows score tags that passed and failed it; the tag in the table above shows <b>✓</b> or <b>REBOUND – SKIP</b> with the reason. Treat “rule holding” as meaningful only after a few hundred tagged stock-days.`;
   $("ruleTable").innerHTML=head+"<tbody>"+block("live",`Live, since ${dshort(RULES_LIVE_FROM)}`)+block("hist",`History, ${dshort(D.watch_dates[0])} – before ${dshort(RULES_LIVE_FROM)} (reference only)`)+"</tbody>";
 }
 function render(){
@@ -758,7 +849,7 @@ function boot(data){
   if(!D.version||D.version<2){$("boardLede").textContent="This page needs pick_tracker_data.json from the newer generate_pick_tracker.py. Run it once and publish again.";return;}
   const nTop=D.events.filter(e=>e.src==="top20").length;
   $("meta").innerHTML=`<span>Session <b>${dlong(D.as_of_session)}</b> close</span><span>History from <b>${dshort(D.first_logged_session)}</b> · ${D.logged_sessions} sessions</span><span><b>${nTop}</b> Top-20 picks · <b>${D.events.length-nTop}</b> BUY signals · ${Object.keys(D.tickers).length} tickers</span>`;
-  $("foot").innerHTML=`Built by generate_pick_tracker.py from top20_daily_log.json and history/*.json. Sessions are dated to the last completed US close. Weeks are 5 trading sessions after the recommendation day; week 13 needs a pick to be about 3 months old. Market comparison: ${esc(D.baseline_note)}. Generated ${esc(D.generated_at)} (Malaysia time). Not investment advice.`;
+  $("foot").innerHTML=`Built by generate_pick_tracker.py from top20_daily_log.json and history/*.json. Sessions are dated to the last completed HK close (4:00pm + closing auction; a run before 4:15pm Malaysia/HK time counts as the previous session). Weeks are 5 trading sessions after the recommendation day; week 13 needs a pick to be about 3 months old. Market comparison: ${esc(D.baseline_note)}. Generated ${esc(D.generated_at)} (Malaysia time). Not investment advice.`;
   planSeg("planSide","side");planSeg("planN","n",true);planSeg("planMkt","mkt");
   $("planForm").addEventListener("submit",e=>{e.preventDefault();runPlan()});
   $("tickerList").innerHTML=Object.keys(D.watch).sort().map(t=>`<option value="${esc(t)}">${esc(D.tickers[t]?.co||"")}</option>`).join("");
@@ -850,9 +941,282 @@ function boot(data){
   new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
   matchMedia("(prefers-color-scheme: light)").addEventListener?.("change",render);
 }
+/* newest session's VHSI (stored as vol.VIX in the HK vol_regime.json): pick_tracker_data.json is built (STEP 9) before vol_regime.json (STEP 10b) */
+function patchVix(vr){try{const L=vr&&vr.vol&&vr.vol.VIX&&vr.vol.VIX.latest;if(!D||!D.vix||!L||L.value==null)return;
+  const i=D.watch_dates.indexOf(L.date);if(i>=0&&D.vix[i]==null){D.vix[i]=+L.value;ruleCache=null;render()}}catch(e){}}
+const _boot=boot; boot=function(d){_boot(d);fetch("vol_regime.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(patchVix).catch(()=>{})};
 if(window.__PICK_DATA__) boot(window.__PICK_DATA__);
 else fetch("pick_tracker_data.json?v="+Date.now()).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(boot)
   .catch(err=>{$("boardLede").textContent="Could not load pick_tracker_data.json ("+err.message+"). Run generate_pick_tracker.py and publish again.";});
+})();
+</script>
+
+<script>
+// Ticker report card for the Tracker page (2026-11-21), same card as Look-ahead.
+(function(){
+const PUBLIC=/(^|[?&])from=public\b/.test(location.search);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+// HK$ (2026-11-26): 2-decimal amounts show 3 decimals under HK$10, since HK tick sizes go to 0.001
+const money=(v,dp=0)=>{if(v==null||isNaN(v))return"–";const d=dp===2&&Math.abs(v)<10?3:dp;return (v<0?"−HK$":"HK$")+Math.abs(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})};
+const pct=(v,dp=1)=>v==null||isNaN(v)?"–":(v*100).toFixed(dp)+"%";
+const spct=(v,dp=1)=>v==null||isNaN(v)?"–":(v>=0?"+":"−")+Math.abs(v*100).toFixed(dp)+"%";
+const dshort=iso=>new Date(iso+"T00:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
+let ALL=new Map(), VR=null, DW=null, V={}, T=null, D=null, loading=null;
+function loadData(){
+  if(loading) return loading;
+  const get=f=>fetch(f+"?v="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(f+" "+r.status);return r.json()});
+  loading=Promise.all([
+    (PUBLIC?get("public_data.json"):get("dashboard_data.json").catch(()=>get("public_data.json"))),
+    get("dip_watch_data.json").catch(()=>null), get("vol_regime.json").catch(()=>null),
+    get("valuation_data.json").catch(()=>({tickers:{}})), get("pick_tracker_data.json").catch(()=>null)
+  ]).then(([dash,dw,vr,val,pk])=>{T=dash;ALL=new Map((dash.all_tickers||[]).map(x=>[x.ticker,x]));DW=dw;VR=vr;V=(val&&val.tickers)||{};D=pk;})
+    .catch(e=>{loading=null;throw e});
+  return loading;
+}
+// ---- Ticker report card (2026-11-21) ---------------------------------------
+// Click any ticker on this page (tables, chips, cards) for a one-screen report
+// card, like the CSP screener's: score + signal, buy/sell plan, the 6 checks
+// behind the Matrix Score, indicators, earnings, options flow, dip record and
+// rotation stats. Tracker copy: loads public_data.json (friends) or
+// dashboard_data.json (you) on the first click, so friends never see your holdings.
+(function(){
+  let dlg=null;
+  const num=v=>v!=null&&v!==""&&!isNaN(v);
+  const sgn=(v,dp=2)=>num(v)?(v>=0?"+":"−")+Math.abs(v).toFixed(dp):"–";
+  const row=(k,v,cls="",note="")=>`<div class="rc-row"><span>${k}</span><b class="${cls}">${v}${note?`<i>${note}</i>`:""}</b></div>`;
+  const vsPx=(lvl,px)=>num(lvl)&&num(px)&&px?spct(lvl/px-1):"";
+  function ensure(){
+    if(dlg) return dlg;
+    dlg=document.createElement("dialog"); dlg.id="rcDlg";
+    dlg.innerHTML='<div class="rc" id="rcBody"></div>';
+    document.body.appendChild(dlg);
+    dlg.addEventListener("click",e=>{
+      if(e.target===dlg||e.target.closest(".rc-x")){dlg.close();return}
+      const v=e.target.closest(".rc-val"); if(v&&window.Valuation){Valuation.open(v.dataset.t);return}
+      const tr=e.target.closest(".rc-trend"); if(tr){showTrend(tr.dataset.t,tr);return}
+      const rb=e.target.closest(".rc-rng button"); if(rb){const box=$("rcChart"),t=(box.closest(".rc").querySelector(".rc-trend")||{}).dataset;if(t)drawTrend(box,t.t,+rb.dataset.n)}
+    });
+    return dlg;
+  }
+  function checks(a){
+    // same 6 checks, same points as stock_screener_hk.py (Matrix Score)
+    const px=a.current_price, out=[];
+    const pt=v=>v>0?'<span class="g">✓ +1</span>':v<0?'<span class="r">✗ −1</span>':'<span>– 0</span>';
+    const add=(label,state,v)=>out.push({label,state,v});
+    if(num(a.ema20)&&num(a.ema40)) add("Trend: EMA20 above EMA40",`${money(a.ema20,2)} vs ${money(a.ema40,2)}`,a.ema20>a.ema40?1:-1);
+    if(num(px)&&num(a.middle_bb)) add("Price below the middle band",`mid ${money(a.middle_bb,2)}`,px<a.middle_bb?1:-1);
+    if(num(a.rsi)) add("RSI under 35 (−1 above 65)",String(a.rsi),a.rsi<35?1:a.rsi>65?-1:0);
+    if(num(a.macd_line)&&num(a.macd_signal)) add("MACD above its signal line",`${sgn(a.macd_line,3)} vs ${sgn(a.macd_signal,3)}`,a.macd_line>a.macd_signal?1:-1);
+    if(num(a.current_vol)&&num(a.vol_200sma)) add("Volume above its 200-day average",`${(a.current_vol/a.vol_200sma).toFixed(2)}×`,a.current_vol>a.vol_200sma?1:-1);
+    const fh=num(a.high_52w_price)&&num(px)?(px/a.high_52w_price-1)*100:null;
+    if(fh!=null) add("15%+ below 52-week high (−1 within 3%)",`${fh.toFixed(1)}%`,fh<-15?1:fh>-3?-1:0);
+    return {rows:out.map(c=>`<div class="rc-row"><span>${c.label} <i>${esc(c.state)}</i></span><b>${pt(c.v)}</b></div>`).join(""),sum:out.reduce((s,c)=>s+c.v,0),n:out.length};
+  }
+  function body(t){
+    const a=ALL.get(t)||null, R=(typeof VR!=="undefined"&&VR&&VR.rotation)||{};
+    const rot=[...(R.low_beta_stocks||[]),...(R.etf_pool||[]),...(R.low_beta_screen||[]),...(R.high_beta_etfs||[]),...(R.high_beta_screen||[])].find(x=>x.t===t);
+    const dip=DW&&(DW.dips||[]).find(x=>x.t===t);
+    const val=(typeof V!=="undefined"&&V&&V[t])||null;
+    const held=!PUBLIC&&T&&T.portfolio?(T.portfolio.holdings||[]).find(h=>h.ticker===t):null;
+    if(!a&&!rot) return `<div class="rc-top"><div><span class="rc-tk">${esc(t)}</span></div><button class="rc-x" aria-label="Close">✕</button></div><p class="rc-note">No screener data for ${esc(t)} in today's file.</p>`;
+    const px=a?a.current_price:rot.price, co=(a&&a.company)||(rot&&(rot.desc||rot.name))||"";
+    const sig=a?String(a.signal||"").toUpperCase():"";
+    const sc=a?a.matrix_score:null;
+    const pill=sig==="BUY"?"g":sig==="SELL"?"r":"a";
+    let h=`<div class="rc-top"><div><span class="rc-tk" data-hk-name="code">${esc(t)}</span><span class="rc-co">${esc(co)}</span>
+      <div class="rc-sub">${esc((a&&a.category)||(rot&&rot.kind==="etf"?"ETF":""))}${D&&D.as_of_session?` · session ${dshort(D.as_of_session)} close`:""}</div></div>
+      <button class="rc-x" aria-label="Close">✕</button></div>`;
+    h+=`<div class="rc-hero"><div class="rc-big">${money(px,2)}<small>Last close</small></div>`;
+    if(a) h+=`<div class="rc-big">${num(sc)?(sc>0?"+":"")+sc:"–"}<small>Matrix score (−6…+6)</small></div><span class="rc-pill ${pill}">${esc(sig||"–")}</span>`;
+    if(held) h+=`<span class="rc-pill a">HELD ${(+held.shares).toLocaleString("en-US",{maximumFractionDigits:4})} sh @ ${money(held.avg_cost,2)} · ${spct(held.gain_pct)}</span>`;
+    h+=`<div class="rc-btns">`;
+    if(val&&window.Valuation&&Valuation.has(t)) h+=`<button class="rc-btn rc-val" data-t="${esc(t)}">Valuation ›</button>`;
+    h+=`<button class="rc-btn rc-trend" data-t="${esc(t)}">Trend chart ›</button></div>`;
+    h+=`</div><div class="rc-chart" id="rcChart" hidden></div>`;
+    if(a){
+      h+=`<div class="rc-h">Buy / sell plan</div><div class="rc-grid">`+
+        row("Entry – Support",money(a.suggested_entry,2),"",vsPx(a.suggested_entry,px))+
+        row("Sell – Resistance (upper band)",money(a.resistance_upper_bb,2),"",vsPx(a.resistance_upper_bb,px))+
+        row("Stop / risk line (3×ATR)",money(a.risk_line,2),"r",num(a.risk_per_1000)?`risk HK$${a.risk_per_1000}/HK$1k`:"")+
+        row("Lower band (support)",money(a.support_lower_bb,2),"",vsPx(a.support_lower_bb,px))+
+        row("Avg entry · week / month",`${money(a.avg_entry_w,2)} / ${money(a.avg_entry_m,2)}`)+
+        row("52-week high",money(a.high_52w_price,2),"",esc(a.high_52w_drop_pct||""))+
+        row("Analyst target",money(a.analyst_target,2),num(a.analyst_target)&&num(px)?(a.analyst_target>=px?"g":"r"):"",esc(a.analyst_upside_pct||""))+
+        (val&&val.warn?row("Fair value","check","",'see Valuation'):row("Fair value",val&&val.fair?money(val.fair,2):money(a.intrinsic_value,2),"",val&&num(val.mos)?`${spct(val.mos,0)} margin`:esc(a.margin_of_safety||"")))+
+        `</div>`;
+      const c=checks(a);
+      h+=`<div class="rc-h">Matrix score checklist (${c.sum>0?"+":""}${c.sum} of ±${c.n})</div><div class="rc-grid rc-ck">${c.rows}</div>`+
+        `<div class="rc-note">BUY at +2 or more, SELL at −2 or less.${num(sc)&&sc!==c.sum?` The screener's own score is ${sc>0?"+":""}${sc} (its data can be a few minutes newer).`:""}</div>`;
+      // rebound checklist (2026-11-21): when to trust a STRONG REBOUND tag
+      const rbI=D&&D.watch_dates?D.watch_dates.length-1:-1, rf=rbI>=0?rbFit(t,rbI):null;
+      if(rf){
+        const tg=rbTags(t), srAll=tg.filter(x=>x.kind==="SR"), srNow=srAll.some(x=>x.i===rbI);
+        const ck=(ok,label,state)=>`<div class="rc-row"><span>${label} <i>${esc(state)}</i></span><b>${ok?'<span class="g">✓ pass</span>':'<span class="r">✗ fail</span>'}</b></div>`;
+        h+=`<div class="rc-h">Rebound checklist (${[rf.c1,rf.c2,rf.c3].filter(Boolean).length} of 3)</div><div class="rc-grid rc-ck">`+
+          ck(rf.c1,"Healthy uptrend: 10–25% above the 200-day average",`${rf.s2>=0?"+":""}${rf.s2}%`)+
+          ck(rf.c2,"Not too jumpy: volatility under 80%, beta under 2.5",`vol ${rf.vo??"–"}% · beta ${rf.bt!=null?(rf.bt/100).toFixed(2):"–"}`)+
+          ck(rf.c3,"Market not in panic: VHSI under 30",rf.vx!=null?`VHSI ${rf.vx.toFixed(1)}`:"VHSI not available")+`</div>`+
+          `<div class="rc-note">${srNow?`<b>STRONG REBOUND tag today: ${rf.ok?"fits, usable with your normal entry and stop":"skip ("+esc(rf.why.join(", "))+")"}.</b> `:"No STRONG REBOUND tag today. "}${srAll.length?`Tagged ${srAll.length} time${srAll.length>1?"s":""} in the last ${D.watch_dates.length} sessions: ${srAll.map(x=>rbD(x.d)+(x.fit?(x.fit.ok?" ✓":" ✗"):"")).join(", ")} (marked on the trend chart). `:""}Act on a rebound tag only when all 3 pass (4-year US test, ~15,000 rebound days; not yet re-run on HK data).</div>`;
+      }
+      h+=`<div class="rc-h">Technical indicators</div><div class="rc-grid">`+
+        row("RSI (14)",esc(a.rsi),a.rsi<35?"g":a.rsi>65?"r":"")+
+        row("MACD trend",esc(a.macd_trend||"–"),a.macd_trend==="RISING"?"g":a.macd_trend==="FALLING"?"r":"")+
+        row("KDJ action",esc(a.kdj_action||"–"),"",num(a.kdj_j)?`J ${a.kdj_j}`:"")+
+        row("VWAP distance",num(a.vwap_sd_distance)?sgn(a.vwap_sd_distance)+"σ":"–","",num(a.vwap)?`VWAP ${money(a.vwap,2)}`:"")+
+        row("Daily range (ATR)",num(a.atr_pct)?a.atr_pct.toFixed(1)+"%":"–","",num(a.atr14)?money(a.atr14,2):"")+
+        row("Volume",esc(a.volume_strength||"–"),"",num(a.current_vol)&&num(a.vol_200sma)?`${(a.current_vol/a.vol_200sma).toFixed(2)}× avg`:"")+
+        row("Reward / risk",num(a.rr_ratio)?a.rr_ratio.toFixed(1)+"×":"–")+
+        row("Beta",rot&&num(rot.beta)?rot.beta.toFixed(2):(R.betas&&num(R.betas[t])?(+R.betas[t]).toFixed(2):"–"))+
+        `</div>`;
+      h+=`<div class="rc-h">Earnings &amp; dividends</div><div class="rc-grid">`+
+        row("Next earnings",a.earnings_date?esc(a.earnings_date):"–","",num(a.earnings_days)?`${a.earnings_days} days${a.earnings_estimate?" (est.)":""}`:"")+
+        row("Last earnings",a.last_earnings_date?esc(a.last_earnings_date):"–")+
+        row("Dividend yield",num(a.div_yield_pct)?a.div_yield_pct.toFixed(2)+"%":"–","",a.div_basis?esc(a.div_basis):"")+
+        row("Ex-dividend date",a.ex_div_date?esc(a.ex_div_date):"–",num(a.ex_div_days)&&a.ex_div_days>=0&&a.ex_div_days<=7?"g":"",num(a.ex_div_days)?(a.ex_div_days>=0?`in ${a.ex_div_days}d`:`${-a.ex_div_days}d ago`):"")+
+        `</div>`;
+    }
+    if(dip){
+      const cd=dip.card||{}, r20=cd.rec&&cd.rec["20"];
+      h+=`<div class="rc-h">Dip &amp; rebound record</div><div class="rc-grid">`+
+        row("Down from 20-day high",spct(dip.dd),"r",dip.low52?"52-week low":"")+
+        row("Days falling",num(dip.days)?String(dip.days):"–")+
+        row("Past 15%+ dips that ran 30%+",cd.r30&&cd.r30.n?`${cd.r30.hit} of ${cd.r30.n}`:"–",cd.r30&&cd.r30.n&&cd.r30.hit/cd.r30.n>=0.7?"g":"")+
+        row("Typical move 20 days after a dip",r20?spct(r20.med):"–",r20&&r20.med>=0?"g":"r",r20?`up ${pct(r20.up,0)} of the time`:"")+
+        `</div>`;
+    }
+    if(rot){
+      h+=`<div class="rc-h">Momentum &amp; rotation</div><div class="rc-grid">`+
+        row("Beta",num(rot.beta)?rot.beta.toFixed(2):"–")+row("Volatility (yearly)",num(rot.vol)?pct(rot.vol,0):"–")+
+        row("Return 3 mo",spct(rot.r3),rot.r3>=0?"g":"r")+row("Return 6 mo",spct(rot.r6),rot.r6>=0?"g":"r")+
+        row("Return 12 mo",spct(rot.r12),rot.r12>=0?"g":"r")+row("vs 200-day average",spct(rot.vs200),rot.vs200>=0?"g":"r")+
+        `</div>`;
+    }
+    h+=`<div class="rc-note">From the daily screener run. Not a recommendation on its own: check the plan against your own risk.</div>`;
+    return h;
+  }
+  // ---- Trend chart inside the card (2026-11-21): history/<T>.json, drawn as SVG
+  const HIST={};
+  // ---- STRONG REBOUND tag days + 3-check rebound checklist (2026-11-21) ----
+  // Same rules as the Tracker's section 2 tag (weekly average = Suggested Entry).
+  // Checklist from a 4-year test (~15,000 rebound days on strong stocks, 2022-2026):
+  // the tag only helped when the stock was 10-25% above its 200-day average, not
+  // wildly volatile (volatility under 80%, beta under 2.5) and VIX was under 30.
+  const RB={TOP:30,MONTHS:3,MINW:2,MAXW:6,MING:2,NDG:1,S2_MIN:10,S2_MAX:25,VOL_MAX:80,BETA_MAX:250,VIX_MAX:30};
+  let RBC=null;
+  const rbD=iso=>new Date(iso+"T00:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
+  function rbVix(i){if(!D||!D.watch_dates)return null;const v=D.vix&&D.vix[i];if(v!=null)return +v;
+    const L=VR&&VR.vol&&VR.vol.VIX&&VR.vol.VIX.latest;return L&&L.date===D.watch_dates[i]&&num(L.value)?+L.value:null}
+  function rbFit(t,i){const w=D&&D.watch&&D.watch[t];if(!w||!w.s2||w.s2[i]==null)return null;
+    const s2=w.s2[i],vo=w.vo?w.vo[i]:null,bt=w.bt?w.bt[i]:null,vx=rbVix(i),why=[];
+    const c1=s2>=RB.S2_MIN&&s2<=RB.S2_MAX,c2=(vo==null||vo<=RB.VOL_MAX)&&(bt==null||bt<=RB.BETA_MAX),c3=vx==null||vx<RB.VIX_MAX;
+    if(!c1)why.push(s2>RB.S2_MAX?"stretched":s2<0?"below 200-day":"weak trend");if(!c2)why.push("too volatile");if(!c3)why.push("high fear (VHSI 30+)");
+    return {ok:c1&&c2&&c3,why,s2,vo,bt,vx,c1,c2,c3}}
+  function rbTop(i){const d=D.watch_dates[i],a=new Date(d+"T00:00:00");a.setMonth(a.getMonth()-RB.MONTHS);
+    const cut=a.getFullYear()+"-"+String(a.getMonth()+1).padStart(2,"0")+"-"+String(a.getDate()).padStart(2,"0"),first={};
+    for(const e of D.events||[]){if(e.src!=="top20"||e.d<cut||e.d>d)continue;if(!first[e.t]||e.d<first[e.t].d)first[e.t]=e}
+    const r=[];for(const k in first){const w=D.watch[k],c=w?w.c[i]:null;if(c!=null&&first[k].rp>0)r.push([k,c/first[k].rp-1])}
+    r.sort((x,y)=>y[1]-x[1]);return new Map(r.slice(0,RB.TOP).map(([k],j)=>[k,j+1]))}
+  function rbStates(w){const n=D.watch_dates.length,o=new Array(n).fill(null);
+    for(let i=0;i<n;i++){let s=0,m=0;for(let j=Math.max(0,i-5);j<i;j++)if(w.se[j]!=null){s+=w.se[j];m++}const c=w.c[i];if(m&&c!=null)o[i]=s/m>c?1:0}return o}
+  function rbStreak(st,i){let k=i,wRun=null,gRun=0,wCut=false,gCut=false;const run=v=>{let m=0;while(k>=0&&st[k]===v){m++;k--}return m};
+    const atStart=()=>k<0||st[k]==null;if(st[i]===0){wRun=run(0);wCut=atStart();if(!wCut){gRun=run(1);gCut=atStart()}}else if(st[i]===1)wRun=0;return {wRun,gRun,wCut,gCut}}
+  function rbTags(t){
+    if(!D||!D.watch||!D.watch[t]||!D.watch_dates)return [];
+    if(!RBC)RBC={tops:[],tags:{}}; if(RBC.tags[t])return RBC.tags[t];
+    const n=D.watch_dates.length,st=rbStates(D.watch[t]),out=[];
+    for(let i=0;i<n;i++){if(st[i]==null)continue;const k=rbStreak(st,i);
+      if(!k.wCut&&k.wRun>=RB.MINW&&k.wRun<=RB.MAXW&&k.gRun>=RB.MING){const top=RBC.tops[i]||(RBC.tops[i]=rbTop(i));
+        if(top.has(t))out.push({i,d:D.watch_dates[i],kind:"SR",rank:top.get(t),fit:rbFit(t,i)})}
+      if(!k.wCut&&!k.gCut&&k.wRun>=1&&k.gRun<=RB.NDG)out.push({i,d:D.watch_dates[i],kind:"ND"})}
+    return RBC.tags[t]=out}
+  async function showTrend(t,btn){
+    const box=$("rcChart"); if(!box) return;
+    if(!box.hidden){box.hidden=true;btn.textContent="Trend chart ›";return}
+    box.hidden=false; btn.textContent="Hide chart"; box.innerHTML='<p class="rc-note">Loading chart…</p>';
+    try{ if(!HIST[t]) HIST[t]=await fetch("history/"+encodeURIComponent(t)+".json?v="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}); }
+    catch(e){box.innerHTML='<p class="rc-note">No chart history for '+esc(t)+' yet.</p>';return}
+    drawTrend(box,t,+(box.dataset.n||66));
+    box.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+  function drawTrend(box,t,n){
+    const h=HIST[t], L=h.labels||[], s=Math.max(0,L.length-n), sl=k=>(h[k]||[]).slice(s);
+    const lab=L.slice(s), P=sl("price"), E20=sl("ema20"), E40=sl("ema40"), U=sl("upper_bb"), M=sl("middle_bb"), Lo=sl("lower_bb"), R=sl("rsi"), HG=sl("histogram");
+    const n2=P.length; if(n2<2){box.innerHTML='<p class="rc-note">Not enough history to chart.</p>';return}
+    const a=ALL.get(t)||{};
+    const lv=[["Entry",a.suggested_entry,"var(--green)"],["Stop",a.risk_line,"var(--red)"]].filter(x=>num(x[1]));
+    const W=Math.max(300,Math.round(box.clientWidth-24)), H1=210, H2=60, H3=60, G=22, padL=4, padR=54, top=6;
+    const xs=i=>padL+(W-padL-padR)*i/(n2-1);
+    const vals=[...P,...U,...Lo,...E20,...E40,...lv.map(x=>x[1])].filter(num);
+    let lo=Math.min(...vals), hi=Math.max(...vals); const pd=(hi-lo)*0.04||1; lo-=pd; hi+=pd;
+    const y1=v=>top+(H1-top)*(1-(v-lo)/(hi-lo));
+    const path=(arr,yf)=>{let d="",pen=false;arr.forEach((v,i)=>{if(!num(v)){pen=false;return}d+=(pen?"L":"M")+xs(i).toFixed(1)+" "+yf(v).toFixed(1);pen=true});return d};
+    const up=[],dn=[];U.forEach((v,i)=>{if(num(v)&&num(Lo[i])){up.push(xs(i).toFixed(1)+","+y1(v).toFixed(1));dn.unshift(xs(i).toFixed(1)+","+y1(Lo[i]).toFixed(1))}});
+    const r0=H1+G, y2=v=>r0+H2*(1-v/100);
+    const m0=r0+H2+G, hmax=Math.max(1e-9,...HG.filter(num).map(Math.abs)), y3=v=>m0+H3/2-(H3/2)*v/hmax;
+    const bw=Math.max(1,(W-padL-padR)/n2*0.7), total=m0+H3+16, B="var(--blue,#6FA8FF)";
+    let g=`<polygon points="${up.concat(dn).join(" ")}" fill="${B}" opacity=".10"/>`+
+      `<path d="${path(U,y1)}" stroke="${B}" fill="none" opacity=".5"/><path d="${path(Lo,y1)}" stroke="${B}" fill="none" opacity=".5"/>`+
+      `<path d="${path(M,y1)}" stroke="var(--ink-faint)" stroke-dasharray="3 3" fill="none"/>`+
+      `<path d="${path(E40,y1)}" stroke="${B}" fill="none" stroke-width="1.5"/><path d="${path(E20,y1)}" stroke="var(--amber)" fill="none" stroke-width="1.5"/>`;
+    // right-hand price labels, nudged apart so they never overlap
+    const tags=[];
+    lv.forEach(([k,v,c])=>{g+=`<line x1="${padL}" x2="${W-padR}" y1="${y1(v)}" y2="${y1(v)}" stroke="${c}" stroke-dasharray="5 4"/>`;tags.push({y:y1(v),t:v.toFixed(Math.abs(v)<10?3:2),c})});
+    g+=`<path d="${path(P,y1)}" stroke="var(--ink)" fill="none" stroke-width="2"/>`;
+    // tag days (2026-11-21): STRONG REBOUND dots with a date label per run, NO DIP ticks along the bottom
+    const TG=rbTags(t), lix=new Map(lab.map((x,i)=>[x,i])), srI=[], ndI=[], tagAt=new Map();
+    TG.forEach(x=>{const i=lix.get(rbD(x.d));if(i==null||!num(P[i]))return;(x.kind==="SR"?srI:ndI).push({i,x});const a=tagAt.get(i)||[];a.push(x);tagAt.set(i,a)});
+    ndI.forEach(({i})=>{g+=`<line x1="${xs(i).toFixed(1)}" x2="${xs(i).toFixed(1)}" y1="${H1-7}" y2="${H1}" stroke="var(--red)" stroke-width="2" opacity=".75"/>`});
+    const runs=[];srI.forEach(o=>{const r=runs[runs.length-1];if(r&&o.i-r[r.length-1].i<=1)r.push(o);else runs.push([o])});
+    const span=(a,b)=>{const A=rbD(a),B=rbD(b);return a===b?A:A.slice(0,3)===B.slice(0,3)?A+"–"+B.slice(4):A+"–"+B};
+    let lastEnd=-1e9,lvl=0;
+    runs.forEach(r=>{
+      r.forEach(({i,x})=>{const f=x.fit;g+=`<circle cx="${xs(i).toFixed(1)}" cy="${y1(P[i]).toFixed(1)}" r="4.5" fill="${!f||f.ok?"var(--amber)":"var(--panel)"}" stroke="var(--amber)" stroke-width="2"/>`});
+      const nOk=r.filter(o=>o.x.fit&&o.x.fit.ok).length,nF=r.filter(o=>o.x.fit).length,mark=nF?(nOk===nF?" ✓":nOk===0?" ✗":""):"";
+      const txt=span(r[0].x.d,r[r.length-1].x.d)+mark, w=txt.length*6.2, cx=Math.max(padL+w/2,Math.min(W-padR-w/2,(xs(r[0].i)+xs(r[r.length-1].i))/2));
+      lvl=cx-w/2<lastEnd+4?(lvl+1)%3:0; lastEnd=cx+w/2;
+      const yTop=Math.min(...r.map(o=>y1(P[o.i]))), y=Math.max(top+9,yTop-10-lvl*12);
+      g+=`<text x="${cx.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" class="rc-ax" style="fill:var(--amber);font-weight:700">${esc(txt)}</text>`});
+    const last=P[n2-1]; if(num(last)){g+=`<circle cx="${xs(n2-1)}" cy="${y1(last)}" r="3" fill="var(--ink)"/>`;tags.push({y:y1(last),t:(+last).toFixed(Math.abs(last)<10?3:2),c:"var(--ink)",b:1})}
+    [Math.max(...P.filter(num)),Math.min(...P.filter(num))].forEach(v=>tags.push({y:y1(v),t:v.toFixed(2),c:"var(--ink-dim)",low:1}));
+    tags.sort((p,q)=>(p.low||0)-(q.low||0));
+    const placed=[];tags.forEach(tg=>{let y=tg.y;if(placed.some(q=>Math.abs(q-y)<11)){if(tg.low)return;for(let k=1;k<12&&placed.some(q=>Math.abs(q-y)<11);k++)y=tg.y+(k%2?1:-1)*Math.ceil(k/2)*11}
+      y=Math.max(top+8,Math.min(H1,y));placed.push(y);g+=`<text x="${W-padR+4}" y="${y+3}" class="rc-ax" style="fill:${tg.c}${tg.b?";font-weight:700":""}">${tg.t}</text>`});
+    g+=`<rect x="${padL}" y="${y2(70)}" width="${W-padL-padR}" height="${y2(30)-y2(70)}" fill="var(--panel)"/>`;
+    [30,70].forEach(v=>{g+=`<line x1="${padL}" x2="${W-padR}" y1="${y2(v)}" y2="${y2(v)}" stroke="var(--line)"/><text x="${W-padR+4}" y="${y2(v)+3}" class="rc-ax">${v}</text>`});
+    g+=`<path d="${path(R,y2)}" stroke="var(--amber)" fill="none" stroke-width="1.3"/><text x="${padL}" y="${r0-5}" class="rc-ax">RSI 14</text>`;
+    g+=`<line x1="${padL}" x2="${W-padR}" y1="${y3(0)}" y2="${y3(0)}" stroke="var(--line)"/>`;
+    HG.forEach((v,i)=>{if(!num(v))return;const y=y3(v),z=y3(0);g+=`<rect x="${(xs(i)-bw/2).toFixed(1)}" y="${Math.min(y,z).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(.5,Math.abs(z-y)).toFixed(1)}" fill="${v>=0?"var(--green)":"var(--red)"}" opacity=".8"/>`});
+    g+=`<text x="${padL}" y="${m0-5}" class="rc-ax">MACD histogram</text>`;
+    [0,Math.floor((n2-1)/2),n2-1].forEach((i,k)=>{g+=`<text x="${xs(i)}" y="${total-3}" text-anchor="${k===0?"start":k===2?"end":"middle"}" class="rc-ax">${esc(lab[i])}</text>`});
+    g+=`<line class="rc-cross" x1="0" x2="0" y1="${top}" y2="${m0+H3}" stroke="var(--ink-dim)" visibility="hidden"/>`;
+    const rng=[["1M",22],["3M",66],["All",L.length]].map(([k,v])=>`<button type="button" data-n="${v}" aria-pressed="${v===n||(k==="All"&&n>=L.length)}">${k}</button>`).join("");
+    box.dataset.n=n;
+    box.innerHTML=`<div class="rc-chart-top"><div class="rc-legend"><span><i style="border-color:var(--ink)"></i>Close</span><span><i style="border-color:var(--amber)"></i>EMA20</span><span><i style="border-color:${B}"></i>EMA40 / bands</span>${lv.map(([k,,c])=>`<span><i class="d" style="border-color:${c}"></i>${k}</span>`).join("")}${srI.length?`<span title="Filled = passed the 3-check rebound checklist that day; hollow = skip"><b style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--amber);margin-right:4px;vertical-align:middle"></b>Rebound tag (✓ fits · ✗ skip)</span>`:""}${ndI.length?`<span><b style="display:inline-block;width:2px;height:9px;background:var(--red);margin-right:4px;vertical-align:middle"></b>No-dip day</span>`:""}</div><div class="rc-rng">${rng}</div></div>`+
+      `<div class="rc-read"></div><svg class="rc-svg" width="${W}" height="${total}" viewBox="0 0 ${W} ${total}">${g}</svg>`;
+    const svg=box.querySelector("svg"), cross=svg.querySelector(".rc-cross"), read=box.querySelector(".rc-read");
+    const f=v=>num(v)?(+v).toFixed(2):"–";
+    const tagTxt=i=>(tagAt.get(i)||[]).map(x=>x.kind==="SR"?` · <b style="color:var(--amber)">STRONG REBOUND${x.fit?(x.fit.ok?" ✓ fits":" – skip ("+esc(x.fit.why.join(", "))+")"):""}</b>`:` · <span style="color:var(--red)">no dip – don't chase</span>`).join("");
+    const show=i=>{read.innerHTML=`<b>${esc(lab[i])}</b> · close ${f(P[i])} · EMA20 ${f(E20[i])} · EMA40 ${f(E40[i])} · bands ${f(Lo[i])}–${f(U[i])} · RSI ${num(R[i])?(+R[i]).toFixed(1):"–"}${tagTxt(i)}`};
+    show(n2-1);
+    const mv=e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,i=Math.max(0,Math.min(n2-1,Math.round((x-padL)/(W-padL-padR)*(n2-1))));
+      cross.setAttribute("x1",xs(i));cross.setAttribute("x2",xs(i));cross.setAttribute("visibility","visible");show(i)};
+    svg.addEventListener("pointermove",mv);svg.addEventListener("pointerdown",mv);
+    svg.addEventListener("pointerleave",()=>{cross.setAttribute("visibility","hidden");show(n2-1)});
+  }
+  window.openReportCard=async function(t){
+    const d=ensure(); $("rcBody").innerHTML='<p class="rc-note">Loading '+esc(t)+'…</p>';
+    if(!d.open) d.showModal();
+    try{await loadData()}catch(e){$("rcBody").innerHTML='<p class="rc-note">Could not load the screener data: '+esc(e.message)+'</p>';return}
+    $("rcBody").innerHTML=body(t); $("rcBody").scrollTop=0;
+  };
+  // capture phase so a ticker inside an expandable row opens the card only
+  document.addEventListener("click",e=>{
+    const el=e.target.closest&&e.target.closest("[data-tk]");
+    if(!el||e.target.closest("[data-val]")||e.target.closest("#rcDlg")) return;
+    e.preventDefault(); e.stopPropagation(); openReportCard(el.dataset.tk);
+  },true);
+})();
 })();
 </script>
 

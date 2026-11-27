@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>HK Market Desk</title>
+<title>HK Market Desk · Personal</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0B1220">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -93,11 +93,14 @@
   .tab-btn[data-tab="SELL"].active{border-color:var(--red); color:var(--red); background:var(--red-dim);}
   .tab-btn[data-tab="SELL"].active .tab-count{color:var(--red);}
   .tab-btn[data-tab="WATCHLIST"].active,
-  .tab-btn[data-tab="ALL"].active{
+  .tab-btn[data-tab="ALL"].active,
+  .tab-btn[data-tab="PORTFOLIO"].active{
     border-color:var(--amber); color:var(--amber); background:var(--amber-dim);
   }
   .tab-btn[data-tab="WATCHLIST"].active .tab-count,
-  .tab-btn[data-tab="ALL"].active .tab-count{color:var(--amber);}
+  .tab-btn[data-tab="ALL"].active .tab-count,
+  .tab-btn[data-tab="PORTFOLIO"].active .tab-count{color:var(--amber);}
+  /* LEAP / option position cards (Portfolio tab) - added 2026-10-02 */
   .group-title{font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); margin:14px 2px 8px;}
   /* Scan tabs: Below Support / Below Fair Value / Rebound Odds (2026-11-08) */
   .tab-btn.scan-tab{border-style:dashed;}
@@ -119,6 +122,19 @@
   .gap-wrap{display:inline-flex; align-items:center; gap:8px; flex:1; min-width:220px;}
   .gap-wrap input[type=range]{flex:1; accent-color:var(--amber);}
   .gap-wrap .mono{min-width:42px; color:var(--ink); font-weight:600;}
+  .opt-tag{display:inline-block; font-size:11px; font-weight:700; padding:2px 7px; border-radius:6px; margin-left:6px;
+    background:var(--amber-dim); color:var(--amber); vertical-align:middle;}
+  .dte{font-size:11px; font-weight:700; padding:2px 8px; border-radius:999px; background:var(--panel-2); color:var(--ink-dim);}
+  .dte.soon{background:var(--amber-dim); color:var(--amber);}
+  .dte.urgent{background:var(--red-dim); color:var(--red);}
+  /* Sold positions (Portfolio tab) - from Trade_Tracker.xlsx My Trades, added 2026-10-09 */
+  .sold-tag{display:inline-block; font-size:11px; font-weight:700; padding:2px 7px; border-radius:6px; margin-left:6px;
+    background:var(--panel-2); color:var(--ink-dim); vertical-align:middle;}
+  .card.sold .opt-tag, .sold-tag{white-space:nowrap;}
+  .sold-tag.closed{background:var(--panel-2); color:var(--ink);}
+  .card.sold{opacity:.92;}
+  .realized-sum{display:flex; gap:8px; flex-wrap:wrap; margin:0 2px 8px; font-size:12px; color:var(--ink-dim);}
+  .realized-sum b{font-family:'IBM Plex Mono',monospace; font-weight:600;}
 
   .score-badge{
     font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-faint);
@@ -131,9 +147,11 @@
   .trend-badge.bearish{background:var(--red-dim); color:var(--red);}
   .trend-badge.neutral{background:var(--panel-2); color:var(--ink-faint);}
   .trend-badge.caution{background:var(--amber-dim); color:var(--amber);}
-  /* KDJ Action badge - entry/exit TIMING layer, informational only, separate
-     from trend-badge (trend HEALTH) and Matrix Score/Signal. Reuses the same
-     colors, with a thin outline to mark it as a distinct layer. */
+  /* KDJ Action badge reuses the same color language as trend-badge above
+     (bullish/bearish/caution/neutral) so it reads as part of the same
+     system, with a thin outline to mark it as a distinct layer: trend-badge
+     = trend HEALTH, kdj-action = entry/exit TIMING. Informational only -
+     does not affect Matrix Score/Signal or the Buy/Watch/Sell tab counts. */
   /* Earnings date badge - stocks often gap after a report, so the next date
      is shown on every card. Colour by proximity; see earningsBadge(). */
   .trend-badge.earn{background:var(--panel-2); color:var(--ink-dim);}
@@ -165,6 +183,15 @@
     font-family:'IBM Plex Mono',monospace; margin-bottom:3px;
   }
   .stat-box .stat-value{font-family:'IBM Plex Mono',monospace; font-weight:600; font-size:13px;}
+  .stat-box .stat-value .up{color:var(--green);}
+  /* Sell - Resistance box (2026-11-10): the card's 4 numbers sit 2 x 2 - buy
+     levels on top (Entry - EMA20 / Entry - Support), sell levels below
+     (Sell - Resistance / Target Price). */
+  .stat-grid.two-by-two{grid-template-columns:1fr 1fr;}
+  .stat-box.sell{box-shadow:inset 3px 0 0 var(--amber);}
+  .stat-box.sell .stat-label{color:var(--amber);}
+  .stat-box .stat-note{font-size:10.5px; color:var(--ink-dim); margin-top:3px; font-family:'IBM Plex Sans',sans-serif;}
+  .stat-box.sell.hit .stat-note{color:var(--amber); font-weight:600;}
   /* 3 x ATR risk line - risk guide for sizing, not a sell signal */
   .risk-line{
     display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; margin-top:8px;
@@ -174,6 +201,8 @@
   .risk-line .rl-label{font-family:'IBM Plex Mono',monospace; font-size:9.5px; letter-spacing:0.04em;
     text-transform:uppercase; color:var(--ink-faint);}
   .risk-line .rl-val{font-family:'IBM Plex Mono',monospace; font-weight:600; color:var(--ink);}
+  .risk-line.breached{border-left-color:var(--red); background:var(--red-dim); color:var(--red);}
+  .risk-line.breached .rl-val, .risk-line.breached .rl-label{color:var(--red);}
   /* Stop-loss box (2026-11-12) */
   .stop-box{display:block; border-left-color:var(--red); opacity:1;}
   .stop-box .sl-top{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px;}
@@ -184,19 +213,17 @@
   .stop-box .sl-state{font-size:11px; font-weight:600; margin-top:4px;}
   .stop-box.breached .sl-state{color:var(--red);}
   .stop-box.raise{border-left-color:var(--amber);} .stop-box.raise .sl-state{color:var(--amber);}
-  .stat-box .stat-value .up{color:var(--green);}
-  /* Sell - Resistance box (2026-11-10): the card's 4 numbers sit 2 x 2 - buy
-     levels on top (Entry - EMA20 / Entry - Support), sell levels below
-     (Sell - Resistance / Target Price). */
-  .stat-grid.two-by-two{grid-template-columns:1fr 1fr;}
-  .stat-box.sell{box-shadow:inset 3px 0 0 var(--amber);}
-  .stat-box.sell .stat-label{color:var(--amber);}
-  .stat-box .stat-note{font-size:10.5px; color:var(--ink-dim); margin-top:3px; font-family:'IBM Plex Sans',sans-serif;}
-  .stat-box.sell.hit .stat-note{color:var(--amber); font-weight:600;}
 
+  /* Portfolio tab summary boxes (2026-11-21, same layout as the KLSE desk) */
+  .pf-sum{display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; margin:2px 0 12px;}
+  .pf-box{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px; min-width:0;}
+  .pf-box .pf-label{font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-dim);}
+  .pf-box .pf-value{font-family:'IBM Plex Mono',monospace; font-size:22px; font-weight:600; margin-top:4px; white-space:nowrap;}
+  .pf-box .pf-value.up{color:var(--green);} .pf-box .pf-value.down{color:var(--red);}
+  .pf-box .pf-note{font-size:11.5px; color:var(--ink-dim); margin-top:3px;}
   .hero{padding:20px; display:flex; flex-direction:column; gap:4px;}
   .hero-value{font-family:'IBM Plex Mono',monospace; font-size:40px; font-weight:600; letter-spacing:-0.02em;}
-  .hero-sub{display:flex; gap:14px; font-size:14px; color:var(--ink-dim);}
+  .hero-sub{display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; font-size:14px; color:var(--ink-dim);}
   .pill{
     display:inline-flex; align-items:center; gap:5px; padding:3px 9px;
     border-radius:999px; font-size:13px; font-family:'IBM Plex Mono',monospace; font-weight:500;
@@ -228,6 +255,17 @@
   .alert-card.buy{border-left-color:var(--green); border-color:var(--green-dim);}
   .alert-title{font-weight:600; font-size:14px; margin-bottom:3px;}
   .alert-msg{font-size:13px; color:var(--ink-dim); line-height:1.4;}
+  .model-row{display:flex; gap:10px; align-items:flex-start; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:11px 14px; margin-bottom:8px;}
+  .model-row.due{border-color:var(--amber-dim); border-left:3px solid var(--amber);}
+  .model-row.setup{border-color:var(--red-dim); border-left:3px solid var(--red);}
+  .model-badge{font:700 10px 'IBM Plex Mono',monospace; letter-spacing:.04em; border-radius:5px; padding:2px 7px; white-space:nowrap; margin-top:2px;}
+  .model-badge.due{background:var(--amber); color:var(--amber-ink);}
+  .model-badge.soon{background:var(--amber-dim); color:var(--amber);}
+  .model-badge.ok{background:var(--green-dim); color:var(--green);}
+  .model-badge.setup{background:var(--red-dim); color:var(--red);}
+  .model-row .t{font-weight:600; font-size:13.5px;}
+  .model-row .m{font-size:12.5px; color:var(--ink-dim); line-height:1.45; margin-top:2px;}
+  .model-row code{font-family:'IBM Plex Mono',monospace; font-size:11.5px; background:var(--panel-2); border-radius:4px; padding:0 4px; color:var(--ink);}
 
   .card{
     background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
@@ -251,8 +289,8 @@
   .tag.watch{background:#3A3320; color:var(--amber);}
   .tag.rising{background:var(--green-dim); color:var(--green);}
   .tag.falling{background:var(--red-dim); color:var(--red);}
-  .tag.flat{background:#20293D; color:var(--ink-dim);}
-  .tag.held{background:#20293D; color:var(--ink-dim); border:1px solid var(--line);}
+  .tag.flat{background:var(--panel-2); color:var(--ink-dim);}
+  .tag.held{background:var(--panel-2); color:var(--ink-dim); border:1px solid var(--line);}
 
   .empty{color:var(--ink-faint); font-size:13px; padding:16px 0; text-align:center;}
 
@@ -265,6 +303,10 @@
     display:grid; grid-template-columns:1fr 1fr; gap:8px 16px; font-size:12px;
   }
   .detail-grid .dlabel{color:var(--ink-faint);}
+  .caution-note{
+    grid-column:1 / -1; font-size:11px; color:var(--amber); background:var(--amber-dim);
+    border-radius:8px; padding:6px 10px; margin-top:2px;
+  }
   .detail-grid .dval{color:var(--ink); font-family:'IBM Plex Mono',monospace; text-align:right;}
   .chart-panels{display:flex; flex-direction:column; gap:14px; margin-bottom:14px;}
   .chart-box{background:var(--card-bg, rgba(255,255,255,0.02)); border:1px solid var(--line, rgba(255,255,255,0.08)); border-radius:10px; padding:10px;}
@@ -384,13 +426,13 @@
         <span class="arrow">‹</span> Back
       </button>
       <div>
-        <p class="eyebrow">HK Market Desk · Hang Seng</p>
-        <h1>Recommendations</h1>
+        <p class="eyebrow">HK Market Desk · Hang Seng · Personal</p>
+        <h1>Portfolio &amp; Recommendations</h1>
       </div>
     </div>
     <div style="display:flex; gap:8px; align-items:center; flex-shrink:0;">
       <a href="tracker.html" class="theme-toggle" style="width:auto; padding:0 10px; font-family:'IBM Plex Mono',monospace; font-size:12px; text-decoration:none;" title="Pick Tracker: how past recommendations performed">Tracker</a>
-      <a href="lookahead.html" class="theme-toggle" style="width:auto; padding:0 10px; font-family:'IBM Plex Mono',monospace; font-size:12px; text-decoration:none;" title="Look-ahead Strategy: which stock-picking rule is working, and how your own portfolio lines up (upload your holdings)">Look-ahead</a>
+      <a href="lookahead.html" class="theme-toggle" style="width:auto; padding:0 10px; font-family:'IBM Plex Mono',monospace; font-size:12px; text-decoration:none;" title="Look-ahead Strategy: what to change in your HK portfolio over the next 3 months">Look-ahead</a>
       <button id="themeToggle" class="theme-toggle" aria-label="Toggle light/dark theme" title="Toggle light/dark theme">◐</button>
     </div>
   </div>
@@ -401,12 +443,28 @@
   <div class="ticker-tape-track" id="tickerTapeTrack"></div>
 </div>
 
-<section style="padding-top:16px;">
+<!-- 2026-11-21: portfolio value / unrealized / realized moved into the Portfolio tab (pfSummary), like the KLSE desk -->
+
+<!-- Model check-ups (added 2026-10-17): reminds you to run the monthly model
+     review / win-rate model setup and other refinement scripts on your PC.
+     The browser can't run .bat files, so each item says what to double-click. -->
+<section id="modelSection">
+  <div class="section-title">Model check-ups <span class="count" id="modelCount"></span></div>
+  <div id="modelChecks"><div class="empty">Checking…</div></div>
+</section>
+
+<section>
+  <div class="section-title">Alerts <span class="count" id="alertCount"></span></div>
+  <div id="alerts"><div class="empty">No alerts right now.</div></div>
+</section>
+
+<section>
   <div class="tab-nav" id="tabNav">
     <button class="tab-btn" data-tab="BUY">Buy <span class="tab-count" id="countBuy">0</span></button>
     <button class="tab-btn" data-tab="WATCHLIST">Watch <span class="tab-count" id="countWatch">0</span></button>
     <button class="tab-btn" data-tab="SELL">Sell <span class="tab-count" id="countSell">0</span></button>
     <button class="tab-btn active" data-tab="ALL">All Stocks <span class="tab-count" id="countAll">0</span></button>
+    <button class="tab-btn" data-tab="PORTFOLIO">Portfolio <span class="tab-count" id="countPortfolio">0</span></button>
     <span class="tab-break" aria-hidden="true"></span>
     <button class="tab-btn scan-tab" data-tab="BELOW_SUPPORT">Below Support <span class="tab-count" id="countBelowSupport">0</span></button>
     <button class="tab-btn scan-tab" data-tab="BELOW_FAIR">Below Fair Value <span class="tab-count" id="countBelowFair">0</span></button>
@@ -415,9 +473,10 @@
   <div class="search-row">
     <input type="text" class="search-input" id="tickerSearch" placeholder="Search by ticker or name…">
   </div>
-  <!-- KDJ Action filter - second, independent filter (entry/exit timing) on
-       top of the Buy/Watch/Sell/All tabs above (attractiveness). See
-       index.html for the full rationale comment. -->
+  <!-- KDJ Action filter - a SECOND, independent filter (entry/exit timing)
+       layered on top of the Buy/Watch/Sell/All tabs above (attractiveness).
+       Combines with whichever tab + search are active; purely a client-side
+       filter, does not touch Matrix Score/Signal or the tab counts above. -->
   <div class="kdj-filter-row" id="kdjFilterNav">
     <button class="kdj-chip active" data-kdj="ALL">All KDJ</button>
     <button class="kdj-chip" data-kdj="Buy Zone">▲ Buy Zone <span class="kdj-chip-count" id="countKdjBuyZone">0</span></button>
@@ -443,8 +502,9 @@
   <div id="tabContent"><div class="empty">No data loaded yet.</div></div>
 </section>
 
+<script src="price_alerts.js"></script>
 <footer>
-  Hang Seng / Hong Kong screener · prices in HKD · planning tool, not financial advice<br>
+  Personal view · your HK holdings from HK_Trade_Tracker.xlsx · prices in HKD · planning tool, not financial advice<br>
   Universe: Hang Seng Index, Hang Seng TECH, HK large caps &amp; HK ETFs · no HK options data (walls N/A)<br>
   Figures reflect the last time the data was published, not live market ticks
 </footer>
@@ -465,6 +525,63 @@ const signalTag = (s) => {
   const cls = s === 'BUY' ? 'buy' : s === 'SELL' ? 'sell' : 'watch';
   return `<span class="tag ${cls}">${s || '—'}</span>`;
 };
+
+function renderAlerts(holdings, top20, options, allTickers){
+  const alerts = [];
+  const tmap = new Map((allTickers || []).map(t => [t.ticker, t]));
+  holdings.forEach(h => {
+    const t = tmap.get(h.ticker);
+    // HK (2026-11-26): ex-dividend coming up on a stock you hold
+    if (t && t.ex_div_days != null && t.ex_div_days >= 0 && t.ex_div_days <= 7){
+      alerts.push({type:'buy', title:`💰 ${h.ticker} goes ex-dividend ${t.ex_div_days === 0 ? 'today' : `in ${t.ex_div_days} day${t.ex_div_days === 1 ? '' : 's'}`}`,
+        msg:`Ex-date ${t.ex_div_date}${t.div_yield_pct != null ? ` · ${t.div_yield_pct.toFixed(1)}% yield` : ''} - you hold ${h.shares.toLocaleString()} shares. Hold through the ex-date to receive it; the price usually drops by about the dividend that morning.`});
+    }
+    if (t && t.earnings_days != null && t.earnings_days <= 7){
+      alerts.push({type:'warn', title:`📅 ${h.ticker} reports earnings ${t.earnings_days === 0 ? 'today' : `in ${t.earnings_days} day${t.earnings_days === 1 ? '' : 's'}`}`,
+        msg:`${t.earnings_date}${t.earnings_estimate ? ' (estimated)' : ''} - you hold this. Expect a possible gap; decide whether to hold through the report.`});
+    }
+  });
+  (options || []).forEach(o => {
+    const label = `${o.underlying} ${o.type} $${o.strike}`;
+    if (o.dte != null && o.dte <= 90){
+      alerts.push({type:'warn', title:`⏳ ${label} expires in ${o.dte} days`,
+        msg:`Time decay speeds up in the last 90 days - decide whether to roll, sell or hold.`});
+    }
+    if (o.gain_pct != null && o.gain_pct <= -0.5){
+      alerts.push({type:'warn', title:`🔻 ${label} down ${fmtPct(o.gain_pct)}`,
+        msg:`Option worth ${fmtMoney(o.option_price)} vs ${fmtMoney(o.premium_paid)} paid.`});
+    }
+  });
+  holdings.forEach(h => {
+    if (h.macd_trend === 'FALLING'){
+      alerts.push({type:'warn', title:`⚠️ ${h.ticker} momentum turning bearish`,
+        msg:`MACD histogram falling at ${fmtMoney(h.current_price)}.`});
+    }
+    if (h.analyst_target && h.current_price >= h.analyst_target){
+      alerts.push({type:'', title:`🎯 ${h.ticker} hit analyst target`,
+        msg:`At ${fmtMoney(h.current_price)}, at/above target ${fmtMoney(h.analyst_target)}.`});
+    }
+    if (h.gain_pct !== null && h.gain_pct <= -0.10){
+      alerts.push({type:'warn', title:`🔻 ${h.ticker} down ${fmtPct(h.gain_pct)}`,
+        msg:`Down from your average cost of ${fmtMoney(h.avg_cost)}.`});
+    }
+  });
+  top20.forEach(r => {
+    if (!r.already_held && r.current_price && r.suggested_entry && r.current_price <= r.suggested_entry){
+      alerts.push({type:'buy', title:`💰 ${r.ticker} at suggested entry`,
+        msg:`${fmtMoney(r.current_price)} has reached the ${fmtMoney(r.suggested_entry)} entry.`});
+    }
+  });
+
+  document.getElementById('alertCount').textContent = alerts.length ? `(${alerts.length})` : '';
+  const el = document.getElementById('alerts');
+  if (!alerts.length){ el.innerHTML = '<div class="empty">No alerts right now.</div>'; return; }
+  el.innerHTML = alerts.map(a => `
+    <div class="alert-card ${a.type}">
+      <div class="alert-title">${a.title}</div>
+      <div class="alert-msg">${a.msg}</div>
+    </div>`).join('');
+}
 
 // trend = MACD Histogram Trend (RISING/FALLING/FLAT) - short-term (3-day)
 // momentum direction, NOT price direction. ema20/ema40 give the actual
@@ -530,9 +647,11 @@ function kdjActionBadge(action, k, d){
 }
 
 // Earnings badge - next report date on every card, because stocks often
-// gap down right after earnings. Mirrored from index.html; data comes from
-// earnings_calendar.py via generate_dashboard_data.py. Red = within 7 days,
-// amber = within 14, grey = later; "Reported Xd ago" for 5 days after.
+// gap down right after earnings. Data comes from earnings_calendar.py via
+// generate_dashboard_data.py (earnings_date / earnings_days /
+// earnings_estimate / days_since_earnings). Red = within 7 days, amber =
+// within 14, grey = later. For a few days after a report it switches to
+// "Reported Xd ago" so a fresh post-earnings move is easy to spot.
 function fmtEarnDate(iso){
   if (!iso) return '—';
   const [y, m, d] = iso.split('-').map(Number);
@@ -585,18 +704,163 @@ function fmtCompact(v){
 }
 
 let ALL_TICKERS = [];
+let ALL_TICKERS_MAP = new Map(); // ticker -> full screener record, for merging technical data onto portfolio holdings
 let TOP20_SET = new Set();
+let HOLDINGS = [];
+let OPTIONS = []; // open option positions (LEAPs) from Portfolio_Tracker.xlsx "My Options" tab
+let PF = null;       // portfolio totals for the Portfolio tab summary boxes (2026-11-21)
+let REALIZED = null; // realized P/L + sell history from Trade_Tracker.xlsx "My Trades" (2026-10-09)
 let activeTab = 'ALL';
 let activeKdjFilter = 'ALL'; // second, independent filter dimension - KDJ Action (timing), separate from the Signal tabs above (attractiveness)
 
+// Portfolio holdings joined with their screener technical record (RSI, trend,
+// VWAP SD, KDJ Action, Matrix Score, etc.) by ticker, so the Portfolio tab's
+// cards can show the same labelling as the All Stocks tab. Portfolio-only
+// fields (shares, avg_cost, gain_dollar, gain_pct, weight_pct, market_value)
+// take priority on overlap since they're what you actually hold. Falls back
+// to the holding alone (screenerCard()'s '—' fallbacks handle the gaps) if a
+// ticker isn't in the current screener universe (e.g. sold off the watch-
+// list, or a category the screener doesn't cover).
+function mergedHoldings(){
+  return HOLDINGS.map(h => {
+    const t = ALL_TICKERS_MAP.get(h.ticker);
+    return t ? { ...t, ...h } : h;
+  });
+}
+
+// --- Option position card (Portfolio tab). Not expandable: tap-through
+// charts belong to the underlying stock, which has its own card. ---
+function fmtExpiry(s){
+  if (!s) return '—';
+  const d = new Date(s + 'T00:00:00');
+  return isNaN(d) ? s : d.toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'});
+}
+function optionCard(o){
+  const u = ALL_TICKERS_MAP.get(o.underlying) || {};
+  const dteCls = o.dte == null ? '' : (o.dte <= 90 ? 'urgent' : (o.dte <= 180 ? 'soon' : ''));
+  const gainColor = (o.gain_dollar ?? 0) >= 0 ? 'var(--green)' : 'var(--red)';
+  const beColor = (o.vs_breakeven_pct ?? 0) >= 0 ? 'var(--green)' : 'var(--red)';
+  return `
+    <div class="card">
+      <div class="card-top">
+        <div class="ticker-block">
+          <span class="ticker">${o.underlying}</span>
+          <span class="opt-tag">${o.type} $${o.strike}</span>
+        </div>
+        <div style="text-align:right;">
+          <div class="price mono">${fmtMoney(o.option_price)}</div>
+          <div class="score-badge">per share · ${o.contracts} contract${o.contracts == 1 ? '' : 's'}</div>
+        </div>
+      </div>
+      <div class="card-mid" style="margin:6px 0 6px;">
+        <span style="color:var(--ink-dim);">Expires ${fmtExpiry(o.expiry)}</span>
+        <span class="dte ${dteCls}">${o.dte ?? '—'} days left</span>
+      </div>
+      <div class="card-mid">
+        <span>Paid ${fmtMoney(o.premium_paid)} · cost ${fmtMoney(o.cost_basis)}</span>
+        <span class="val" style="color:${o.gain_dollar != null ? gainColor : 'var(--ink-faint)'}">${o.gain_dollar != null ? `${fmtMoney(o.gain_dollar)} (${fmtPct(o.gain_pct)})` : 'no quote'}</span>
+      </div>
+      ${o.stock_at_purchase != null ? `<div class="card-mid">
+        <span style="color:var(--ink-dim);">Stock on buy day${o.opened ? ' (' + fmtExpiry(o.opened) + ')' : ''}: ${fmtMoney(o.stock_at_purchase)}</span>
+        <span class="val" style="color:${(o.stock_change_pct ?? 0) >= 0 ? 'var(--green)' : 'var(--red)'}">${o.stock_change_pct != null ? fmtPct(o.stock_change_pct) + ' since' : ''}</span>
+      </div>` : ''}
+      <div class="card-mid">
+        <span>Stock ${fmtMoney(o.stock_price)} · ${u.signal || '—'}</span>
+        ${trendBadge(u.macd_trend, u.ema20, u.ema40)}${kdjActionBadge(u.kdj_action, u.kdj_k, u.kdj_d)}
+      </div>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-label">Market Value</div><div class="stat-value">${fmtMoney(o.market_value)}</div></div>
+        <div class="stat-box"><div class="stat-label">Breakeven</div><div class="stat-value">${fmtMoney(o.breakeven)} <span style="color:${beColor}">${o.vs_breakeven_pct != null ? fmtPct(o.vs_breakeven_pct) : ''}</span></div></div>
+        <div class="stat-box"><div class="stat-label">Implied Vol</div><div class="stat-value">${o.iv != null ? (o.iv*100).toFixed(0)+'%' : '—'}</div></div>
+      </div>
+      ${o.price_source && o.option_price == null ? `<div class="caution-note">⚠ ${o.price_source}</div>` : ''}
+    </div>`;
+}
+
+// --- Sold card (Portfolio tab): one per SELL row in My Trades. ---
+function soldCard(x){
+  const c = (x.realized ?? 0) >= 0 ? 'var(--green)' : 'var(--red)';
+  const isOpt = x.kind === 'OPTION';
+  const n = Number(x.shares).toLocaleString('en-US', {maximumFractionDigits:4});
+  const sh = isOpt ? `${n} contract${x.shares == 1 ? '' : 's'}` : n;
+  // "IREN C25 17-Mar-2028" -> "C25 Mar '28" so it fits on a phone
+  const optLabel = isOpt ? (x.label || '').replace(x.ticker + ' ', '')
+      .replace(/\b\d{1,2}-([A-Za-z]{3})-\d{2}(\d{2})\b/, "$1 '$2") : '';
+  return `
+    <div class="card sold">
+      <div class="card-top">
+        <div class="ticker-block">
+          <span class="ticker">${x.ticker}</span>
+          ${isOpt ? `<span class="opt-tag">${optLabel}</span>` : ''}
+          <span class="sold-tag ${x.closed_position ? 'closed' : ''}">${x.closed_position ? 'SOLD ALL' : 'TRIMMED'}</span>
+        </div>
+        <div style="text-align:right;">
+          <div class="price mono" style="color:${c}">${fmtMoney(x.realized)}</div>
+          <div class="score-badge">${fmtPct(x.realized_pct)} realized</div>
+        </div>
+      </div>
+      <div class="card-mid">
+        <span style="color:var(--ink-dim);">${fmtExpiry(x.date)} · sold ${sh} @ ${fmtMoney(x.price)}</span>
+        <span class="val" style="color:var(--ink-dim);">avg cost ${fmtMoney(x.avg_cost)}</span>
+      </div>
+      ${x.notes ? `<div class="card-mid"><span style="color:var(--ink-faint);">${String(x.notes).replace(/[<>&]/g, '')}</span></div>` : ''}
+    </div>`;
+}
+// Portfolio tab summary boxes: market value / unrealized / realized (2026-11-21,
+// moved here from the page header, same layout as the KLSE desk).
+function pfSummary(){
+  if (!PF) return '';
+  const cls = v => (v ?? 0) >= 0 ? 'up' : 'down';
+  const box = (label, value, vcls, note) => `<div class="pf-box"><div class="pf-label">${label}</div>
+    <div class="pf-value mono ${vcls}">${value}</div>${note ? `<div class="pf-note">${note}</div>` : ''}</div>`;
+  const notes = [];
+  if (PF.options_value) notes.push(`incl. options ${fmtMoney(PF.options_value)}`);
+  if (PF.is_real_data === false) notes.push('simulated data');
+  let html = box('Market value', fmtMoney(PF.total_value), '', notes.join(' · '));
+  html += box('Unrealized P&amp;L', `${fmtMoney(PF.total_gain)} <span style="font-size:14px">(${fmtPct(PF.total_gain_pct)})</span>`,
+              cls(PF.total_gain), PF.total_cost ? `cost ${fmtMoney(PF.total_cost)}` : '');
+  const R = REALIZED;
+  if (R && R.n_sells){
+    const yr = new Date().getFullYear();
+    html += box(`Realized P&amp;L (${yr})`, fmtMoney(R.this_year), cls(R.this_year),
+                `${R.n_sells} sells · ${R.n_wins} at a profit · this month ${fmtMoney(R.this_month)}`);
+  }
+  // HK (2026-11-26): cash dividends received this year (DIVIDEND rows in HK_Trade_Tracker.xlsx)
+  if (R && R.dividends_this_year) html += box(`Dividends (${new Date().getFullYear()})`, fmtMoney(R.dividends_this_year), 'up', 'net of fees, from DIVIDEND rows');
+  return `<div class="pf-sum">${html}</div>`;
+}
+
+function soldSection(q){
+  if (!REALIZED || !(REALIZED.sells || []).length) return '';
+  let sells = REALIZED.sells;
+  if (activeKdjFilter !== 'ALL') return ''; // KDJ timing applies to stocks you hold, not past sales
+  if (q) sells = sells.filter(x => (x.ticker || '').includes(q));
+  if (!sells.length) return '';
+  const tone = (v) => `style="color:${(v ?? 0) >= 0 ? 'var(--green)' : 'var(--red)'}"`;
+  return `<div class="group-title">Sold (${sells.length})</div>
+    <div class="realized-sum">
+      <span>This month <b ${tone(REALIZED.this_month)}>${fmtMoney(REALIZED.this_month)}</b></span>
+      <span>· This year <b ${tone(REALIZED.this_year)}>${fmtMoney(REALIZED.this_year)}</b></span>
+      <span>· ${REALIZED.n_wins}/${REALIZED.n_sells} sells at a profit</span>
+    </div>` + sells.map(soldCard).join('');
+}
+
 // --- 3 x ATR risk line (see compute_risk_line() in generate_dashboard_data.py
 // and backtest_stop_loss.py). A RISK GUIDE for position sizing, not a sell
-// signal: a 3 x ATR stop cut 15%+ losses roughly in half in the backtest but
-// slightly lowers the average return, and can't protect against overnight
-// gaps such as earnings. Public page: always measured from suggested entry.
-function riskInfo(t){
+// signal: the 5-year backtest showed a 3 x ATR stop cuts 15%+ losses roughly
+// in half but slightly lowers the average return, and can't protect against
+// overnight gaps such as earnings. For holdings the line is measured from
+// YOUR average cost; for everything else from the suggested entry.
+const RISK_ATR_MULT = 3;
+function riskInfo(t, isHolding){
+  if (isHolding && t.avg_cost && t.atr14){
+    const line = t.avg_cost - RISK_ATR_MULT * t.atr14;
+    if (line <= 0) return null;
+    return {line, pct: (t.avg_cost - line) / t.avg_cost, from: 'avg cost',
+            breached: t.current_price != null && t.current_price < line};
+  }
   if (t.risk_line != null && t.risk_pct != null)
-    return {line: t.risk_line, pct: t.risk_pct, from: 'entry'};
+    return {line: t.risk_line, pct: t.risk_pct, from: 'entry', breached: false};
   return null;
 }
 // Stop-loss box (2026-11-12), replacing the plain risk-line row. The stop is
@@ -630,7 +894,7 @@ function riskLineRow(t, isHolding){
       </div>`;
 }
 
-// --- Screener-style card: Buy / Watch / Sell / All Stocks tabs ---
+// --- Screener-style card: Buy / Watch / Sell / All Stocks / Portfolio tabs ---
 // Sell - Resistance box (2026-11-10). The upper Bollinger band ("Resistance" in the
 // screener). In a 5-year test of ~51,600 buy-zone entries it was reached in about
 // 2 of 3 trades within 6 weeks (median gain +4.3%), so it is the first place to
@@ -651,12 +915,20 @@ function screenerCard(t, i, extra = ''){
   // Sell - Resistance (2026-11-10): % from today's price to the upper Bollinger band
   const sellUp = (t.resistance_upper_bb && t.current_price) ? t.resistance_upper_bb / t.current_price - 1 : null;
   const isRecommended = TOP20_SET.has(t.ticker);
+  const isHolding = t.shares !== undefined; // merged portfolio record (see mergedHoldings())
+  const holdingLine = isHolding ? `
+      <div class="card-mid" style="margin-top:-4px;">
+        <span>${t.shares} sh · avg ${fmtMoney(t.avg_cost)}</span>
+        <span class="val" style="color:${t.gain_dollar >= 0 ? 'var(--green)' : 'var(--red)'}">
+          ${fmtMoney(t.gain_dollar)} (${fmtPct(t.gain_pct)})
+        </span>
+      </div>` : '';
   return `
     <div class="card expandable" onclick="toggleTickerDetail(${i})">
       <div class="card-top">
         <div class="ticker-block">
           <span class="ticker">${t.ticker}</span>
-          ${isRecommended ? '<span class="recommended-tag">TOP 20</span>' : ''}${window.Valuation ? Valuation.bestTag(t.ticker) + Valuation.button(t.ticker) : ''}
+          ${isRecommended ? '<span class="recommended-tag">TOP 20</span>' : ''}${window.Valuation ? Valuation.bestTag(t.ticker) + Valuation.button(t.ticker) : ''}${window.PriceAlerts ? PriceAlerts.button(t) : ''}
         </div>
         <div style="text-align:right;">
           <div class="price mono">${fmtMoney(t.current_price)}</div>
@@ -664,6 +936,7 @@ function screenerCard(t, i, extra = ''){
         </div>
       </div>
       <div class="company" style="margin:-4px 0 8px;">${t.company || ''}</div>
+      ${holdingLine}
       <div class="card-mid">
         <span>RSI ${t.rsi ?? '—'} · Trend ${t.macd_trend || 'N/A'}</span>
         ${trendBadge(t.macd_trend, t.ema20, t.ema40)}${vwapBadge(t.vwap_sd_distance)}${kdjActionBadge(t.kdj_action, t.kdj_k, t.kdj_d)}${earningsBadge(t)}${dividendBadge(t)}
@@ -681,18 +954,22 @@ function screenerCard(t, i, extra = ''){
         ${sellBox(t, sellUp)}
         <div class="stat-box"><div class="stat-label">Target Price</div><div class="stat-value">${fmtMoney(t.analyst_target)}${upside !== null ? ` <span class="up">${fmtPct(upside)}</span>` : ''}</div></div>
       </div>
-      ${riskLineRow(t)}
+      ${riskLineRow(t, isHolding)}
       ${extra}
       <div class="card-detail" id="detail-${i}" data-ticker="${t.ticker}" data-loaded="0" onclick="event.stopPropagation()">
         <div class="chart-panels" id="charts-${i}">
           <div class="chart-box"><canvas id="chart-macd-${i}" height="140"></canvas></div>
           <div class="chart-box"><canvas id="chart-price-${i}" height="220"></canvas></div>
+          <div class="chart-box"><canvas id="chart-vwma-${i}" height="200"></canvas></div>
           <div class="chart-box"><canvas id="chart-vwapdist-${i}" height="120"></canvas></div>
           <div class="chart-box"><canvas id="chart-rsi-${i}" height="120"></canvas></div>
           <div class="chart-box"><canvas id="chart-vol-${i}" height="120"></canvas></div>
           <div class="chart-box" id="pricedist-box-${i}"><div class="pricedist-canvas-wrap"><canvas id="chart-pricedist-${i}"></canvas></div></div>
         </div>
         <div class="detail-grid">
+          ${isHolding ? `<span class="dlabel">Shares Held</span><span class="dval">${t.shares} @ avg ${fmtMoney(t.avg_cost)}</span>
+          <span class="dlabel">Market Value</span><span class="dval">${fmtMoney(t.market_value)}</span>
+          <span class="dlabel">Portfolio Weight</span><span class="dval">${t.weight_pct ? (t.weight_pct*100).toFixed(1)+'%' : '—'}</span>` : ''}
           <span class="dlabel">EMA20 / EMA40</span><span class="dval">${fmtMoney(t.ema20)} / ${fmtMoney(t.ema40)}</span>
           <span class="dlabel">Support / Resistance</span><span class="dval">${fmtMoney(t.support_lower_bb)} / ${fmtMoney(t.resistance_upper_bb)}</span>
           <span class="dlabel">Middle BB</span><span class="dval">${fmtMoney(t.middle_bb)}</span>
@@ -705,8 +982,9 @@ function screenerCard(t, i, extra = ''){
           <span class="dlabel">Volume (today / 200SMA)</span><span class="dval">${fmtCompact(t.current_vol)} / ${fmtCompact(t.vol_200sma)}</span>
           <span class="dlabel">Volume Strength</span><span class="dval">${t.volume_strength || '—'}</span>
           <span class="dlabel">R/R Ratio</span><span class="dval">${t.rr_ratio ?? '—'}</span>
+          ${t.rr_note ? `<div class="caution-note">⚠ ${t.rr_note}</div>` : ''}
           <span class="dlabel">ATR (14-day)</span><span class="dval">${fmtMoney(t.atr14)}${t.atr_pct != null ? ` (${t.atr_pct.toFixed(1)}%)` : ''}</span>
-          <span class="dlabel">Stop loss (3 × ATR)</span><span class="dval">${(() => { const r = riskInfo(t); return r ? `${fmtMoney(r.line)} (−${(r.pct*100).toFixed(1)}% from ${r.from})` : '—'; })()}</span>
+          <span class="dlabel">Stop loss (3 × ATR)</span><span class="dval">${(() => { const r = riskInfo(t, isHolding); return r ? `${fmtMoney(r.line)} (−${(r.pct*100).toFixed(1)}% from ${r.from})` : '—'; })()}</span>
           <span class="dlabel">Intrinsic Value</span><span class="dval">${fmtMoney(t.intrinsic_value)}</span>
           <span class="dlabel">Margin of Safety</span><span class="dval">${t.margin_of_safety || '—'}</span>
           <span class="dlabel">Analyst Upside</span><span class="dval">${t.analyst_upside_pct || '—'}</span>
@@ -724,7 +1002,6 @@ function screenerCard(t, i, extra = ''){
     </div>`;
 }
 
-// --- Holdings-style card: Portfolio tab (your actual position, not screening metrics) ---
 // ---- Scan tabs (2026-11-08) ----------------------------------------------
 // Three shortlists layered on the same cards; KDJ chips + search still apply.
 //  BELOW_SUPPORT - price at least SUPPORT_GAP (slider, 10-40%) below the
@@ -788,7 +1065,7 @@ function scanRows(tab){
   if (tab === 'REBOUND'){
     const out = [];
     (DIP_WATCH && DIP_WATCH.dips || []).forEach(d => {
-      const t = ALL_TICKERS.find(x => x.ticker === d.t);
+      const t = ALL_TICKERS_MAP.get(d.t);
       if (!t) return;
       const o = reboundOdds(d);
       if (o.n < REBOUND_MIN_N) return;
@@ -877,6 +1154,35 @@ function renderTabContent(){
   document.getElementById('supportCtrl').classList.toggle('visible', activeTab === 'BELOW_SUPPORT');
   if (SCAN_TABS.has(activeTab)){ renderScanTab(q); return; }
 
+  if (activeTab === 'PORTFOLIO'){
+    // Merged with each holding's screener technical record so Portfolio
+    // cards get the same RSI/Trend/VWAP/KDJ Action labelling as All Stocks -
+    // see mergedHoldings(). Same KDJ chip filter as the other tabs applies here too.
+    let rows = mergedHoldings();
+    if (activeKdjFilter !== 'ALL') rows = rows.filter(h => h.kdj_action === activeKdjFilter);
+    if (q) rows = rows.filter(h => (h.ticker || '').toUpperCase().includes(q) || (h.company || '').toUpperCase().includes(q));
+    // Option positions: same search + KDJ filter, applied to the underlying stock
+    let opts = OPTIONS.filter(o => {
+      const u = ALL_TICKERS_MAP.get(o.underlying) || {};
+      if (activeKdjFilter !== 'ALL' && u.kdj_action !== activeKdjFilter) return false;
+      if (q && !o.underlying.includes(q) && !(u.company || '').toUpperCase().includes(q)) return false;
+      return true;
+    });
+    countEl.textContent = `${rows.length} of ${HOLDINGS.length} holdings` +
+      (OPTIONS.length ? ` · ${opts.length} of ${OPTIONS.length} options` : '');
+    const soldHtml = soldSection(q);
+    if (!rows.length && !opts.length && !soldHtml){
+      el.innerHTML = pfSummary() + ((HOLDINGS.length || OPTIONS.length) ? '<div class="empty">No matches.</div>'
+        : '<div class="empty">No holdings yet — record your buys in HK_Trade_Tracker.xlsx › My Trades, then run daily_refresh_all.bat.</div>');
+      return;
+    }
+    const optHtml = opts.length ? `<div class="group-title">Options / LEAPs (${opts.length})</div>` + opts.map(optionCard).join('') : '';
+    const stockHtml = rows.length ? ((opts.length || soldHtml) ? `<div class="group-title">Stocks (${rows.length})</div>` : '') + rows.map((h, i) => screenerCard(h, i)).join('') : '';
+    el.innerHTML = pfSummary() + optHtml + stockHtml + soldHtml;
+    updateBackButton();
+    return;
+  }
+
   let rows = ALL_TICKERS;
   if (activeTab !== 'ALL') rows = rows.filter(t => t.signal === activeTab);
   if (activeKdjFilter !== 'ALL') rows = rows.filter(t => t.kdj_action === activeKdjFilter);
@@ -893,6 +1199,8 @@ function renderTabContent(){
   if (rows.length > 150){
     el.innerHTML += `<div class="empty">Showing first 150 - narrow your search to see more.</div>`;
   }
+  // A fresh render replaces every card, so any open detail state is gone too - hide the button.
+  updateBackButton();
 }
 
 function toggleTickerDetail(i){
@@ -901,7 +1209,7 @@ function toggleTickerDetail(i){
   if (!el.classList.contains('open')){
     el.classList.add('open');
     if (el.dataset.loaded !== '1'){
-      el.dataset.loaded = '1';
+      el.dataset.loaded = '1'; // only fetch + render once per card, not every re-open
       loadTickerCharts(i, el.dataset.ticker);
     }
     setupStickyStatBar(i);
@@ -974,6 +1282,8 @@ function teardownStickyStatBar(){
   document.getElementById('stickyStatBar').classList.remove('visible');
 }
 
+// Chart.js instances keyed by card index, so we can destroy/rebuild cleanly
+// if the same card index gets re-rendered after a search/filter change.
 const CHART_INSTANCES = {};
 
 async function loadTickerCharts(i, ticker){
@@ -985,6 +1295,7 @@ async function loadTickerCharts(i, ticker){
     const d = await res.json();
     renderMacdChart(i, d);
     renderPriceChart(i, d);
+    try { renderVwmaChart(i, d); } catch (e) { console.error('VWMA chart:', e); }
     renderVwapDistChart(i, d);
     renderRsiChart(i, d);
     renderVolumeChart(i, d);
@@ -1067,12 +1378,51 @@ function renderPriceChart(i, d){
         // which shows the same stretch-from-fair-value read as a time
         // series instead of two easily-confused dotted price bands.
         { label:'VWAP (20d)', data: d.vwap, borderColor:'#f59e0b', borderWidth:2, pointRadius:0, tension:0.15, order:1.5 },
-        { label:'Support', data: flat(lastVal(d.lower_bb)), borderColor:'rgba(34,197,94,0.6)', borderWidth:1.5, borderDash:[6,4], pointRadius:0, order:3 },
-        { label:'Resistance', data: flat(lastVal(d.upper_bb)), borderColor:'rgba(239,68,68,0.6)', borderWidth:1.5, borderDash:[6,4], pointRadius:0, order:3 },
-        { label:'Middle BB', data: flat(lastVal(d.middle_bb)), borderColor:'rgba(245,158,11,0.5)', borderWidth:1.5, borderDash:[2,3], pointRadius:0, order:3 }
+        // Bollinger Bands day by day (2026-11-21): they widen and narrow with
+        // volatility, like the ticker card's chart. Previously drawn as flat
+        // lines at today's values. The band is shaded between Resistance and Support.
+        { label:'Resistance', data: (d.upper_bb && d.upper_bb.length) ? d.upper_bb : flat(null), borderColor:'rgba(239,68,68,0.6)', borderWidth:1.3, pointRadius:0, tension:0.2, order:3,
+          fill:{ target:'+1' }, backgroundColor:'rgba(111,168,255,0.10)' },
+        { label:'Support', data: (d.lower_bb && d.lower_bb.length) ? d.lower_bb : flat(null), borderColor:'rgba(34,197,94,0.6)', borderWidth:1.3, pointRadius:0, tension:0.2, order:3, fill:false },
+        { label:'Middle BB', data: (d.middle_bb && d.middle_bb.length) ? d.middle_bb : flat(null), borderColor:'rgba(245,158,11,0.55)', borderWidth:1.3, borderDash:[3,3], pointRadius:0, tension:0.2, order:3, fill:false }
       ]
     },
-    options: baseChartOptions('Price / EMA', (v) => `$${Number(v).toFixed(2)}`)
+    options: baseChartOptions('Price / EMA', (v) => fmtMoney(Number(v)))
+  });
+  attachTooltipDismiss(key);
+}
+
+// VWMA (20d) ±2σ panel (2026-11-26, as on the KLSE desk): price against the
+// 20-day volume-weighted average with bands 2 standard deviations above and
+// below it - a Bollinger-style band built on volume-weighted prices. Faint ±1σ
+// lines show the "moderate" zone. Same series as the VWAP Distance (σ) panel
+// (history/<T>.json: vwap, vwap_upper2/lower2, vwap_upper1/lower1).
+function renderVwmaChart(i, d){
+  const key = 'vwma-' + i;
+  destroyChart(key);
+  const ctx = document.getElementById('chart-vwma-' + i);
+  if (!ctx) return;
+  const has = (a) => Array.isArray(a) && a.some(v => v != null);
+  if (!has(d.vwap) || !has(d.vwap_upper2) || !has(d.vwap_lower2)){
+    ctx.parentElement.innerHTML = '<div class="chart-loading">VWMA bands not in this ticker\'s history yet.</div>';
+    return;
+  }
+  const datasets = [
+    { label:'Price', data: d.price, borderColor:'#e5e7eb', borderWidth:2.5, pointRadius:0, tension:0.2, order:1 },
+    { label:'VWMA (20d)', data: d.vwap, borderColor:'#f59e0b', borderWidth:2, pointRadius:0, tension:0.15, order:2 },
+    { label:'+2σ', data: d.vwap_upper2, borderColor:'rgba(239,68,68,0.7)', borderWidth:1.3, borderDash:[4,3], pointRadius:0, tension:0.2, order:3,
+      fill:{ target:'+1' }, backgroundColor:'rgba(245,158,11,0.08)' },
+    { label:'−2σ', data: d.vwap_lower2, borderColor:'rgba(34,197,94,0.7)', borderWidth:1.3, borderDash:[4,3], pointRadius:0, tension:0.2, order:3, fill:false },
+  ];
+  if (has(d.vwap_upper1) && has(d.vwap_lower1)){
+    datasets.push(
+      { label:'+1σ', data: d.vwap_upper1, borderColor:'rgba(239,68,68,0.28)', borderWidth:1, borderDash:[2,3], pointRadius:0, tension:0.2, order:4, fill:false },
+      { label:'−1σ', data: d.vwap_lower1, borderColor:'rgba(34,197,94,0.28)', borderWidth:1, borderDash:[2,3], pointRadius:0, tension:0.2, order:4, fill:false });
+  }
+  CHART_INSTANCES[key] = new Chart(ctx, {
+    type: 'line',
+    data: { labels: d.labels, datasets },
+    options: baseChartOptions('VWMA (20d) ±2σ', (v) => fmtMoney(Number(v)))
   });
   attachTooltipDismiss(key);
 }
@@ -1273,7 +1623,7 @@ function renderPriceDistChart(i, d){
   const currentPrice = (d.price && d.price.length) ? d.price[d.price.length - 1] : null;
   const edges = pd.bin_edges;
   const volumes = pd.bin_volume || [];
-  const labels = volumes.map((_, idx) => `$${edges[idx].toFixed(0)}-${edges[idx+1].toFixed(0)}`);
+  const labels = volumes.map((_, idx) => `HK$${edges[idx].toFixed(edges[idx]<10?2:0)}-${edges[idx+1].toFixed(edges[idx+1]<10?2:0)}`);
   const colors = volumes.map((_, idx) => {
     const mid = (edges[idx] + edges[idx+1]) / 2;
     return (currentPrice != null && mid < currentPrice) ? 'rgba(34,197,94,0.6)' : 'rgba(239,68,68,0.55)';
@@ -1309,13 +1659,13 @@ function renderPriceDistChart(i, d){
   summary.className = 'pricedist-extra';
   summary.style.cssText = 'margin-top:8px; font-size:11px;';
   let html = '';
-  if (pd.resistance != null) html += priceDistStatRow('Resistance', `$${pd.resistance.toFixed(2)}`, themeColor('--red'));
-  if (pd.avg_cost != null) html += priceDistStatRow('Avg Cost', `$${pd.avg_cost.toFixed(2)}`, themeColor('--amber'));
-  if (pd.support != null) html += priceDistStatRow('Support', `$${pd.support.toFixed(2)}`, themeColor('--green'));
+  if (pd.resistance != null) html += priceDistStatRow('Resistance', `${fmtMoney(pd.resistance)}`, themeColor('--red'));
+  if (pd.avg_cost != null) html += priceDistStatRow('Avg Cost', `${fmtMoney(pd.avg_cost)}`, themeColor('--amber'));
+  if (pd.support != null) html += priceDistStatRow('Support', `${fmtMoney(pd.support)}`, themeColor('--green'));
   if (pd.pct_volume_below_current != null) html += priceDistStatRow('Profit Ratio', `${pd.pct_volume_below_current}%`);
   if (pd.range_overlap_pct != null) html += priceDistStatRow('Range Overlap', `${pd.range_overlap_pct}%`);
-  if (pd.range_90) html += priceDistStatRow('90% Range', `$${pd.range_90[0].toFixed(2)} ~ $${pd.range_90[1].toFixed(2)}`);
-  if (pd.range_70) html += priceDistStatRow('70% Range', `$${pd.range_70[0].toFixed(2)} ~ $${pd.range_70[1].toFixed(2)}`);
+  if (pd.range_90) html += priceDistStatRow('90% Range', `${fmtMoney(pd.range_90[0])} ~ ${fmtMoney(pd.range_90[1])}`);
+  if (pd.range_70) html += priceDistStatRow('70% Range', `${fmtMoney(pd.range_70[0])} ~ ${fmtMoney(pd.range_70[1])}`);
   summary.innerHTML = html;
   box.appendChild(summary);
 
@@ -1359,6 +1709,7 @@ function updateTabCounts(){
   document.getElementById('countWatch').textContent = ALL_TICKERS.filter(t => t.signal === 'WATCHLIST').length;
   document.getElementById('countSell').textContent = ALL_TICKERS.filter(t => t.signal === 'SELL').length;
   document.getElementById('countAll').textContent = ALL_TICKERS.length;
+  document.getElementById('countPortfolio').textContent = HOLDINGS.length + OPTIONS.length;
 }
 
 // KDJ chip counts are scoped to the currently active Signal tab (Buy/Watch/
@@ -1371,6 +1722,7 @@ function updateTabCounts(){
 function updateKdjChipCounts(){
   const base = (activeTab === 'BUY' || activeTab === 'WATCHLIST' || activeTab === 'SELL')
     ? ALL_TICKERS.filter(t => t.signal === activeTab)
+    : activeTab === 'PORTFOLIO' ? mergedHoldings() // scoped to your 15 holdings, not the full universe
     : SCAN_TABS.has(activeTab) ? scanRows(activeTab).filter(r => !r.near).map(r => r.t)
     : ALL_TICKERS; // ALL tab
   document.getElementById('countKdjBuyZone').textContent = base.filter(t => t.kdj_action === 'Buy Zone').length;
@@ -1447,7 +1799,34 @@ function renderTickerTape(items){
   track.innerHTML = html + html;
 }
 
+// --- Model check-ups (2026-10-17) ---------------------------------------
+// Monthly model review = monthly_model_review.bat (grades matured Top-20
+// cohorts, RSI refinement, retrains the win-rate model). Due 30 days after the
+// last training, or once a new month starts (from the 6th, when last month's
+// cohort can be graded). If winrate_predictions.json is missing, the one-time
+// setup (setup_winrate_model.bat) hasn't been run or pushed yet.
+const MODEL_DUE_DAYS = 30, MODEL_SOON_DAYS = 5, COHORT_GRADE_DAY = 6;
+// Box-rule backtest (backtest_box_momentum.py) is re-run quarterly by hand;
+// update this date when you re-run it.
+const BOX_BACKTEST_LAST = '2026-10-12', BOX_BACKTEST_EVERY_DAYS = 91;
+function daysBetween(a, b){ return Math.floor((b - a) / 864e5); }
+function fmtDay(d){ return d.toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'}); }
+async function renderModelChecks(){
+  // HK desk (2026-11-26): no win-rate model / monthly review here (those are US-only
+  // scripts), so this box only carries the two habits that keep the HK pages right.
+  const el = document.getElementById('modelChecks');
+  const rows = [];
+  rows.push({cls:'', badge:'DAILY', badgeCls:'ok', title:'Which stock-picking rule is working',
+    msg:'The <a href="lookahead.html">Look-ahead</a> tab re-scores every rule each day and says which one to follow. Check it at least every two weeks.'});
+  rows.push({cls:'', badge:'EACH TRADE', badgeCls:'ok', title:'Key every HK buy, sell and dividend into HK_Trade_Tracker.xlsx',
+    msg:'One row per trade on the <code>My Trades</code> sheet (yellow cells). The next <code>daily_refresh_all.bat</code> run updates this page, the Portfolio tab and Look-ahead sections 2 and 7.'});
+  document.getElementById('modelCount').textContent = '';
+  el.innerHTML = rows.map(r => `<div class="model-row ${r.cls}"><span class="model-badge ${r.badgeCls || r.cls}">${r.badge}</span>
+    <div><div class="t">${r.title}</div><div class="m">${r.msg}</div></div></div>`).join('');
+}
+
 async function load(){
+  renderModelChecks();
   try{
     // Cache-busting query param defeats GitHub Pages' CDN edge caching -
     // {cache:'no-store'} alone only stops the BROWSER from caching, it has
@@ -1456,39 +1835,83 @@ async function load(){
     // actually changes.
     // Valuation dialog data (valuation.js / generate_valuation.py, 2026-10-15).
     // Loaded in parallel and never throws - if the file is missing the cards
-    // simply render without the Valuation button. Holds no portfolio data.
+    // simply render without the Valuation button.
     const valuationReady = window.Valuation ? Valuation.load() : Promise.resolve(false);
     // Dip-watch data for the "Rebound >=30%" scan tab (2026-11-08) - optional, never throws.
-    // dip_watch_data.json holds market data only (no portfolio), so it is safe on the public page.
     const dipReady = fetch('dip_watch_data.json?v=' + Date.now(), {cache:'no-store'})
       .then(r => r.ok ? r.json() : null)
       .then(d => { DIP_WATCH = d; })
       .catch(e => console.warn('dip_watch_data.json not loaded:', e));
-    const res = await fetch('public_data.json?v=' + Date.now(), {cache:'no-store'});
+    const res = await fetch('dashboard_data.json?v=' + Date.now(), {cache:'no-store'});
+    // Public host (GitHub Pages while the repo is public): dashboard_data.json is
+    // never published there, so send visitors to the shared page instead.
+    if (res.status === 404){ location.replace('public.html' + location.search); return; }
     if (!res.ok){
       throw new Error(`HTTP ${res.status} ${res.statusText} - the file may not have deployed yet, try again in a minute`);
     }
     const data = await res.json();
 
+    // Price alerts (price_alerts.js, 2026-11-25): only closes after this session count
+    if (window.PriceAlerts) PriceAlerts.setSession(PriceAlerts.sessionFrom(data.generated_at));
     const updated = new Date(data.generated_at);
     const ageHours = (Date.now() - updated.getTime()) / 36e5;
     const updEl = document.getElementById('updated');
     updEl.textContent = 'Updated ' + updated.toLocaleString();
     if (ageHours > 30) updEl.classList.add('stale');
 
+    const p = data.portfolio;
+    PF = Object.assign({}, p, {is_real_data: data.is_real_data});
+
+    renderAlerts(p.holdings, data.top20, p.options, data.all_tickers);
+
+    REALIZED = p.realized || null;
+
+    HOLDINGS = p.holdings;
+    OPTIONS = p.options || [];
     ALL_TICKERS = data.all_tickers || [];
+    ALL_TICKERS_MAP = new Map(ALL_TICKERS.map(t => [t.ticker, t]));
     TOP20_SET = new Set((data.top20 || []).map(r => r.ticker));
     updateTabCounts();
     await valuationReady;
     await dipReady;
     updateScanCounts();
     renderTabContent();
+    try { openTickerFromUrl(); } catch (e) { console.error('Deep link:', e); }
     renderTickerTape((data.top20 || []).length ? data.top20 : ALL_TICKERS.slice(0, 20));
   } catch(e){
-    document.getElementById('updated').textContent = 'Could not load public_data.json - ' + e.message;
+    document.getElementById('updated').textContent = 'Could not load dashboard_data.json - ' + e.message;
     document.getElementById('updated').classList.add('stale');
     console.error(e);
   }
+}
+
+// Deep link from the Look-ahead stock card (2026-11-25): index.html?t=AMGN opens the
+// All Stocks tab, clears the KDJ filter, searches the ticker and expands its card.
+function openTickerFromUrl(){
+  const m = location.search.match(/[?&]t=([^&#]+)/);
+  if (!m) return;
+  const t = decodeURIComponent(m[1]).trim().toUpperCase();
+  if (!t) return;
+  const allTab = document.querySelector('.tab-btn[data-tab="ALL"]');
+  if (allTab && !allTab.classList.contains('active')) allTab.click();
+  const allKdj = document.querySelector('.kdj-chip[data-kdj="ALL"]');
+  if (allKdj && !allKdj.classList.contains('active')) allKdj.click();
+  const s = document.getElementById('tickerSearch');
+  s.value = t;
+  renderTabContent();
+  const g = [...document.querySelectorAll('.stat-grid[data-ticker]')].find(x => x.dataset.ticker === t);
+  if (!g) return;
+  const i = g.id.replace('stat-grid-', '');
+  const d = document.getElementById('detail-' + i);
+  if (d && !d.classList.contains('open')) toggleTickerDetail(i);
+  const card = g.closest('.card');
+  // scroll so the card's top sits just under the sticky page header
+  if (card) setTimeout(() => {
+    const hdr = [...document.querySelectorAll('header, .sticky, [class*="sticky"]')]
+      .filter(e => getComputedStyle(e).position === 'sticky' || getComputedStyle(e).position === 'fixed')
+      .reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom), 0);
+    window.scrollTo({top: card.getBoundingClientRect().top + window.scrollY - hdr - 12, behavior: 'smooth'});
+  }, 150);
 }
 
 function initThemeToggle(){
@@ -1505,6 +1928,23 @@ function initThemeToggle(){
       try{localStorage.setItem('market-desk-theme', 'light');}catch(e){}
     }
     updateIcon();
+  });
+}
+function initSectionCollapse(btnId, bodyId, storageKey){
+  const btn = document.getElementById(btnId);
+  const body = document.getElementById(bodyId);
+  const isCollapsed = () => body.classList.contains('collapsed');
+  const updateSymbol = () => { btn.textContent = isCollapsed() ? '+' : '−'; };
+
+  if (localStorage.getItem(storageKey) === 'collapsed'){
+    body.classList.add('collapsed');
+  }
+  updateSymbol();
+
+  btn.addEventListener('click', () => {
+    body.classList.toggle('collapsed');
+    localStorage.setItem(storageKey, isCollapsed() ? 'collapsed' : 'expanded');
+    updateSymbol();
   });
 }
 initThemeToggle();
