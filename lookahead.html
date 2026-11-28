@@ -63,6 +63,15 @@
   .ra ul{margin:0;padding-left:18px;font-size:12.5px;color:var(--ink-dim)} .ra li{margin:4px 0} .ra li b{color:var(--ink)}
   .ra table td,.ra table th{padding:5px 6px} .ra table td:first-child{white-space:normal}
   .ra .better{color:var(--green)} .ra .worse{color:var(--red)}
+  /* 2b. raise my share in a rule (2026-11-28) */
+  .raise h3{margin:0 0 4px;font-size:15px}
+  .raise .rz-now{font-size:13px;color:var(--ink-dim);margin:0 0 10px;line-height:1.5} .raise .rz-now b{color:var(--ink)}
+  .raise .rz-ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-end;margin-bottom:6px}
+  .raise .rz-ctl .lbl{display:block;font:500 10px var(--font-data);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-faint);margin-bottom:4px}
+  .raise .rz-go{background:var(--amber);color:#111;border:1px solid var(--amber);border-radius:10px;padding:9px 16px;font:600 13px var(--font-body);cursor:pointer}
+  .raise .rz-go:hover{filter:brightness(1.08)}
+  .raise .ra{margin:12px 0 0}
+  .raise .rz-warn{color:var(--amber)}
   .upl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
   .upl .btn{font:600 12px var(--font-body);color:var(--bg);background:var(--amber);border:0;border-radius:9px;padding:8px 14px;cursor:pointer}
   .upl .btn.ghost{background:var(--panel-2);color:var(--ink-dim);border:1px solid var(--line)}
@@ -133,6 +142,14 @@
   .sl-card .sl-tog{font:500 10.5px var(--font-data);color:var(--ink-faint);margin-left:6px;white-space:nowrap}
   .sl-list td{text-align:left!important;white-space:normal!important;padding-top:0}
   .sl-chip.plain{background:var(--panel-2)} .sl-chip i.neg{color:var(--red)}
+  .sl-chip .sl-sell{font:700 9.5px var(--font-data);color:var(--red);margin-left:6px;letter-spacing:.03em}
+  .tm-wrap{position:sticky;left:0;max-width:min(100%,calc(100vw - 64px));white-space:normal}
+  .tm-item{padding:7px 2px;border-bottom:1px solid var(--line);font-size:12.5px;line-height:1.5}
+  .tm-head{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+  .tm-sig{font:600 11px var(--font-data)} .tm-sig.sell{color:var(--red)}
+  .tm-do{margin-top:2px}
+  .tm-wrap .do-buy{color:var(--green);font-weight:600} .tm-wrap .do-skip{color:var(--ink-faint)} .tm-wrap .do-wait{color:var(--amber);font-weight:600}
+  .tm-go{background:var(--amber);color:#111;border:1px solid var(--amber);border-radius:9px;padding:6px 12px;font:600 12px var(--font-body);cursor:pointer;margin:4px 0 8px}
   .pk-h{font:600 11px var(--font-body);color:var(--ink-dim);margin:2px 0 6px}
   .pk-h b{color:var(--ink)}
   .pk-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
@@ -367,6 +384,7 @@
     </div>
     <div class="panel"><div class="scroll freeze"><table id="holdTbl"></table></div>
       <p class="note">Rules: <b>TRIM</b> = bigger than the max-per-stock setting. <b>REVIEW EXIT</b> = closed below the 3 × ATR risk line from your average cost, a SELL signal, or a KDJ Exit. <b>KEEP</b> = picked today by the recommended rule or the runner-up. <b>DON'T ADD</b> = flagged NO DIP – DON'T CHASE. Option positions and cash-secured puts are not included.</p></div>
+    <div class="panel raise" id="raiseBox" hidden></div>
   </section>
 
   <section class="desk" id="s3">
@@ -660,6 +678,138 @@ function renderHoldings(plan,pf,top){
       <td class="l">${actTag(p.act)}${p.act==="trim"?`<div class="muted" style="margin-top:3px">sell ~${p.trimSh} sh</div>`:""}${p.act==="trim"&&p.why.some(x=>x.startsWith("Review"))?`<div style="margin-top:3px">${actTag("exit")}</div>`:""}</td>
       <td>${pct(p.w)}</td><td>${money(p.h.current_price,2)}</td><td>${money(p.h.avg_cost,2)}</td><td class="${cls(p.h.gain_pct)}">${spct(p.h.gain_pct)}</td>
       <td class="${p.below?"neg":""}">${money(p.rl,2)}</td><td>${esc(p.a.signal||"–")}<span class="muted"> ${p.a.matrix_score??""}</span></td><td class="why">${p.why.join(" ")}</td></tr>`).join("")+`</tbody>`;
+}
+
+/* ---- 2b. raise my share in a rule (2026-11-28) ----
+   Button-driven plan to move more of the portfolio into one rule's stocks:
+   ★ Combo (5-yr test, strategy_test.json) or today's leading rule.
+   Funding order: cash -> REVIEW EXIT holdings -> trims over the max per stock ->
+   the weakest holdings outside the rule (lowest Matrix Score), only as much as needed.
+   Buys: the rule's stocks you don't hold (not SELL), split evenly, capped at the
+   max per stock, two entries each like section 3. A plan only: nothing is traded. */
+const RAISE_TARGETS=[0.25,0.5,0.75];
+let RAISE_OPEN=false;
+function raiseRules(SB){
+  const out=[];
+  if(ST&&(ST.combo_today||[]).length) out.push({k:"combo",name:"★ Combo (5-yr tested)",short:"★ Combo",today:ST.combo_today.map(x=>x.t)});
+  const L=SB.leader&&SB.leader.k!=="combo"?SB.leader:null;
+  if(L) out.push({k:"lead",name:L.name,short:`Leading: ${L.name}`,today:L.today});
+  return out;
+}
+function raisePlan(plan,top,SB,R,target){
+  const cash0=Math.max(0,+P.cash||0), mv=p=>p.h.market_value||0;
+  const invested=plan.reduce((s,p)=>s+mv(p),0), total=invested+cash0, capUsd=(P.cap/100)*total;
+  const inR=new Set(R.today), heldIn=plan.filter(p=>inR.has(p.h.ticker)), cur=heldIn.reduce((s,p)=>s+mv(p),0);
+  const held=new Set(plan.map(p=>p.h.ticker)), cands=[], skipped=[];
+  const rankOf=t=>{const x=ST&&(ST.combo_today||[]).find(y=>y.t===t);return x?x.rank:null};
+  let order=[...R.today];
+  if(R.k!=="combo"){const ms=t=>ALL.get(t)?.matrix_score??-9;order.sort((a,b)=>ms(b)-ms(a))}
+  for(const t of order){
+    if(held.has(t)) continue;
+    const st=stateToday(t,top), a=ALL.get(t)||{};
+    if(!st||st.last==null){skipped.push(`${t} (no price today)`);continue}
+    // Leading rule: skip SELL-signal stocks (as section 3 does). ★ Combo: keep them, flagged -
+    // the Matrix Score marks down stocks near their 52-week high, which is exactly what the
+    // Combo picks, and the 5-year test that earned the Combo its record had no SELL filter.
+    if(a.signal==="SELL"&&R.k!=="combo"){skipped.push(`${t} (screener signal SELL)`);continue}
+    cands.push({t,st,a,rank:rankOf(t),sellSig:a.signal==="SELL"});
+  }
+  const need=Math.max(0,target*total-cur);
+  const n=Math.min(cands.length,Math.max(MAX_BUYS,Math.ceil(need/Math.max(capUsd,1))));
+  const use=cands.slice(0,n), room=use.length*capUsd, buyTotal=Math.min(need,room);
+  // funding
+  const sells=[]; let funds=Math.min(cash0,buyTotal); const fromCash=funds;
+  const short=()=>buyTotal-funds;
+  const sellOf=(p,kind,usdWanted,full)=>{
+    const px=p.h.current_price; if(!px||short()<=0.5) return;
+    let sh=full?p.h.shares:Math.min(p.h.shares,Math.ceil(Math.min(usdWanted,short())/px));
+    if(sh<=0) return; const usd=sh*px; funds+=usd; sells.push({p,kind,sh,usd});
+  };
+  const notR=plan.filter(p=>!inR.has(p.h.ticker));
+  notR.filter(p=>p.isExit).sort((a,b)=>mv(b)-mv(a)).forEach(p=>sellOf(p,"exit",mv(p),true));
+  notR.filter(p=>p.act==="trim"&&!p.isExit&&!sells.some(x=>x.p===p)).forEach(p=>sellOf(p,"trim",p.trimUsd,false));
+  const picked=new Set([SB.leader,SB.runner].filter(Boolean).flatMap(r=>r.today));
+  const ms=p=>p.a.matrix_score??-9;
+  notR.filter(p=>!sells.some(x=>x.p===p)&&!picked.has(p.h.ticker)&&!(p.st&&p.st.top))
+      .sort((a,b)=>ms(a)-ms(b)||mv(b)-mv(a)).forEach(p=>sellOf(p,"rotate",mv(p),false));
+  const budget=Math.min(funds,buyTotal);
+  const each=use.length?Math.min(budget/use.length,capUsd):0;
+  const buys=use.map(c=>{
+    const e1=c.st.last, e2=c.st.lb!=null&&c.st.lb<e1*0.995?c.st.lb:(c.a.atr14?e1-c.a.atr14:e1*0.95);
+    let sh1=Math.floor(each/2/e1), sh2=Math.floor(each/2/e2);
+    if(sh1+sh2===0&&each>=e1) sh1=Math.floor(each/e1);
+    return {...c,e1,e2,sh1,sh2,usd:sh1*e1+sh2*e2};
+  }).filter(b=>b.sh1+b.sh2>0);
+  const spend=buys.reduce((s,b)=>s+b.usd,0), proceeds=sells.reduce((s,x)=>s+x.usd,0);
+  const sellMap=new Map(); sells.forEach(x=>sellMap.set(x.p.h.ticker,(sellMap.get(x.p.h.ticker)||0)+x.usd));
+  const before=plan.map(p=>({ticker:p.h.ticker,mv:mv(p),below:p.below}));
+  const after=plan.map(p=>({ticker:p.h.ticker,mv:Math.max(0,mv(p)-(sellMap.get(p.h.ticker)||0)),below:p.below})).concat(buys.map(b=>({ticker:b.t,mv:b.usd,below:false})));
+  const share=(pos,cash)=>{const tot=pos.reduce((s,x)=>s+x.mv,0)+cash;return tot?pos.filter(x=>inR.has(x.ticker)).reduce((s,x)=>s+x.mv,0)/tot:0};
+  const B=mixStats(before,cash0,SB), A=mixStats(after,cash0+proceeds-spend,SB);
+  B.rule=share(before,cash0); A.rule=share(after,cash0+proceeds-spend);
+  const maxReach=total?(cur+cands.length*capUsd)/total:0;
+  return {total,cur,curShare:total?cur/total:0,heldIn,cands,use,skipped,need,buyTotal,fromCash,sells,buys,spend,proceeds,B,A,maxReach,short:Math.max(0,buyTotal-funds)};
+}
+function renderRaise(plan,top,SB){
+  const el=$("raiseBox"); if(!el) return;
+  const rules=raiseRules(SB);
+  if(!plan.length||!rules.length){el.hidden=true;return}
+  el.hidden=false;
+  if(!rules.some(r=>r.k===P.raiseRule)) P.raiseRule=rules[0].k;
+  if(!RAISE_TARGETS.includes(+P.raiseTarget)) P.raiseTarget=0.25;
+  const R=rules.find(r=>r.k===P.raiseRule), target=+P.raiseTarget;
+  const X=raisePlan(plan,top,SB,R,target);
+  const seg=(id,items,cur)=>`<div class="seg" id="${id}">${items.map(([v,l])=>`<button type="button" data-v="${v}" aria-pressed="${String(String(v)===String(cur))}">${esc(l)}</button>`).join("")}</div>`;
+  let h=`<h3>Raise my share in a rule</h3>
+    <p class="rz-now">Now <b>${pct(X.curShare,0)}</b> of your money (holdings + ${money(+P.cash||0)} cash) is in <b>${esc(R.name)}</b> stocks: you hold <b>${X.heldIn.length} of ${R.today.length}</b>${X.heldIn.length?` (${X.heldIn.map(p=>esc(p.h.ticker)).join(", ")})`:""}. Pick a target and tap the button to see what to sell and buy.</p>
+    <div class="rz-ctl">
+      <div><span class="lbl">Rule</span>${seg("rzRule",rules.map(r=>[r.k,r.short]),R.k)}</div>
+      <div><span class="lbl">Target share</span>${seg("rzTarget",RAISE_TARGETS.map(v=>[v,pct(v,0)]),target)}</div>
+      <button type="button" class="rz-go" id="rzGo">${RAISE_OPEN?"Hide the moves":"Show me the moves"}</button>
+    </div>`;
+  if(RAISE_OPEN){
+    if(X.curShare>=target-0.005){
+      h+=`<p class="note">You are already at ${pct(X.curShare,0)}, at or above the ${pct(target,0)} target. Nothing to do.</p>`;
+    } else if(!X.cands.length){
+      h+=`<p class="note rz-warn">No ${esc(R.name)} stock you don't already hold can be bought today${X.skipped.length?` (${X.skipped.map(esc).join(", ")})`:""}.</p>`;
+    } else {
+      const kindTxt={exit:"REVIEW EXIT",trim:`trim to ${P.cap}%`,rotate:"outside the rule, lowest Matrix Score"};
+      const sellLis=(X.fromCash?`<li>Use <b>${money(X.fromCash)}</b> of your cash first.</li>`:"")+
+        (X.sells.length?X.sells.map(x=>`<li><b data-tk="${esc(x.p.h.ticker)}">${esc(x.p.h.ticker)}</b> sell ${x.kind==="exit"?"all ":""}${fmtSh(x.sh)} sh ≈ <b>${money(x.usd)}</b> <span class="muted">(${kindTxt[x.kind]}${x.kind==="rotate"?`, ${esc(x.p.a.signal||"–")} ${x.p.a.matrix_score??""}`:""})</span></li>`).join(""):(X.fromCash?"":"<li>Nothing to sell.</li>"));
+      const buyLis=X.buys.map(b=>`<li><b data-tk="${esc(b.t)}">${esc(b.t)}</b>${b.rank?` <span class="muted">#${b.rank}</span>`:""} ${b.sh1} @ ${money(b.e1,2)}${b.sh2?` + ${b.sh2} @ ${money(b.e2,2)}`:""} ≈ <b>${money(b.usd)}</b>${b.sellSig?` <span class="rz-warn" title="The Matrix Score marks down stocks near their 52-week high; the Combo picks exactly those. The 5-year Combo test had no SELL filter.">· screener SELL ${b.a.matrix_score??""}</span>`:""}${b.st.nd?` <span class="rz-warn">· NO DIP: wait for a green day</span>`:""}${earnSoon(b.a)?` <span class="rz-warn">· earnings in ${b.a.earnings_days}d</span>`:""}</li>`).join("")||"<li>Nothing affordable at these prices.</li>";
+      const row=(lbl,b,a,fmt,goodDown)=>{const d=a-b,c=Math.abs(d)<1e-9?"":((goodDown?d<0:d>0)?"better":"worse");return `<tr><td>${lbl}</td><td>${fmt(b)}</td><td class="${c}">${fmt(a)}</td></tr>`};
+      const notes=[];
+      if(X.maxReach<target-0.005) notes.push(`With ${X.cands.length} ${esc(R.short)} stock${X.cands.length===1?"":"s"} to buy and a ${P.cap}% max per stock, the most you can reach is about <b>${pct(X.maxReach,0)}</b>. Raise <b>Max per stock</b> at the top, or pick a lower target.`);
+      if(X.short>1) notes.push(`Even after these sales you are <b>${money(X.short)}</b> short: the rest of your holdings are in the rule, picked by the leading/runner-up rule, or in the Top 30, so they are kept.`);
+      if(X.skipped.length) notes.push(`Left out: ${X.skipped.map(esc).join(", ")}.`);
+      const nSell=X.buys.filter(b=>b.sellSig).length;
+      if(nSell){
+        const tv=ST&&ST.timing&&ST.timing.variants||[], cl=tv.find(v=>v.k==="close"), sk=tv.find(v=>v.k==="skip"), so=tv.find(v=>v.k==="sellonly");
+        notes.push(`${nSell} of these show a screener <b>SELL</b>: the Matrix Score marks down stocks near their 52-week high, which is what the Combo looks for.`+
+          (cl&&sk&&cl.m6!=null&&sk.m6!=null&&cl.m6>=sk.m6-0.01?` The 5-year timing test backs keeping them: buying every pick at the close did ${spct(cl.m6)} above average over 6 months vs ${spct(sk.m6)} when skipping SELL picks${so&&so.m6!=null?`, and the SELL picks alone still did ${spct(so.m6)}`:""}.`:` Check the Combo timing test in section 1 before buying them.`));
+      }
+      h+=`<div class="ra">
+        <div class="panel"><h3><span class="n">STEP 1</span>Raise the money</h3><ul>${sellLis}</ul>
+          <p class="note">${X.sells.length?`Sells about <b>${money(X.proceeds)}</b>. Order: cash, REVIEW EXIT holdings (sold whole), trims over ${P.cap}%, then the weakest holdings outside the rule, only as much as needed.`:"No sales needed: your cash covers it."}</p></div>
+        <div class="panel"><h3><span class="n">STEP 2</span>Buy ${esc(R.short)}</h3><ul>${buyLis}</ul>
+          <p class="note">About <b>${money(X.spend)}</b> across ${X.buys.length} stock${X.buys.length===1?"":"s"}, capped at ${P.cap}% each, in two entries (the second only fills if the price dips to it).</p></div>
+        <div class="panel"><h3><span class="n">RESULT</span>Before → after</h3>
+          <table><thead><tr><th>Measure</th><th>Before</th><th>After</th></tr></thead><tbody>
+          ${row(`<b>In ${esc(R.short)}</b>`,X.B.rule,X.A.rule,v=>pct(v,0),false)}
+          ${row("Positions",X.B.n,X.A.n,v=>String(v),false).replace(/class="(better|worse)"/,"")}
+          ${row("Largest position",X.B.big,X.A.big,v=>pct(v,0),true)}
+          ${row(`Over ${P.cap}% max`,X.B.over,X.A.over,v=>String(v),true)}
+          ${row("Below risk line",X.B.below,X.A.below,v=>String(v),true)}
+          ${row("Cash",X.B.cash,X.A.cash,v=>money(v),false).replace(/class="(better|worse)"/,"")}
+          </tbody></table>
+          <p class="note">Shares of the total (holdings + cash), assuming both entries fill at the listed prices.</p></div></div>
+        <p class="note">A plan only: nothing is traded. ${R.k==="combo"?"The ★ Combo is re-picked each month, so review once a month and swap out stocks that drop off the list. ":""}Moving a big share at once is a timing bet; you can also step up 25% at a time over a few weeks.${notes.length?" "+notes.join(" "):""}</p>`;
+    }
+  }
+  el.innerHTML=h;
+  el.querySelectorAll("#rzRule button").forEach(b=>b.onclick=()=>{P.raiseRule=b.dataset.v;save();renderRaise(plan,top,SB)});
+  el.querySelectorAll("#rzTarget button").forEach(b=>b.onclick=()=>{P.raiseTarget=+b.dataset.v;save();renderRaise(plan,top,SB)});
+  $("rzGo").onclick=()=>{RAISE_OPEN=!RAISE_OPEN;renderRaise(plan,top,SB);if(RAISE_OPEN)el.scrollIntoView({block:"nearest",behavior:"smooth"})};
 }
 
 /* ---- 3. buy list (from the recommended rule) ---- */
@@ -1266,6 +1416,7 @@ function render(){
   D._pfTotal=pf.total_value||0;
   const plan=holdingPlan(pf,top,SB), sells=sellPlan(plan), trimCash=sells.reduce((s,x)=>s+x.usd,0);
   renderHoldings(plan,pf,top); renderUploadStatus(pf);
+  try{renderRaise(plan,top,SB)}catch(e){console.error("Raise my share:",e)}
   const bp=buyPlan(top,held,trimCash,SB); renderBuys(bp,trimCash,SB); renderRealign(plan,sells,bp,SB); renderPlan(plan,bp,SB);
   try{renderDipWatch(held)}catch(e){console.error("Dip watch:",e)}
   try{renderMarket(pf)}catch(e){console.error("Market & rotation:",e)}
@@ -1337,7 +1488,8 @@ function renderStratLast(SB){
   else lead=`No short-term rule passes and your setting is <b>Hold cash</b>, so nothing is funded. For holds of <b>3–6 months</b>, the ★ Combo is the rule with the longest record`;
   const liq=ST.min_value?`price ≥ HK$${ST.min_price}, HK$${ST.min_value/1e6}M+ traded a day`:`price ≥ HK$${ST.min_price}`;
   lead+=`: <b>${n}</b> stock${n===1?"":"s"} qualif${n===1?"ies":"y"} today (of ${ST.liquid_today} liquid HK stocks and ETFs with a year of history).`;
-  const chips=(ST.combo_today||[]).map(x=>`<span class="sl-chip" data-tk="${esc(x.t)}" title="${esc(x.company||"")} · ${spct(x.off_high)} from its 52-week high"><u>#${x.rank}</u>${esc(x.t)}<i>${spct(x.r12)}</i></span>`).join("");
+  const sigOf=t=>{const a=ALL.get(t);return a&&a.signal?{s:a.signal,ms:a.matrix_score}:null};
+  const chips=(ST.combo_today||[]).map(x=>{const g=sigOf(x.t);return `<span class="sl-chip" data-tk="${esc(x.t)}" title="${esc(x.company||"")} · ${spct(x.off_high)} from its 52-week high${g?` · screener ${g.s} ${g.ms??""}`:""}"><u>#${x.rank}</u>${esc(x.t)}<i>${spct(x.r12)}</i>${g&&g.s==="SELL"?`<b class="sl-sell">SELL ${g.ms??""}</b>`:""}</span>`}).join("");
   const TD=ST.today||{};
   const listHtml=k=>{const L=TD[k]||[]; if(!L.length) return '<span class="muted">No stocks today.</span>';
     const use3=k==="top3m", isDown=k==="down";
@@ -1352,6 +1504,42 @@ function renderStratLast(SB){
     ${n?`<div class="pk-h">★ Combo today (${n}) · ranked by 12-month gain among liquid stocks · tap a stock for its card</div><div class="sl-chips">${chips}</div>`:`<div class="pk-h">No stock passes the ★ Combo today.</div>`}
     <div class="scroll"><table><thead><tr><th>Rule (picked fresh each month)</th><th>1 month</th><th>3 months</th><th>6 months</th><th>Ahead in 6-mo windows</th><th>Years ahead (3 mo)</th></tr></thead><tbody>${rows}</tbody></table></div>
     <p class="note">Tap a row to see the stocks that rule picks today. Each row is the average gain <b>above</b> the average liquid stock in the HK universe (${liq}), ${ST.months_tested} month-ends from ${dshort(ST.test_from)} ${String(ST.test_from).slice(0,4)} to ${dshort(ST.test_to)} ${String(ST.test_to).slice(0,4)}, before costs. Picked fresh each month: review once a month and replace holdings that drop off the list.${badTxt} Stocks listed today only (delisted companies are missing), which flatters every row a little. The HK universe is small (about ${ST.universe||"180"} stocks and ETFs), so a top-30 rule picks a large share of it: expect smaller gaps than on the US desk. "Top 30 by 3-month gain" stands in for your tracker's Top 30, which only has a few months of history. Built by generate_strategy_test.py from the 5-year price cache on ${dshort(ST.as_of)}.</p></div>`;
+  // Combo timing study (2026-11-28): what to do with Combo picks that show a Matrix SELL
+  const TM=ST.timing;
+  if(TM&&TM.variants&&TM.variants.length){
+    const V0=TM.variants, by=k=>V0.find(x=>x.k===k)||{};
+    const best=[...V0].filter(x=>x.k!=="sellonly"&&x.m6!=null).sort((a,b)=>b.m6-a.m6)[0];
+    const base=by("close"), gap=best&&base.m6!=null?best.m6-base.m6:0;
+    const verdict=!best?"":best.k==="close"||Math.abs(gap)<0.01
+      ?`<b>Verdict: no change needed.</b> Buying every Combo pick at the close is ${best.k==="close"?"the best":"within 1 point of the best"} way over 6 months, so a Matrix SELL on a Combo stock is not a reason to skip or wait.`
+      :`<b>Verdict: "${esc(best.name)}"</b> beat buying everything at the close by <b>${spct(gap)}</b> over 6 months (ahead in ${Math.round((best.win6||0)*100)}% of windows vs ${Math.round((base.win6||0)*100)}%).`;
+    const so=by("sellonly");
+    const tmOpen=window.__tmOpen||(window.__tmOpen=new Set());
+    const CT=(ST.combo_today||[]).map(x=>{const a=ALL.get(x.t)||{};const px=a.current_price??x.close, mid=a.middle_bb, sup=a.support_lower_bb;
+      return {...x,a,px,mid,sup,half:mid!=null&&sup!=null?(mid+sup)/2:null,isSell:a.signal?a.signal==="SELL":(x.score!=null&&x.score<=-2)}});
+    const atClose=c=>`<span class="do-buy">Buy at the close</span> ~${money(c.px,2)}`;
+    const lim=(c,lv,lbl)=>lv==null?`<span class="do-wait">Wait</span> (no ${lbl} today)`:lv>=c.px?`${atClose(c)} <span class="muted">(already at or under the ${lbl} ${money(lv,2)})</span>`:`<span class="do-wait">Limit order</span> at the ${lbl} <b>${money(lv,2)}</b> <span class="muted">(${spct(lv/c.px-1)}), good for ${TM.wait_sessions} sessions; cancel if not filled</span>`;
+    const what=(k,c)=>{
+      if(k==="close") return atClose(c);
+      if(k==="skip") return c.isSell?`<span class="do-skip">Skip</span> (SELL ${c.a.matrix_score??""}): keep the money as cash`:atClose(c);
+      if(k==="sellonly") return c.isSell?atClose(c):`<span class="do-skip">Not in this group</span> (not a SELL)`;
+      if(k==="hyb_mid") return c.isSell?lim(c,c.mid,"Middle BB"):atClose(c);
+      if(k==="hyb_ladder") return c.isSell?`½: ${lim(c,c.mid,"Middle BB")}<br>½: ${lim(c,c.half,"halfway to Support")}`:atClose(c);
+      if(k==="wait_all") return lim(c,c.mid,"Middle BB");
+      return "";
+    };
+    const drill=k=>`<tr class="sl-list"><td colspan="7"><div class="tm-wrap"><div class="pk-h">What this way means for today's ${CT.length} Combo stock${CT.length===1?"":"s"} · tap a ticker for its card</div>
+      ${CT.map(c=>`<div class="tm-item"><div class="tm-head"><span class="tk" data-tk="${esc(c.t)}" style="cursor:pointer">${esc(c.t)}</span> <span class="muted">#${c.rank} · ${spct(c.r12)} 12-mo</span> <span class="tm-sig${c.isSell?" sell":""}">${esc(c.a.signal||"–")} ${c.a.matrix_score??""}</span> <span class="muted">close ${money(c.px,2)} · Middle BB ${money(c.mid,2)}</span></div><div class="tm-do">${what(k,c)}</div></div>`).join("")}
+      ${k!=="sellonly"?`<button type="button" class="tm-go" data-tmgo="1">Plan the switch in section 2 ›</button> <span class="muted">opens "Raise my share" for the ★ Combo with your portfolio and cash</span>`:""}</div></td></tr>`;
+    const rowsT=V0.map(x=>`<tr class="${best&&x.k===best.k?"star":""}${tmOpen.has(x.k)?" open":""}" data-tmk="${x.k}"><td>${esc(x.name)}<span class="sl-tog">${tmOpen.has(x.k)?"▾ hide":"▸ show stocks"}</span></td><td>${pctc(x.m1)}</td><td>${pctc(x.m3)}</td><td>${pctc(x.m6)}</td><td>${x.win6==null?"–":Math.round(x.win6*100)+"%"}</td><td>${x.years_n?`${x.years_ahead} of ${x.years_n}`:"–"}</td><td>${x.fill==null?"–":Math.round(x.fill*100)+"%"}</td></tr>`+(tmOpen.has(x.k)?drill(x.k):"")).join("");
+    const nToday=CT.filter(c=>c.isSell).length;
+    el.querySelector(".sl-card").insertAdjacentHTML("beforeend",`<h3 style="margin-top:16px">Combo timing test: what to do with SELL-signal picks</h3>
+      <p class="sl-txt">Tap a row to see what it means for each of today's Combo stocks. The Combo picks stocks near their 52-week high, which the screener's Matrix Score marks down, so some picks show a <b>SELL</b> (${nToday} of ${(ST.combo_today||[]).length} today; ${pct(TM.sell_share||0,0)} of picks on an average month-end). Each way of buying below was replayed on the same ${TM.months} month-ends. ${verdict}</p>
+      <div class="scroll"><table><thead><tr><th>Way of buying the Combo picks</th><th>1 month</th><th>3 months</th><th>6 months</th><th>Ahead in 6-mo windows</th><th>Years ahead (3 mo)</th><th>Orders filled</th></tr></thead><tbody>${rowsT}</tbody></table></div>
+      <p class="note">Gain above the average liquid stock in the HK universe, same as the table above. The Matrix Score is rebuilt from prices with the screener's six checks${TM.has_volume?"":" (no volume in this price file, so five checks)"}. Waiting orders are placed at the previous day's Middle BB (or halfway to Support) and fill the first day the ${TM.has_lows?"low":"close"} reaches them within ${TM.wait_sessions} sessions; an order that never fills stays as cash, so waiting pays for the runs it misses. "Only the SELL picks" is for comparison${so.m6!=null?`: on their own they returned ${spct(so.m6)} above average over 6 months`:""}. Differences under about 1 point are within noise.</p>`);
+  }
+  el.querySelectorAll("tr[data-tmk]").forEach(tr=>tr.addEventListener("click",e=>{if(e.target.closest("[data-tk],button"))return;const k=tr.dataset.tmk,o=window.__tmOpen;o.has(k)?o.delete(k):o.add(k);renderStratLast(SB)}));
+  el.querySelectorAll("[data-tmgo]").forEach(b=>b.addEventListener("click",()=>{P.raiseRule="combo";save();RAISE_OPEN=true;render();const r=$("raiseBox");if(r)r.scrollIntoView({block:"start",behavior:"smooth"})}));
   el.querySelectorAll("tr[data-slk]").forEach(tr=>tr.addEventListener("click",()=>{const k=tr.dataset.slk;open.has(k)?open.delete(k):open.add(k);renderStratLast(SB)}));
 }
 /* ---- 6. price alerts (price_alerts.js, 2026-11-25) ----
