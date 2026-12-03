@@ -1,15 +1,15 @@
 {
- "generated_at": "2026-11-28T14:26:28",
- "as_of": "2026-11-27",
+ "generated_at": "2026-12-03T18:03:48",
+ "as_of": "2026-12-03",
  "test_from": "2022-11-30",
- "test_to": "2026-09-30",
- "months_tested": 47,
+ "test_to": "2026-10-30",
+ "months_tested": 48,
  "history_from": "2021-11-16",
  "tickers": 172,
  "universe": 172,
  "market": "HK",
  "currency": "HKD",
- "liquid_today": 149,
+ "liquid_today": 158,
  "min_price": 1.0,
  "min_value": 20000000.0,
  "top_n": 30,
@@ -18,36 +18,36 @@
   {
    "k": "combo",
    "name": "★ Combo: 12-month winner + uptrend + within 10% of high",
-   "m1": -0.0011,
-   "m3": 0.0075,
-   "m6": 0.0181,
+   "m1": -0.0008,
+   "m3": 0.0098,
+   "m6": 0.0179,
    "win6": 0.628,
    "n6": 43,
-   "n1": 47,
-   "avg_picks": 14.7,
+   "n1": 48,
+   "avg_picks": 14.8,
    "years": [
     {
-     "from": "2022-08-01",
-     "to": "2023-07-31",
-     "avg": 0.012,
+     "from": "2022-09-01",
+     "to": "2023-08-31",
+     "avg": 0.0135,
      "ahead": true
     },
     {
-     "from": "2023-08-01",
-     "to": "2024-07-31",
-     "avg": -0.0046,
+     "from": "2023-09-01",
+     "to": "2024-08-31",
+     "avg": -0.0099,
      "ahead": false
     },
     {
-     "from": "2024-08-01",
-     "to": "2025-07-31",
-     "avg": 0.0461,
+     "from": "2024-09-01",
+     "to": "2025-08-31",
+     "avg": 0.0444,
      "ahead": true
     },
     {
-     "from": "2025-08-01",
-     "to": "2026-07-31",
-     "avg": -0.0223,
+     "from": "2025-09-01",
+     "to": "2026-08-31",
+     "avg": -0.0082,
      "ahead": false
     }
    ],
@@ -57,36 +57,36 @@
   {
    "k": "w12",
    "name": "12-month winners only (top 30)",
-   "m1": -0.0042,
-   "m3": -0.0055,
+   "m1": -0.004,
+   "m3": -0.0059,
    "m6": -0.0051,
    "win6": 0.535,
    "n6": 43,
-   "n1": 47,
+   "n1": 48,
    "avg_picks": 30.0,
    "years": [
     {
-     "from": "2022-08-01",
-     "to": "2023-07-31",
-     "avg": 0.0218,
+     "from": "2022-09-01",
+     "to": "2023-08-31",
+     "avg": 0.0211,
      "ahead": true
     },
     {
-     "from": "2023-08-01",
-     "to": "2024-07-31",
-     "avg": -0.0114,
+     "from": "2023-09-01",
+     "to": "2024-08-31",
+     "avg": -0.0207,
      "ahead": false
     },
     {
-     "from": "2024-08-01",
-     "to": "2025-07-31",
-     "avg": 0.0091,
+     "from": "2024-09-01",
+     "to": "2025-08-31",
+     "avg": 0.0101,
      "ahead": true
     },
     {
-     "from": "2025-08-01",
-     "to": "2026-07-31",
-     "avg": -0.0348,
+     "from": "2025-09-01",
+     "to": "2026-08-31",
+     "avg": -0.0297,
      "ahead": false
     }
    ],
@@ -96,75 +96,75 @@
   {
    "k": "top3m",
    "name": "Top 30 by 3-month gain (like your tracker's Top 30)",
-   "m1": 0.0026,
-   "m3": -0.0011,
-   "m6": 0.0039,
+   "m1": 0.0029,
+   "m3": 0.0004,
+   "m6": 0.004,
    "win6": 0.465,
    "n6": 43,
-   "n1": 47,
+   "n1": 48,
    "avg_picks": 30.0,
    "years": [
     {
-     "from": "2022-08-01",
-     "to": "2023-07-31",
-     "avg": -0.0102,
+     "from": "2022-09-01",
+     "to": "2023-08-31",
+     "avg": -0.0088,
      "ahead": false
     },
     {
-     "from": "2023-08-01",
-     "to": "2024-07-31",
-     "avg": -0.0312,
+     "from": "2023-09-01",
+     "to": "2024-08-31",
+     "avg": -0.0322,
      "ahead": false
     },
     {
-     "from": "2024-08-01",
-     "to": "2025-07-31",
-     "avg": 0.0358,
+     "from": "2024-09-01",
+     "to": "2025-08-31",
+     "avg": 0.0373,
      "ahead": true
     },
     {
-     "from": "2025-08-01",
-     "to": "2026-07-31",
-     "avg": -0.0011,
-     "ahead": false
+     "from": "2025-09-01",
+     "to": "2026-08-31",
+     "avg": 0.0038,
+     "ahead": true
     }
    ],
-   "years_ahead": 1,
+   "years_ahead": 2,
    "years_n": 4
   },
   {
    "k": "down",
    "name": "Stocks in a downtrend (below 200-day, 50-day under 200-day)",
    "m1": -0.0043,
-   "m3": -0.0084,
-   "m6": -0.006,
+   "m3": -0.0085,
+   "m6": -0.0061,
    "win6": 0.442,
    "n6": 43,
-   "n1": 47,
-   "avg_picks": 52.4,
+   "n1": 48,
+   "avg_picks": 53.6,
    "years": [
     {
-     "from": "2022-08-01",
-     "to": "2023-07-31",
-     "avg": 0.0047,
+     "from": "2022-09-01",
+     "to": "2023-08-31",
+     "avg": 0.0042,
      "ahead": true
     },
     {
-     "from": "2023-08-01",
-     "to": "2024-07-31",
-     "avg": 0.0094,
+     "from": "2023-09-01",
+     "to": "2024-08-31",
+     "avg": 0.0142,
      "ahead": true
     },
     {
-     "from": "2024-08-01",
-     "to": "2025-07-31",
-     "avg": -0.0235,
+     "from": "2024-09-01",
+     "to": "2025-08-31",
+     "avg": -0.0325,
      "ahead": false
     },
     {
-     "from": "2025-08-01",
-     "to": "2026-07-31",
-     "avg": -0.0208,
+     "from": "2025-09-01",
+     "to": "2026-08-31",
+     "avg": -0.0176,
      "ahead": false
     }
    ],
@@ -174,2136 +174,2293 @@
  ],
  "combo_today": [
   {
+   "t": "2359.HK",
+   "rank": 2,
+   "r12": 0.8654,
+   "close": 196.8,
+   "off_high": -0.0997,
+   "score": -2,
+   "company": "WUXI APPTEC"
+  },
+  {
    "t": "0669.HK",
    "rank": 3,
-   "r12": 0.6401,
-   "close": 134.8,
-   "off_high": -0.0784,
-   "score": 0,
+   "r12": 0.6944,
+   "close": 147.3,
+   "off_high": 0.0,
+   "score": 2,
    "company": "TECHTRONIC IND"
   },
   {
    "t": "0019.HK",
    "rank": 4,
-   "r12": 0.6345,
-   "close": 106.0,
-   "off_high": -0.0734,
-   "score": 1,
+   "r12": 0.6753,
+   "close": 108.4,
+   "off_high": -0.0524,
+   "score": 0,
    "company": "SWIRE PACIFIC A"
   },
   {
    "t": "2319.HK",
    "rank": 5,
-   "r12": 0.504,
-   "close": 21.36,
-   "off_high": -0.0753,
-   "score": 2,
+   "r12": 0.5718,
+   "close": 22.02,
+   "off_high": -0.0468,
+   "score": 0,
    "company": "MENGNIU DAIRY"
   },
   {
    "t": "1997.HK",
    "rank": 6,
-   "r12": 0.4419,
-   "close": 32.64,
-   "off_high": -0.0145,
-   "score": 0,
+   "r12": 0.4762,
+   "close": 33.5,
+   "off_high": -0.0368,
+   "score": -1,
    "company": "WHARF REIC"
   },
   {
-   "t": "3988.HK",
-   "rank": 7,
-   "r12": 0.3901,
-   "close": 6.14,
-   "off_high": -0.0369,
-   "score": 2,
-   "company": "BANK OF CHINA"
-  },
-  {
    "t": "1038.HK",
-   "rank": 9,
-   "r12": 0.3428,
-   "close": 70.25,
-   "off_high": -0.0481,
-   "score": 2,
+   "rank": 8,
+   "r12": 0.4162,
+   "close": 73.0,
+   "off_high": -0.0108,
+   "score": -3,
    "company": "CKI HOLDINGS"
   },
   {
-   "t": "0006.HK",
-   "rank": 10,
-   "r12": 0.3188,
-   "close": 64.8,
-   "off_high": -0.0328,
-   "score": 0,
-   "company": "POWER ASSETS"
-  },
-  {
    "t": "1919.HK",
-   "rank": 11,
-   "r12": 0.3179,
-   "close": 17.15,
-   "off_high": -0.0639,
+   "rank": 9,
+   "r12": 0.3999,
+   "close": 17.6,
+   "off_high": -0.0393,
    "score": 0,
    "company": "COSCO SHIP HOLD"
   },
   {
-   "t": "0939.HK",
+   "t": "0006.HK",
+   "rank": 10,
+   "r12": 0.3541,
+   "close": 67.05,
+   "off_high": 0.0,
+   "score": -3,
+   "company": "POWER ASSETS"
+  },
+  {
+   "t": "0316.HK",
    "rank": 12,
-   "r12": 0.3163,
-   "close": 10.13,
-   "off_high": -0.0515,
-   "score": 3,
-   "company": "CCB"
+   "r12": 0.3158,
+   "close": 156.5,
+   "off_high": -0.0898,
+   "score": -1,
+   "company": "OOIL"
   },
   {
-   "t": "3328.HK",
+   "t": "3988.HK",
    "rank": 13,
-   "r12": 0.3094,
-   "close": 8.85,
-   "off_high": -0.0386,
-   "score": 0,
-   "company": "BANKCOMM"
-  },
-  {
-   "t": "1398.HK",
-   "rank": 14,
-   "r12": 0.2764,
-   "close": 7.62,
-   "off_high": -0.0575,
-   "score": 2,
-   "company": "ICBC"
+   "r12": 0.2983,
+   "close": 5.84,
+   "off_high": -0.067,
+   "score": 1,
+   "company": "BANK OF CHINA"
   },
   {
    "t": "1113.HK",
-   "rank": 15,
-   "r12": 0.2727,
-   "close": 48.2,
-   "off_high": -0.0418,
-   "score": 0,
+   "rank": 14,
+   "r12": 0.2957,
+   "close": 49.52,
+   "off_high": -0.0175,
+   "score": -3,
    "company": "CK ASSET"
   },
   {
-   "t": "0300.HK",
-   "rank": 19,
-   "r12": 0.2273,
-   "close": 100.2,
-   "off_high": -0.0411,
-   "score": 2,
-   "company": "MIDEA GROUP"
-  },
-  {
-   "t": "0002.HK",
-   "rank": 21,
-   "r12": 0.2026,
-   "close": 79.1,
-   "off_high": -0.033,
-   "score": 1,
-   "company": "CLP HOLDINGS"
+   "t": "1398.HK",
+   "rank": 15,
+   "r12": 0.2907,
+   "close": 7.77,
+   "off_high": -0.0396,
+   "score": 0,
+   "company": "ICBC"
   },
   {
    "t": "6160.HK",
-   "rank": 22,
-   "r12": 0.1902,
-   "close": 256.6,
+   "rank": 17,
+   "r12": 0.2842,
+   "close": 263.0,
    "off_high": 0.0,
-   "score": -2,
+   "score": -1,
    "company": "BEONE MEDICINES"
   },
   {
+   "t": "0939.HK",
+   "rank": 19,
+   "r12": 0.2742,
+   "close": 9.91,
+   "off_high": -0.0532,
+   "score": 2,
+   "company": "CCB"
+  },
+  {
+   "t": "0001.HK",
+   "rank": 20,
+   "r12": 0.2534,
+   "close": 66.4,
+   "off_high": -0.0929,
+   "score": 0,
+   "company": "CKH HOLDINGS"
+  },
+  {
+   "t": "3328.HK",
+   "rank": 21,
+   "r12": 0.2334,
+   "close": 8.46,
+   "off_high": -0.0626,
+   "score": 2,
+   "company": "BANKCOMM"
+  },
+  {
    "t": "1288.HK",
-   "rank": 24,
-   "r12": 0.1799,
-   "close": 6.49,
-   "off_high": -0.0715,
-   "score": 3,
+   "rank": 22,
+   "r12": 0.2127,
+   "close": 6.59,
+   "off_high": -0.0586,
+   "score": 0,
    "company": "ABC"
   },
   {
+   "t": "0002.HK",
+   "rank": 24,
+   "r12": 0.2025,
+   "close": 78.4,
+   "off_high": -0.0338,
+   "score": 3,
+   "company": "CLP HOLDINGS"
+  },
+  {
    "t": "0322.HK",
-   "rank": 26,
-   "r12": 0.1682,
-   "close": 12.94,
-   "off_high": -0.0783,
-   "score": 2,
+   "rank": 25,
+   "r12": 0.2019,
+   "close": 13.38,
+   "off_high": -0.047,
+   "score": 0,
    "company": "TINGYI"
   },
   {
-   "t": "1816.HK",
-   "rank": 27,
-   "r12": 0.1443,
-   "close": 3.29,
-   "off_high": -0.0944,
+   "t": "0300.HK",
+   "rank": 26,
+   "r12": 0.1916,
+   "close": 98.75,
+   "off_high": -0.055,
    "score": 0,
-   "company": "CGN POWER"
+   "company": "MIDEA GROUP"
+  },
+  {
+   "t": "0823.HK",
+   "rank": 28,
+   "r12": 0.1643,
+   "close": 39.96,
+   "off_high": -0.0187,
+   "score": 1,
+   "company": "LINK REIT"
   }
  ],
  "w12_today": [
   {
    "t": "0992.HK",
    "rank": 1,
-   "r12": 0.943
+   "r12": 0.9915
   },
   {
    "t": "2359.HK",
    "rank": 2,
-   "r12": 0.8993
+   "r12": 0.8654
   },
   {
    "t": "0669.HK",
    "rank": 3,
-   "r12": 0.6401
+   "r12": 0.6944
   },
   {
    "t": "0019.HK",
    "rank": 4,
-   "r12": 0.6345
+   "r12": 0.6753
   },
   {
    "t": "2319.HK",
    "rank": 5,
-   "r12": 0.504
+   "r12": 0.5718
   },
   {
    "t": "1997.HK",
    "rank": 6,
-   "r12": 0.4419
-  },
-  {
-   "t": "3988.HK",
-   "rank": 7,
-   "r12": 0.3901
+   "r12": 0.4762
   },
   {
    "t": "2269.HK",
-   "rank": 8,
-   "r12": 0.3791
+   "rank": 7,
+   "r12": 0.457
   },
   {
    "t": "1038.HK",
+   "rank": 8,
+   "r12": 0.4162
+  },
+  {
+   "t": "1919.HK",
    "rank": 9,
-   "r12": 0.3428
+   "r12": 0.3999
   },
   {
    "t": "0006.HK",
    "rank": 10,
-   "r12": 0.3188
+   "r12": 0.3541
   },
   {
-   "t": "1919.HK",
+   "t": "0522.HK",
    "rank": 11,
-   "r12": 0.3179
-  },
-  {
-   "t": "0939.HK",
-   "rank": 12,
-   "r12": 0.3163
-  },
-  {
-   "t": "3328.HK",
-   "rank": 13,
-   "r12": 0.3094
-  },
-  {
-   "t": "1398.HK",
-   "rank": 14,
-   "r12": 0.2764
-  },
-  {
-   "t": "1113.HK",
-   "rank": 15,
-   "r12": 0.2727
-  },
-  {
-   "t": "2388.HK",
-   "rank": 16,
-   "r12": 0.2564
-  },
-  {
-   "t": "0005.HK",
-   "rank": 17,
-   "r12": 0.2517
-  },
-  {
-   "t": "0001.HK",
-   "rank": 18,
-   "r12": 0.246
-  },
-  {
-   "t": "0300.HK",
-   "rank": 19,
-   "r12": 0.2273
+   "r12": 0.3315
   },
   {
    "t": "0316.HK",
-   "rank": 20,
-   "r12": 0.2205
+   "rank": 12,
+   "r12": 0.3158
   },
   {
-   "t": "0002.HK",
-   "rank": 21,
-   "r12": 0.2026
+   "t": "3988.HK",
+   "rank": 13,
+   "r12": 0.2983
+  },
+  {
+   "t": "1113.HK",
+   "rank": 14,
+   "r12": 0.2957
+  },
+  {
+   "t": "1398.HK",
+   "rank": 15,
+   "r12": 0.2907
+  },
+  {
+   "t": "0005.HK",
+   "rank": 16,
+   "r12": 0.2858
   },
   {
    "t": "6160.HK",
+   "rank": 17,
+   "r12": 0.2842
+  },
+  {
+   "t": "2388.HK",
+   "rank": 18,
+   "r12": 0.2751
+  },
+  {
+   "t": "0939.HK",
+   "rank": 19,
+   "r12": 0.2742
+  },
+  {
+   "t": "0001.HK",
+   "rank": 20,
+   "r12": 0.2534
+  },
+  {
+   "t": "3328.HK",
+   "rank": 21,
+   "r12": 0.2334
+  },
+  {
+   "t": "1288.HK",
    "rank": 22,
-   "r12": 0.1902
+   "r12": 0.2127
   },
   {
    "t": "2338.HK",
    "rank": 23,
-   "r12": 0.1824
+   "r12": 0.2081
   },
   {
-   "t": "1288.HK",
+   "t": "0002.HK",
    "rank": 24,
-   "r12": 0.1799
-  },
-  {
-   "t": "0522.HK",
-   "rank": 25,
-   "r12": 0.1696
+   "r12": 0.2025
   },
   {
    "t": "0322.HK",
-   "rank": 26,
-   "r12": 0.1682
+   "rank": 25,
+   "r12": 0.2019
   },
   {
-   "t": "1816.HK",
-   "rank": 27,
-   "r12": 0.1443
+   "t": "0300.HK",
+   "rank": 26,
+   "r12": 0.1916
   },
   {
    "t": "0857.HK",
+   "rank": 27,
+   "r12": 0.1855
+  },
+  {
+   "t": "0823.HK",
    "rank": 28,
-   "r12": 0.1403
+   "r12": 0.1643
+  },
+  {
+   "t": "1093.HK",
+   "rank": 29,
+   "r12": 0.1577
   },
   {
    "t": "0016.HK",
-   "rank": 29,
-   "r12": 0.1197
-  },
-  {
-   "t": "0066.HK",
    "rank": 30,
-   "r12": 0.1169
+   "r12": 0.1554
   }
  ],
  "today": {
   "combo": [
    {
-    "t": "0669.HK",
+    "t": "2359.HK",
     "rank": 1,
-    "r12": 0.6401,
-    "r3": 0.0082,
-    "close": 134.8,
-    "off_high": -0.0784,
-    "score": 0,
+    "r12": 0.8654,
+    "r3": 0.0239,
+    "close": 196.8,
+    "off_high": -0.0997,
+    "score": -2,
+    "company": "WUXI APPTEC"
+   },
+   {
+    "t": "0669.HK",
+    "rank": 2,
+    "r12": 0.6944,
+    "r3": 0.1279,
+    "close": 147.3,
+    "off_high": 0.0,
+    "score": 2,
     "company": "TECHTRONIC IND"
    },
    {
     "t": "0019.HK",
-    "rank": 2,
-    "r12": 0.6345,
-    "r3": 0.0238,
-    "close": 106.0,
-    "off_high": -0.0734,
-    "score": 1,
+    "rank": 3,
+    "r12": 0.6753,
+    "r3": 0.054,
+    "close": 108.4,
+    "off_high": -0.0524,
+    "score": 0,
     "company": "SWIRE PACIFIC A"
    },
    {
     "t": "2319.HK",
-    "rank": 3,
-    "r12": 0.504,
-    "r3": 0.1621,
-    "close": 21.36,
-    "off_high": -0.0753,
-    "score": 2,
+    "rank": 4,
+    "r12": 0.5718,
+    "r3": 0.2406,
+    "close": 22.02,
+    "off_high": -0.0468,
+    "score": 0,
     "company": "MENGNIU DAIRY"
    },
    {
     "t": "1997.HK",
-    "rank": 4,
-    "r12": 0.4419,
-    "r3": 0.0362,
-    "close": 32.64,
-    "off_high": -0.0145,
-    "score": 0,
-    "company": "WHARF REIC"
-   },
-   {
-    "t": "3988.HK",
     "rank": 5,
-    "r12": 0.3901,
-    "r3": 0.1004,
-    "close": 6.14,
-    "off_high": -0.0369,
-    "score": 2,
-    "company": "BANK OF CHINA"
+    "r12": 0.4762,
+    "r3": 0.0919,
+    "close": 33.5,
+    "off_high": -0.0368,
+    "score": -1,
+    "company": "WHARF REIC"
    },
    {
     "t": "1038.HK",
     "rank": 6,
-    "r12": 0.3428,
-    "r3": 0.0932,
-    "close": 70.25,
-    "off_high": -0.0481,
-    "score": 2,
+    "r12": 0.4162,
+    "r3": 0.136,
+    "close": 73.0,
+    "off_high": -0.0108,
+    "score": -3,
     "company": "CKI HOLDINGS"
    },
    {
-    "t": "0006.HK",
-    "rank": 7,
-    "r12": 0.3188,
-    "r3": 0.0941,
-    "close": 64.8,
-    "off_high": -0.0328,
-    "score": 0,
-    "company": "POWER ASSETS"
-   },
-   {
     "t": "1919.HK",
-    "rank": 8,
-    "r12": 0.3179,
-    "r3": 0.027,
-    "close": 17.15,
-    "off_high": -0.0639,
+    "rank": 7,
+    "r12": 0.3999,
+    "r3": 0.0645,
+    "close": 17.6,
+    "off_high": -0.0393,
     "score": 0,
     "company": "COSCO SHIP HOLD"
    },
    {
-    "t": "0939.HK",
+    "t": "0006.HK",
+    "rank": 8,
+    "r12": 0.3541,
+    "r3": 0.1321,
+    "close": 67.05,
+    "off_high": 0.0,
+    "score": -3,
+    "company": "POWER ASSETS"
+   },
+   {
+    "t": "0316.HK",
     "rank": 9,
-    "r12": 0.3163,
-    "r3": 0.1083,
-    "close": 10.13,
-    "off_high": -0.0515,
-    "score": 3,
-    "company": "CCB"
+    "r12": 0.3158,
+    "r3": 0.0497,
+    "close": 156.5,
+    "off_high": -0.0898,
+    "score": -1,
+    "company": "OOIL"
    },
    {
-    "t": "3328.HK",
+    "t": "3988.HK",
     "rank": 10,
-    "r12": 0.3094,
-    "r3": 0.1778,
-    "close": 8.85,
-    "off_high": -0.0386,
-    "score": 0,
-    "company": "BANKCOMM"
-   },
-   {
-    "t": "1398.HK",
-    "rank": 11,
-    "r12": 0.2764,
-    "r3": 0.0488,
-    "close": 7.62,
-    "off_high": -0.0575,
-    "score": 2,
-    "company": "ICBC"
+    "r12": 0.2983,
+    "r3": -0.0176,
+    "close": 5.84,
+    "off_high": -0.067,
+    "score": 1,
+    "company": "BANK OF CHINA"
    },
    {
     "t": "1113.HK",
-    "rank": 12,
-    "r12": 0.2727,
-    "r3": 0.0601,
-    "close": 48.2,
-    "off_high": -0.0418,
-    "score": 0,
+    "rank": 11,
+    "r12": 0.2957,
+    "r3": 0.0774,
+    "close": 49.52,
+    "off_high": -0.0175,
+    "score": -3,
     "company": "CK ASSET"
    },
    {
-    "t": "0300.HK",
-    "rank": 13,
-    "r12": 0.2273,
-    "r3": 0.0206,
-    "close": 100.2,
-    "off_high": -0.0411,
-    "score": 2,
-    "company": "MIDEA GROUP"
-   },
-   {
-    "t": "0002.HK",
-    "rank": 14,
-    "r12": 0.2026,
-    "r3": 0.0133,
-    "close": 79.1,
-    "off_high": -0.033,
-    "score": 1,
-    "company": "CLP HOLDINGS"
+    "t": "1398.HK",
+    "rank": 12,
+    "r12": 0.2907,
+    "r3": 0.0545,
+    "close": 7.77,
+    "off_high": -0.0396,
+    "score": 0,
+    "company": "ICBC"
    },
    {
     "t": "6160.HK",
-    "rank": 15,
-    "r12": 0.1902,
-    "r3": 0.1435,
-    "close": 256.6,
+    "rank": 13,
+    "r12": 0.2842,
+    "r3": 0.2053,
+    "close": 263.0,
     "off_high": 0.0,
-    "score": -2,
+    "score": -1,
     "company": "BEONE MEDICINES"
    },
    {
-    "t": "1288.HK",
+    "t": "0939.HK",
+    "rank": 14,
+    "r12": 0.2742,
+    "r3": 0.0366,
+    "close": 9.91,
+    "off_high": -0.0532,
+    "score": 2,
+    "company": "CCB"
+   },
+   {
+    "t": "0001.HK",
+    "rank": 15,
+    "r12": 0.2534,
+    "r3": -0.0257,
+    "close": 66.4,
+    "off_high": -0.0929,
+    "score": 0,
+    "company": "CKH HOLDINGS"
+   },
+   {
+    "t": "3328.HK",
     "rank": 16,
-    "r12": 0.1799,
-    "r3": 0.068,
-    "close": 6.49,
-    "off_high": -0.0715,
-    "score": 3,
+    "r12": 0.2334,
+    "r3": 0.0763,
+    "close": 8.46,
+    "off_high": -0.0626,
+    "score": 2,
+    "company": "BANKCOMM"
+   },
+   {
+    "t": "1288.HK",
+    "rank": 17,
+    "r12": 0.2127,
+    "r3": 0.0541,
+    "close": 6.59,
+    "off_high": -0.0586,
+    "score": 0,
     "company": "ABC"
    },
    {
+    "t": "0002.HK",
+    "rank": 18,
+    "r12": 0.2025,
+    "r3": 0.0235,
+    "close": 78.4,
+    "off_high": -0.0338,
+    "score": 3,
+    "company": "CLP HOLDINGS"
+   },
+   {
     "t": "0322.HK",
-    "rank": 17,
-    "r12": 0.1682,
-    "r3": 0.007,
-    "close": 12.94,
-    "off_high": -0.0783,
-    "score": 2,
+    "rank": 19,
+    "r12": 0.2019,
+    "r3": 0.0585,
+    "close": 13.38,
+    "off_high": -0.047,
+    "score": 0,
     "company": "TINGYI"
    },
    {
-    "t": "1816.HK",
-    "rank": 18,
-    "r12": 0.1443,
-    "r3": 0.0753,
-    "close": 3.29,
-    "off_high": -0.0944,
+    "t": "0300.HK",
+    "rank": 20,
+    "r12": 0.1916,
+    "r3": -0.0117,
+    "close": 98.75,
+    "off_high": -0.055,
     "score": 0,
-    "company": "CGN POWER"
+    "company": "MIDEA GROUP"
+   },
+   {
+    "t": "0823.HK",
+    "rank": 21,
+    "r12": 0.1643,
+    "r3": 0.0455,
+    "close": 39.96,
+    "off_high": -0.0187,
+    "score": 1,
+    "company": "LINK REIT"
    }
   ],
   "w12": [
    {
     "t": "0992.HK",
     "rank": 1,
-    "r12": 0.943,
-    "r3": -0.3892,
-    "close": 18.3,
-    "off_high": -0.513,
-    "score": 1,
+    "r12": 0.9915,
+    "r3": -0.3769,
+    "close": 19.03,
+    "off_high": -0.4936,
+    "score": -1,
     "company": "LENOVO GROUP"
    },
    {
     "t": "2359.HK",
     "rank": 2,
-    "r12": 0.8993,
-    "r3": -0.0071,
-    "close": 195.7,
-    "off_high": -0.1048,
+    "r12": 0.8654,
+    "r3": 0.0239,
+    "close": 196.8,
+    "off_high": -0.0997,
     "score": -2,
     "company": "WUXI APPTEC"
    },
    {
     "t": "0669.HK",
     "rank": 3,
-    "r12": 0.6401,
-    "r3": 0.0082,
-    "close": 134.8,
-    "off_high": -0.0784,
-    "score": 0,
+    "r12": 0.6944,
+    "r3": 0.1279,
+    "close": 147.3,
+    "off_high": 0.0,
+    "score": 2,
     "company": "TECHTRONIC IND"
    },
    {
     "t": "0019.HK",
     "rank": 4,
-    "r12": 0.6345,
-    "r3": 0.0238,
-    "close": 106.0,
-    "off_high": -0.0734,
-    "score": 1,
+    "r12": 0.6753,
+    "r3": 0.054,
+    "close": 108.4,
+    "off_high": -0.0524,
+    "score": 0,
     "company": "SWIRE PACIFIC A"
    },
    {
     "t": "2319.HK",
     "rank": 5,
-    "r12": 0.504,
-    "r3": 0.1621,
-    "close": 21.36,
-    "off_high": -0.0753,
-    "score": 2,
+    "r12": 0.5718,
+    "r3": 0.2406,
+    "close": 22.02,
+    "off_high": -0.0468,
+    "score": 0,
     "company": "MENGNIU DAIRY"
    },
    {
     "t": "1997.HK",
     "rank": 6,
-    "r12": 0.4419,
-    "r3": 0.0362,
-    "close": 32.64,
-    "off_high": -0.0145,
-    "score": 0,
+    "r12": 0.4762,
+    "r3": 0.0919,
+    "close": 33.5,
+    "off_high": -0.0368,
+    "score": -1,
     "company": "WHARF REIC"
    },
    {
-    "t": "3988.HK",
-    "rank": 7,
-    "r12": 0.3901,
-    "r3": 0.1004,
-    "close": 6.14,
-    "off_high": -0.0369,
-    "score": 2,
-    "company": "BANK OF CHINA"
-   },
-   {
     "t": "2269.HK",
-    "rank": 8,
-    "r12": 0.3791,
-    "r3": -0.1309,
-    "close": 44.02,
-    "off_high": -0.2397,
-    "score": 1,
+    "rank": 7,
+    "r12": 0.457,
+    "r3": -0.0844,
+    "close": 46.42,
+    "off_high": -0.1983,
+    "score": -1,
     "company": "WUXI BIO"
    },
    {
     "t": "1038.HK",
-    "rank": 9,
-    "r12": 0.3428,
-    "r3": 0.0932,
-    "close": 70.25,
-    "off_high": -0.0481,
-    "score": 2,
+    "rank": 8,
+    "r12": 0.4162,
+    "r3": 0.136,
+    "close": 73.0,
+    "off_high": -0.0108,
+    "score": -3,
     "company": "CKI HOLDINGS"
    },
    {
-    "t": "0006.HK",
-    "rank": 10,
-    "r12": 0.3188,
-    "r3": 0.0941,
-    "close": 64.8,
-    "off_high": -0.0328,
-    "score": 0,
-    "company": "POWER ASSETS"
-   },
-   {
     "t": "1919.HK",
-    "rank": 11,
-    "r12": 0.3179,
-    "r3": 0.027,
-    "close": 17.15,
-    "off_high": -0.0639,
+    "rank": 9,
+    "r12": 0.3999,
+    "r3": 0.0645,
+    "close": 17.6,
+    "off_high": -0.0393,
     "score": 0,
     "company": "COSCO SHIP HOLD"
    },
    {
-    "t": "0939.HK",
+    "t": "0006.HK",
+    "rank": 10,
+    "r12": 0.3541,
+    "r3": 0.1321,
+    "close": 67.05,
+    "off_high": 0.0,
+    "score": -3,
+    "company": "POWER ASSETS"
+   },
+   {
+    "t": "0522.HK",
+    "rank": 11,
+    "r12": 0.3315,
+    "r3": -0.4049,
+    "close": 96.4,
+    "off_high": -0.594,
+    "score": 1,
+    "company": "ASMPT"
+   },
+   {
+    "t": "0316.HK",
     "rank": 12,
-    "r12": 0.3163,
-    "r3": 0.1083,
-    "close": 10.13,
-    "off_high": -0.0515,
-    "score": 3,
-    "company": "CCB"
+    "r12": 0.3158,
+    "r3": 0.0497,
+    "close": 156.5,
+    "off_high": -0.0898,
+    "score": -1,
+    "company": "OOIL"
    },
    {
-    "t": "3328.HK",
+    "t": "3988.HK",
     "rank": 13,
-    "r12": 0.3094,
-    "r3": 0.1778,
-    "close": 8.85,
-    "off_high": -0.0386,
-    "score": 0,
-    "company": "BANKCOMM"
-   },
-   {
-    "t": "1398.HK",
-    "rank": 14,
-    "r12": 0.2764,
-    "r3": 0.0488,
-    "close": 7.62,
-    "off_high": -0.0575,
-    "score": 2,
-    "company": "ICBC"
+    "r12": 0.2983,
+    "r3": -0.0176,
+    "close": 5.84,
+    "off_high": -0.067,
+    "score": 1,
+    "company": "BANK OF CHINA"
    },
    {
     "t": "1113.HK",
-    "rank": 15,
-    "r12": 0.2727,
-    "r3": 0.0601,
-    "close": 48.2,
-    "off_high": -0.0418,
-    "score": 0,
+    "rank": 14,
+    "r12": 0.2957,
+    "r3": 0.0774,
+    "close": 49.52,
+    "off_high": -0.0175,
+    "score": -3,
     "company": "CK ASSET"
    },
    {
-    "t": "2388.HK",
+    "t": "1398.HK",
+    "rank": 15,
+    "r12": 0.2907,
+    "r3": 0.0545,
+    "close": 7.77,
+    "off_high": -0.0396,
+    "score": 0,
+    "company": "ICBC"
+   },
+   {
+    "t": "0005.HK",
     "rank": 16,
-    "r12": 0.2564,
-    "r3": -0.0907,
-    "close": 45.6,
-    "off_high": -0.1452,
+    "r12": 0.2858,
+    "r3": -0.1908,
+    "close": 132.2,
+    "off_high": -0.2106,
+    "score": 2,
+    "company": "HSBC HOLDINGS"
+   },
+   {
+    "t": "6160.HK",
+    "rank": 17,
+    "r12": 0.2842,
+    "r3": 0.2053,
+    "close": 263.0,
+    "off_high": 0.0,
+    "score": -1,
+    "company": "BEONE MEDICINES"
+   },
+   {
+    "t": "2388.HK",
+    "rank": 18,
+    "r12": 0.2751,
+    "r3": -0.0928,
+    "close": 46.52,
+    "off_high": -0.128,
     "score": -1,
     "company": "BOC HONG KONG"
    },
    {
-    "t": "0005.HK",
-    "rank": 17,
-    "r12": 0.2517,
-    "r3": -0.1946,
-    "close": 129.9,
-    "off_high": -0.2244,
-    "score": -1,
-    "company": "HSBC HOLDINGS"
+    "t": "0939.HK",
+    "rank": 19,
+    "r12": 0.2742,
+    "r3": 0.0366,
+    "close": 9.91,
+    "off_high": -0.0532,
+    "score": 2,
+    "company": "CCB"
    },
    {
     "t": "0001.HK",
-    "rank": 18,
-    "r12": 0.246,
-    "r3": -0.0748,
-    "close": 64.2,
-    "off_high": -0.1229,
-    "score": -1,
+    "rank": 20,
+    "r12": 0.2534,
+    "r3": -0.0257,
+    "close": 66.4,
+    "off_high": -0.0929,
+    "score": 0,
     "company": "CKH HOLDINGS"
    },
    {
-    "t": "0300.HK",
-    "rank": 19,
-    "r12": 0.2273,
-    "r3": 0.0206,
-    "close": 100.2,
-    "off_high": -0.0411,
-    "score": 2,
-    "company": "MIDEA GROUP"
-   },
-   {
-    "t": "0316.HK",
-    "rank": 20,
-    "r12": 0.2205,
-    "r3": 0.0012,
-    "close": 152.0,
-    "off_high": -0.116,
-    "score": -3,
-    "company": "OOIL"
-   },
-   {
-    "t": "0002.HK",
+    "t": "3328.HK",
     "rank": 21,
-    "r12": 0.2026,
-    "r3": 0.0133,
-    "close": 79.1,
-    "off_high": -0.033,
-    "score": 1,
-    "company": "CLP HOLDINGS"
+    "r12": 0.2334,
+    "r3": 0.0763,
+    "close": 8.46,
+    "off_high": -0.0626,
+    "score": 2,
+    "company": "BANKCOMM"
    },
    {
-    "t": "6160.HK",
+    "t": "1288.HK",
     "rank": 22,
-    "r12": 0.1902,
-    "r3": 0.1435,
-    "close": 256.6,
-    "off_high": 0.0,
-    "score": -2,
-    "company": "BEONE MEDICINES"
+    "r12": 0.2127,
+    "r3": 0.0541,
+    "close": 6.59,
+    "off_high": -0.0586,
+    "score": 0,
+    "company": "ABC"
    },
    {
     "t": "2338.HK",
     "rank": 23,
-    "r12": 0.1824,
-    "r3": -0.3235,
-    "close": 21.72,
-    "off_high": -0.4972,
-    "score": 3,
+    "r12": 0.2081,
+    "r3": -0.2852,
+    "close": 21.9,
+    "off_high": -0.4931,
+    "score": -1,
     "company": "WEICHAI POWER"
    },
    {
-    "t": "1288.HK",
+    "t": "0002.HK",
     "rank": 24,
-    "r12": 0.1799,
-    "r3": 0.068,
-    "close": 6.49,
-    "off_high": -0.0715,
+    "r12": 0.2025,
+    "r3": 0.0235,
+    "close": 78.4,
+    "off_high": -0.0338,
     "score": 3,
-    "company": "ABC"
-   },
-   {
-    "t": "0522.HK",
-    "rank": 25,
-    "r12": 0.1696,
-    "r3": -0.4612,
-    "close": 86.7,
-    "off_high": -0.6348,
-    "score": 3,
-    "company": "ASMPT"
+    "company": "CLP HOLDINGS"
    },
    {
     "t": "0322.HK",
-    "rank": 26,
-    "r12": 0.1682,
-    "r3": 0.007,
-    "close": 12.94,
-    "off_high": -0.0783,
-    "score": 2,
+    "rank": 25,
+    "r12": 0.2019,
+    "r3": 0.0585,
+    "close": 13.38,
+    "off_high": -0.047,
+    "score": 0,
     "company": "TINGYI"
    },
    {
-    "t": "1816.HK",
-    "rank": 27,
-    "r12": 0.1443,
-    "r3": 0.0753,
-    "close": 3.29,
-    "off_high": -0.0944,
+    "t": "0300.HK",
+    "rank": 26,
+    "r12": 0.1916,
+    "r3": -0.0117,
+    "close": 98.75,
+    "off_high": -0.055,
     "score": 0,
-    "company": "CGN POWER"
+    "company": "MIDEA GROUP"
    },
    {
     "t": "0857.HK",
-    "rank": 28,
-    "r12": 0.1403,
-    "r3": -0.0193,
-    "close": 9.7,
-    "off_high": -0.1441,
+    "rank": 27,
+    "r12": 0.1855,
+    "r3": -0.0022,
+    "close": 9.71,
+    "off_high": -0.1436,
     "score": 0,
     "company": "PETROCHINA"
    },
    {
-    "t": "0016.HK",
-    "rank": 29,
-    "r12": 0.1197,
-    "r3": -0.0939,
-    "close": 107.7,
-    "off_high": -0.2445,
-    "score": 0,
-    "company": "SHK PPT"
+    "t": "0823.HK",
+    "rank": 28,
+    "r12": 0.1643,
+    "r3": 0.0455,
+    "close": 39.96,
+    "off_high": -0.0187,
+    "score": 1,
+    "company": "LINK REIT"
    },
    {
-    "t": "0066.HK",
-    "rank": 30,
-    "r12": 0.1169,
-    "r3": -0.008,
-    "close": 32.22,
-    "off_high": -0.1063,
+    "t": "1093.HK",
+    "rank": 29,
+    "r12": 0.1577,
+    "r3": -0.0845,
+    "close": 8.62,
+    "off_high": -0.1585,
     "score": -1,
-    "company": "MTR CORPORATION"
+    "company": "CSPC PHARMA"
+   },
+   {
+    "t": "0016.HK",
+    "rank": 30,
+    "r12": 0.1554,
+    "r3": -0.0269,
+    "close": 109.4,
+    "off_high": -0.2326,
+    "score": 1,
+    "company": "SHK PPT"
    }
   ],
   "top3m": [
    {
-    "t": "2313.HK",
+    "t": "1698.HK",
     "rank": 1,
-    "r12": -0.3553,
-    "r3": 0.1782,
-    "close": 42.0,
-    "off_high": -0.37,
-    "score": -1,
-    "company": "SHENZHOU INTL"
-   },
-   {
-    "t": "3328.HK",
-    "rank": 2,
-    "r12": 0.3094,
-    "r3": 0.1778,
-    "close": 8.85,
-    "off_high": -0.0386,
+    "r12": -0.4466,
+    "r3": 0.2459,
+    "close": 40.54,
+    "off_high": -0.4444,
     "score": 0,
-    "company": "BANKCOMM"
+    "company": "TME-SW"
    },
    {
     "t": "2319.HK",
-    "rank": 3,
-    "r12": 0.504,
-    "r3": 0.1621,
-    "close": 21.36,
-    "off_high": -0.0753,
-    "score": 2,
+    "rank": 2,
+    "r12": 0.5718,
+    "r3": 0.2406,
+    "close": 22.02,
+    "off_high": -0.0468,
+    "score": 0,
     "company": "MENGNIU DAIRY"
+   },
+   {
+    "t": "0004.HK",
+    "rank": 3,
+    "r12": 0.0058,
+    "r3": 0.2185,
+    "close": 22.92,
+    "off_high": -0.2278,
+    "score": 2,
+    "company": "WHARF HOLDINGS"
    },
    {
     "t": "6160.HK",
     "rank": 4,
-    "r12": 0.1902,
-    "r3": 0.1435,
-    "close": 256.6,
+    "r12": 0.2842,
+    "r3": 0.2053,
+    "close": 263.0,
     "off_high": 0.0,
-    "score": -2,
+    "score": -1,
     "company": "BEONE MEDICINES"
    },
    {
-    "t": "1698.HK",
+    "t": "2313.HK",
     "rank": 5,
-    "r12": -0.4643,
-    "r3": 0.1401,
-    "close": 38.9,
-    "off_high": -0.4698,
-    "score": 3,
-    "company": "TME-SW"
-   },
-   {
-    "t": "0939.HK",
-    "rank": 6,
-    "r12": 0.3163,
-    "r3": 0.1083,
-    "close": 10.13,
-    "off_high": -0.0515,
-    "score": 3,
-    "company": "CCB"
-   },
-   {
-    "t": "1658.HK",
-    "rank": 7,
-    "r12": 0.0369,
-    "r3": 0.1049,
-    "close": 5.47,
-    "off_high": -0.0445,
-    "score": 3,
-    "company": "PSBC"
-   },
-   {
-    "t": "3988.HK",
-    "rank": 8,
-    "r12": 0.3901,
-    "r3": 0.1004,
-    "close": 6.14,
-    "off_high": -0.0369,
-    "score": 2,
-    "company": "BANK OF CHINA"
-   },
-   {
-    "t": "0291.HK",
-    "rank": 9,
-    "r12": -0.2002,
-    "r3": 0.0995,
-    "close": 21.22,
-    "off_high": -0.2053,
-    "score": -1,
-    "company": "CHINA RES BEER"
-   },
-   {
-    "t": "0006.HK",
-    "rank": 10,
-    "r12": 0.3188,
-    "r3": 0.0941,
-    "close": 64.8,
-    "off_high": -0.0328,
-    "score": 0,
-    "company": "POWER ASSETS"
+    "r12": -0.3378,
+    "r3": 0.1885,
+    "close": 42.32,
+    "off_high": -0.3652,
+    "score": 1,
+    "company": "SHENZHOU INTL"
    },
    {
     "t": "1038.HK",
-    "rank": 11,
-    "r12": 0.3428,
-    "r3": 0.0932,
-    "close": 70.25,
-    "off_high": -0.0481,
-    "score": 2,
+    "rank": 6,
+    "r12": 0.4162,
+    "r3": 0.136,
+    "close": 73.0,
+    "off_high": -0.0108,
+    "score": -3,
     "company": "CKI HOLDINGS"
    },
    {
-    "t": "2020.HK",
-    "rank": 12,
-    "r12": 0.0475,
-    "r3": 0.0862,
-    "close": 82.4,
-    "off_high": -0.016,
+    "t": "0006.HK",
+    "rank": 7,
+    "r12": 0.3541,
+    "r3": 0.1321,
+    "close": 67.05,
+    "off_high": 0.0,
     "score": -3,
-    "company": "ANTA SPORTS"
+    "company": "POWER ASSETS"
    },
    {
-    "t": "0772.HK",
-    "rank": 13,
-    "r12": -0.4011,
-    "r3": 0.0767,
-    "close": 21.62,
-    "off_high": -0.5039,
-    "score": 4,
-    "company": "CHINA LIT"
+    "t": "0669.HK",
+    "rank": 8,
+    "r12": 0.6944,
+    "r3": 0.1279,
+    "close": 147.3,
+    "off_high": 0.0,
+    "score": 2,
+    "company": "TECHTRONIC IND"
    },
    {
-    "t": "2328.HK",
-    "rank": 14,
-    "r12": -0.0302,
-    "r3": 0.0766,
-    "close": 16.78,
-    "off_high": -0.0428,
-    "score": 1,
-    "company": "PICC P&C"
-   },
-   {
-    "t": "1816.HK",
-    "rank": 15,
-    "r12": 0.1443,
-    "r3": 0.0753,
-    "close": 3.29,
-    "off_high": -0.0944,
-    "score": 0,
-    "company": "CGN POWER"
-   },
-   {
-    "t": "1288.HK",
-    "rank": 16,
-    "r12": 0.1799,
-    "r3": 0.068,
-    "close": 6.49,
-    "off_high": -0.0715,
-    "score": 3,
-    "company": "ABC"
-   },
-   {
-    "t": "3968.HK",
-    "rank": 17,
-    "r12": 0.0588,
-    "r3": 0.0618,
-    "close": 52.05,
-    "off_high": -0.0484,
-    "score": 3,
-    "company": "CM BANK"
-   },
-   {
-    "t": "1099.HK",
-    "rank": 18,
-    "r12": -0.1299,
-    "r3": 0.0603,
-    "close": 16.89,
-    "off_high": -0.1917,
-    "score": -1,
-    "company": "SINOPHARM"
-   },
-   {
-    "t": "1113.HK",
-    "rank": 19,
-    "r12": 0.2727,
-    "r3": 0.0601,
-    "close": 48.2,
-    "off_high": -0.0418,
-    "score": 0,
-    "company": "CK ASSET"
+    "t": "0012.HK",
+    "rank": 9,
+    "r12": 0.0347,
+    "r3": 0.1264,
+    "close": 29.4,
+    "off_high": -0.1323,
+    "score": -2,
+    "company": "HENDERSON LAND"
    },
    {
     "t": "9633.HK",
-    "rank": 20,
-    "r12": -0.0857,
-    "r3": 0.0593,
-    "close": 46.08,
-    "off_high": -0.0732,
+    "rank": 10,
+    "r12": -0.0549,
+    "r3": 0.1228,
+    "close": 46.62,
+    "off_high": -0.0623,
     "score": 0,
     "company": "NONGFU SPRING"
    },
    {
-    "t": "0004.HK",
-    "rank": 21,
-    "r12": -0.1054,
-    "r3": 0.0583,
-    "close": 20.7,
-    "off_high": -0.3026,
-    "score": 1,
-    "company": "WHARF HOLDINGS"
-   },
-   {
-    "t": "1398.HK",
-    "rank": 22,
-    "r12": 0.2764,
-    "r3": 0.0488,
-    "close": 7.62,
-    "off_high": -0.0575,
-    "score": 2,
-    "company": "ICBC"
-   },
-   {
-    "t": "0836.HK",
-    "rank": 23,
-    "r12": 0.1092,
-    "r3": 0.0469,
-    "close": 19.66,
-    "off_high": -0.0437,
-    "score": 1,
-    "company": "CHINA RES POWER"
-   },
-   {
-    "t": "1997.HK",
-    "rank": 24,
-    "r12": 0.4419,
-    "r3": 0.0362,
-    "close": 32.64,
-    "off_high": -0.0145,
+    "t": "1099.HK",
+    "rank": 11,
+    "r12": -0.1053,
+    "r3": 0.1223,
+    "close": 17.35,
+    "off_high": -0.1697,
     "score": 0,
-    "company": "WHARF REIC"
+    "company": "SINOPHARM"
    },
    {
-    "t": "0902.HK",
-    "rank": 25,
-    "r12": 0.003,
-    "r3": 0.0337,
-    "close": 5.83,
-    "off_high": -0.1708,
-    "score": 2,
-    "company": "HUANENG POWER"
+    "t": "0291.HK",
+    "rank": 12,
+    "r12": -0.2071,
+    "r3": 0.1092,
+    "close": 20.72,
+    "off_high": -0.224,
+    "score": 1,
+    "company": "CHINA RES BEER"
+   },
+   {
+    "t": "1816.HK",
+    "rank": 13,
+    "r12": 0.154,
+    "r3": 0.1082,
+    "close": 3.38,
+    "off_high": -0.0682,
+    "score": 0,
+    "company": "CGN POWER"
    },
    {
     "t": "1177.HK",
-    "rank": 26,
-    "r12": -0.1631,
-    "r3": 0.0293,
-    "close": 5.68,
-    "off_high": -0.1808,
-    "score": 3,
+    "rank": 14,
+    "r12": -0.0932,
+    "r3": 0.102,
+    "close": 6.16,
+    "off_high": -0.1123,
+    "score": -1,
     "company": "SBP GROUP"
    },
    {
+    "t": "1997.HK",
+    "rank": 15,
+    "r12": 0.4762,
+    "r3": 0.0919,
+    "close": 33.5,
+    "off_high": -0.0368,
+    "score": -1,
+    "company": "WHARF REIC"
+   },
+   {
+    "t": "0836.HK",
+    "rank": 16,
+    "r12": 0.1232,
+    "r3": 0.088,
+    "close": 19.94,
+    "off_high": -0.03,
+    "score": 0,
+    "company": "CHINA RES POWER"
+   },
+   {
+    "t": "2020.HK",
+    "rank": 17,
+    "r12": 0.0042,
+    "r3": 0.0822,
+    "close": 80.45,
+    "off_high": -0.0405,
+    "score": 0,
+    "company": "ANTA SPORTS"
+   },
+   {
+    "t": "1876.HK",
+    "rank": 18,
+    "r12": -0.1821,
+    "r3": 0.0811,
+    "close": 6.14,
+    "off_high": -0.2137,
+    "score": 2,
+    "company": "BUD APAC"
+   },
+   {
+    "t": "1113.HK",
+    "rank": 19,
+    "r12": 0.2957,
+    "r3": 0.0774,
+    "close": 49.52,
+    "off_high": -0.0175,
+    "score": -3,
+    "company": "CK ASSET"
+   },
+   {
+    "t": "3328.HK",
+    "rank": 20,
+    "r12": 0.2334,
+    "r3": 0.0763,
+    "close": 8.46,
+    "off_high": -0.0626,
+    "score": 2,
+    "company": "BANKCOMM"
+   },
+   {
     "t": "1919.HK",
-    "rank": 27,
-    "r12": 0.3179,
-    "r3": 0.027,
-    "close": 17.15,
-    "off_high": -0.0639,
+    "rank": 21,
+    "r12": 0.3999,
+    "r3": 0.0645,
+    "close": 17.6,
+    "off_high": -0.0393,
     "score": 0,
     "company": "COSCO SHIP HOLD"
    },
    {
-    "t": "2688.HK",
-    "rank": 28,
-    "r12": -0.2409,
-    "r3": 0.0259,
-    "close": 49.36,
-    "off_high": -0.2913,
+    "t": "0322.HK",
+    "rank": 22,
+    "r12": 0.2019,
+    "r3": 0.0585,
+    "close": 13.38,
+    "off_high": -0.047,
+    "score": 0,
+    "company": "TINGYI"
+   },
+   {
+    "t": "0083.HK",
+    "rank": 23,
+    "r12": 0.0634,
+    "r3": 0.0569,
+    "close": 10.44,
+    "off_high": -0.1728,
     "score": -1,
-    "company": "ENN ENERGY"
+    "company": "SINO LAND"
+   },
+   {
+    "t": "1398.HK",
+    "rank": 24,
+    "r12": 0.2907,
+    "r3": 0.0545,
+    "close": 7.77,
+    "off_high": -0.0396,
+    "score": 0,
+    "company": "ICBC"
+   },
+   {
+    "t": "1288.HK",
+    "rank": 25,
+    "r12": 0.2127,
+    "r3": 0.0541,
+    "close": 6.59,
+    "off_high": -0.0586,
+    "score": 0,
+    "company": "ABC"
    },
    {
     "t": "0019.HK",
-    "rank": 29,
-    "r12": 0.6345,
-    "r3": 0.0238,
-    "close": 106.0,
-    "off_high": -0.0734,
-    "score": 1,
+    "rank": 26,
+    "r12": 0.6753,
+    "r3": 0.054,
+    "close": 108.4,
+    "off_high": -0.0524,
+    "score": 0,
     "company": "SWIRE PACIFIC A"
    },
    {
-    "t": "0300.HK",
+    "t": "0316.HK",
+    "rank": 27,
+    "r12": 0.3158,
+    "r3": 0.0497,
+    "close": 156.5,
+    "off_high": -0.0898,
+    "score": -1,
+    "company": "OOIL"
+   },
+   {
+    "t": "2423.HK",
+    "rank": 28,
+    "r12": 0.0907,
+    "r3": 0.0482,
+    "close": 48.68,
+    "off_high": -0.0607,
+    "score": -1,
+    "company": "BEKE-W"
+   },
+   {
+    "t": "0902.HK",
+    "rank": 29,
+    "r12": 0.0269,
+    "r3": 0.0457,
+    "close": 5.95,
+    "off_high": -0.1538,
+    "score": 0,
+    "company": "HUANENG POWER"
+   },
+   {
+    "t": "0823.HK",
     "rank": 30,
-    "r12": 0.2273,
-    "r3": 0.0206,
-    "close": 100.2,
-    "off_high": -0.0411,
-    "score": 2,
-    "company": "MIDEA GROUP"
+    "r12": 0.1643,
+    "r3": 0.0455,
+    "close": 39.96,
+    "off_high": -0.0187,
+    "score": 1,
+    "company": "LINK REIT"
    }
   ],
   "down": [
    {
     "t": "0017.HK",
     "rank": 1,
-    "r12": -0.749,
-    "r3": -0.7377,
-    "close": 1.84,
-    "off_high": -0.8388,
-    "score": 2,
+    "r12": -0.708,
+    "r3": -0.6826,
+    "close": 2.09,
+    "off_high": -0.8168,
+    "score": 4,
     "company": "NEW WORLD DEV"
    },
    {
     "t": "1024.HK",
     "rank": 2,
-    "r12": -0.6643,
-    "r3": -0.3736,
-    "close": 20.96,
-    "off_high": -0.743,
-    "score": 2,
+    "r12": -0.6985,
+    "r3": -0.3608,
+    "close": 20.94,
+    "off_high": -0.7432,
+    "score": 0,
     "company": "KUAISHOU-W"
    },
    {
-    "t": "1772.HK",
+    "t": "2333.HK",
     "rank": 3,
-    "r12": -0.6558,
-    "r3": -0.5075,
-    "close": 20.36,
-    "off_high": -0.7707,
+    "r12": -0.6376,
+    "r3": -0.3372,
+    "close": 5.15,
+    "off_high": -0.6468,
     "score": 2,
-    "company": "GANFENGLITHIUM"
+    "company": "GWMOTOR"
    },
    {
     "t": "0960.HK",
     "rank": 4,
-    "r12": -0.631,
-    "r3": -0.4742,
-    "close": 3.57,
-    "off_high": -0.657,
-    "score": 2,
+    "r12": -0.627,
+    "r3": -0.3479,
+    "close": 3.81,
+    "off_high": -0.6345,
+    "score": -1,
     "company": "LONGFOR GROUP"
    },
    {
     "t": "0780.HK",
     "rank": 5,
-    "r12": -0.6098,
-    "r3": -0.3269,
-    "close": 8.16,
-    "off_high": -0.6711,
-    "score": 2,
+    "r12": -0.6198,
+    "r3": -0.2836,
+    "close": 8.06,
+    "off_high": -0.6753,
+    "score": 0,
     "company": "TONGCHENGTRAVEL"
    },
    {
-    "t": "2333.HK",
-    "rank": 6,
-    "r12": -0.608,
-    "r3": -0.2917,
-    "close": 5.64,
-    "off_high": -0.6129,
-    "score": 0,
-    "company": "GWMOTOR"
-   },
-   {
-    "t": "6181.HK",
-    "rank": 7,
-    "r12": -0.5823,
-    "r3": -0.355,
-    "close": 264.2,
-    "off_high": -0.6817,
-    "score": 1,
-    "company": "LAOPU GOLD"
-   },
-   {
-    "t": "9660.HK",
-    "rank": 8,
-    "r12": -0.5821,
-    "r3": -0.3404,
-    "close": 3.13,
-    "off_high": -0.677,
-    "score": 2,
-    "company": "HORIZONROBOT-W"
-   },
-   {
-    "t": "2097.HK",
-    "rank": 9,
-    "r12": -0.5773,
-    "r3": -0.1762,
-    "close": 171.3,
-    "off_high": -0.6097,
-    "score": -3,
-    "company": "MIXUE GROUP"
-   },
-   {
     "t": "9868.HK",
-    "rank": 10,
-    "r12": -0.5727,
-    "r3": -0.183,
-    "close": 36.62,
-    "off_high": -0.5635,
+    "rank": 6,
+    "r12": -0.602,
+    "r3": -0.2411,
+    "close": 32.48,
+    "off_high": -0.6129,
     "score": 1,
     "company": "XPENG-W"
    },
    {
-    "t": "1530.HK",
-    "rank": 11,
-    "r12": -0.5708,
-    "r3": -0.1975,
-    "close": 13.61,
-    "off_high": -0.5737,
-    "score": 2,
-    "company": "3SBIO"
+    "t": "9698.HK",
+    "rank": 7,
+    "r12": -0.5982,
+    "r3": -0.5682,
+    "close": 12.85,
+    "off_high": -0.7207,
+    "score": 4,
+    "company": "GDS-SW"
+   },
+   {
+    "t": "9660.HK",
+    "rank": 8,
+    "r12": -0.5955,
+    "r3": -0.3021,
+    "close": 3.05,
+    "off_high": -0.6852,
+    "score": 0,
+    "company": "HORIZONROBOT-W"
    },
    {
     "t": "1357.HK",
-    "rank": 12,
-    "r12": -0.5432,
-    "r3": -0.2235,
-    "close": 3.66,
-    "off_high": -0.5945,
+    "rank": 9,
+    "r12": -0.5909,
+    "r3": -0.2665,
+    "close": 3.38,
+    "off_high": -0.625,
     "score": 0,
     "company": "MEITU"
    },
    {
-    "t": "9626.HK",
-    "rank": 13,
-    "r12": -0.5267,
-    "r3": -0.2747,
-    "close": 95.6,
-    "off_high": -0.6598,
-    "score": 2,
-    "company": "BILIBILI-W"
+    "t": "1772.HK",
+    "rank": 10,
+    "r12": -0.5891,
+    "r3": -0.4665,
+    "close": 20.36,
+    "off_high": -0.7707,
+    "score": 4,
+    "company": "GANFENGLITHIUM"
    },
    {
-    "t": "9698.HK",
-    "rank": 14,
-    "r12": -0.5243,
-    "r3": -0.5915,
-    "close": 13.48,
-    "off_high": -0.707,
-    "score": 2,
-    "company": "GDS-SW"
+    "t": "2097.HK",
+    "rank": 11,
+    "r12": -0.5852,
+    "r3": -0.1841,
+    "close": 165.5,
+    "off_high": -0.6229,
+    "score": 1,
+    "company": "MIXUE GROUP"
    },
    {
-    "t": "0151.HK",
-    "rank": 15,
-    "r12": -0.5231,
-    "r3": -0.2397,
-    "close": 2.39,
-    "off_high": -0.5194,
-    "score": 0,
-    "company": "WANT WANT CHINA"
+    "t": "6181.HK",
+    "rank": 12,
+    "r12": -0.5767,
+    "r3": -0.3183,
+    "close": 263.0,
+    "off_high": -0.6831,
+    "score": -1,
+    "company": "LAOPU GOLD"
    },
    {
     "t": "9866.HK",
-    "rank": 16,
-    "r12": -0.5189,
-    "r3": -0.34,
-    "close": 22.44,
-    "off_high": -0.5883,
-    "score": 2,
+    "rank": 13,
+    "r12": -0.5724,
+    "r3": -0.3259,
+    "close": 20.02,
+    "off_high": -0.6327,
+    "score": 4,
     "company": "NIO-SW"
    },
    {
-    "t": "9880.HK",
-    "rank": 17,
-    "r12": -0.5175,
-    "r3": -0.2892,
-    "close": 59.35,
-    "off_high": -0.5907,
+    "t": "9626.HK",
+    "rank": 14,
+    "r12": -0.5648,
+    "r3": -0.2235,
+    "close": 92.95,
+    "off_high": -0.6692,
     "score": 1,
-    "company": "UBTECH ROBOTICS"
-   },
-   {
-    "t": "0968.HK",
-    "rank": 18,
-    "r12": -0.5038,
-    "r3": -0.2822,
-    "close": 1.73,
-    "off_high": -0.5306,
-    "score": 0,
-    "company": "XINYI SOLAR"
-   },
-   {
-    "t": "9926.HK",
-    "rank": 19,
-    "r12": -0.4866,
-    "r3": -0.398,
-    "close": 57.4,
-    "off_high": -0.6199,
-    "score": 2,
-    "company": "AKESO"
-   },
-   {
-    "t": "0020.HK",
-    "rank": 20,
-    "r12": -0.4833,
-    "r3": -0.2669,
-    "close": 1.09,
-    "off_high": -0.6083,
-    "score": -1,
-    "company": "SENSETIME-W"
+    "company": "BILIBILI-W"
    },
    {
     "t": "0241.HK",
-    "rank": 21,
-    "r12": -0.4725,
-    "r3": -0.0986,
-    "close": 2.84,
-    "off_high": -0.6115,
-    "score": 1,
+    "rank": 15,
+    "r12": -0.5311,
+    "r3": -0.1349,
+    "close": 2.63,
+    "off_high": -0.6396,
+    "score": -1,
     "company": "ALI HEALTH"
    },
    {
+    "t": "0020.HK",
+    "rank": 16,
+    "r12": -0.5209,
+    "r3": -0.2454,
+    "close": 1.03,
+    "off_high": -0.6282,
+    "score": 1,
+    "company": "SENSETIME-W"
+   },
+   {
+    "t": "0151.HK",
+    "rank": 17,
+    "r12": -0.4976,
+    "r3": -0.2504,
+    "close": 2.29,
+    "off_high": -0.5332,
+    "score": 2,
+    "company": "WANT WANT CHINA"
+   },
+   {
     "t": "9863.HK",
-    "rank": 22,
-    "r12": -0.4621,
-    "r3": -0.2795,
-    "close": 28.0,
-    "off_high": -0.5083,
+    "rank": 18,
+    "r12": -0.4853,
+    "r3": -0.2978,
+    "close": 25.94,
+    "off_high": -0.5445,
     "score": 0,
     "company": "LEAPMOTOR"
    },
    {
-    "t": "6618.HK",
-    "rank": 23,
-    "r12": -0.4534,
-    "r3": 0.0,
-    "close": 36.68,
-    "off_high": -0.4734,
-    "score": 2,
-    "company": "JD HEALTH"
-   },
-   {
-    "t": "9961.HK",
-    "rank": 24,
-    "r12": -0.4513,
-    "r3": -0.0963,
-    "close": 315.2,
-    "off_high": -0.4824,
-    "score": 2,
-    "company": "TRIP.COM-S"
-   },
-   {
-    "t": "1928.HK",
-    "rank": 25,
-    "r12": -0.443,
-    "r3": -0.2195,
-    "close": 10.5,
-    "off_high": -0.4842,
+    "t": "1530.HK",
+    "rank": 19,
+    "r12": -0.4833,
+    "r3": -0.0485,
+    "close": 15.5,
+    "off_high": -0.5035,
     "score": 1,
-    "company": "SANDS CHINA LTD"
-   },
-   {
-    "t": "0268.HK",
-    "rank": 26,
-    "r12": -0.4414,
-    "r3": -0.1106,
-    "close": 7.96,
-    "off_high": -0.5228,
-    "score": 0,
-    "company": "KINGDEE INT'L"
-   },
-   {
-    "t": "9888.HK",
-    "rank": 27,
-    "r12": -0.4366,
-    "r3": -0.3457,
-    "close": 62.65,
-    "off_high": -0.6097,
-    "score": 2,
-    "company": "BIDU-W"
-   },
-   {
-    "t": "9988.HK",
-    "rank": 28,
-    "r12": -0.4348,
-    "r3": -0.2248,
-    "close": 88.3,
-    "off_high": -0.4905,
-    "score": 2,
-    "company": "BABA-W"
-   },
-   {
-    "t": "0285.HK",
-    "rank": 29,
-    "r12": -0.4318,
-    "r3": -0.2512,
-    "close": 18.54,
-    "off_high": -0.4825,
-    "score": 0,
-    "company": "BYD ELECTRONIC"
-   },
-   {
-    "t": "0700.HK",
-    "rank": 30,
-    "r12": -0.4279,
-    "r3": -0.2267,
-    "close": 352.0,
-    "off_high": -0.4374,
-    "score": 2,
-    "company": "TENCENT"
-   },
-   {
-    "t": "0762.HK",
-    "rank": 31,
-    "r12": -0.4265,
-    "r3": -0.0622,
-    "close": 5.28,
-    "off_high": -0.4259,
-    "score": 2,
-    "company": "CHINA UNICOM"
-   },
-   {
-    "t": "3896.HK",
-    "rank": 32,
-    "r12": -0.4076,
-    "r3": -0.3705,
-    "close": 3.53,
-    "off_high": -0.6258,
-    "score": 0,
-    "company": "KINGSOFT CLOUD"
+    "company": "3SBIO"
    },
    {
     "t": "2400.HK",
-    "rank": 33,
-    "r12": -0.4059,
-    "r3": -0.0887,
-    "close": 39.06,
-    "off_high": -0.5745,
+    "rank": 20,
+    "r12": -0.4809,
+    "r3": -0.0599,
+    "close": 36.1,
+    "off_high": -0.6068,
     "score": 0,
     "company": "XD INC"
    },
    {
-    "t": "1378.HK",
-    "rank": 34,
-    "r12": -0.4035,
-    "r3": -0.2643,
-    "close": 17.29,
-    "off_high": -0.5458,
-    "score": 0,
-    "company": "CHINAHONGQIAO"
-   },
-   {
-    "t": "2600.HK",
-    "rank": 35,
-    "r12": -0.4028,
-    "r3": -0.2661,
-    "close": 6.2,
-    "off_high": -0.5634,
-    "score": 0,
-    "company": "CHALCO"
-   },
-   {
     "t": "0772.HK",
-    "rank": 36,
-    "r12": -0.4011,
-    "r3": 0.0767,
-    "close": 21.62,
-    "off_high": -0.5039,
-    "score": 4,
+    "rank": 21,
+    "r12": -0.4733,
+    "r3": 0.001,
+    "close": 20.12,
+    "off_high": -0.5383,
+    "score": 2,
     "company": "CHINA LIT"
    },
    {
-    "t": "6969.HK",
-    "rank": 37,
-    "r12": -0.3893,
-    "r3": -0.3539,
-    "close": 7.05,
-    "off_high": -0.4509,
+    "t": "0268.HK",
+    "rank": 22,
+    "r12": -0.47,
+    "r3": -0.0817,
+    "close": 7.59,
+    "off_high": -0.5453,
     "score": 0,
-    "company": "SMOORE INTL"
+    "company": "KINGDEE INT'L"
+   },
+   {
+    "t": "0968.HK",
+    "rank": 23,
+    "r12": -0.4677,
+    "r3": -0.2201,
+    "close": 1.66,
+    "off_high": -0.5482,
+    "score": 0,
+    "company": "XINYI SOLAR"
+   },
+   {
+    "t": "1928.HK",
+    "rank": 24,
+    "r12": -0.4563,
+    "r3": -0.2627,
+    "close": 9.99,
+    "off_high": -0.5093,
+    "score": 1,
+    "company": "SANDS CHINA LTD"
+   },
+   {
+    "t": "9988.HK",
+    "rank": 25,
+    "r12": -0.4531,
+    "r3": -0.1981,
+    "close": 86.2,
+    "off_high": -0.5026,
+    "score": 1,
+    "company": "BABA-W"
+   },
+   {
+    "t": "0285.HK",
+    "rank": 26,
+    "r12": -0.4519,
+    "r3": -0.2872,
+    "close": 17.82,
+    "off_high": -0.5026,
+    "score": 2,
+    "company": "BYD ELECTRONIC"
+   },
+   {
+    "t": "9888.HK",
+    "rank": 27,
+    "r12": -0.4504,
+    "r3": -0.2978,
+    "close": 64.25,
+    "off_high": -0.5997,
+    "score": 4,
+    "company": "BIDU-W"
+   },
+   {
+    "t": "0700.HK",
+    "rank": 28,
+    "r12": -0.4467,
+    "r3": -0.2106,
+    "close": 341.8,
+    "off_high": -0.4537,
+    "score": 0,
+    "company": "TENCENT"
+   },
+   {
+    "t": "6618.HK",
+    "rank": 29,
+    "r12": -0.4421,
+    "r3": -0.0361,
+    "close": 34.7,
+    "off_high": -0.5018,
+    "score": 0,
+    "company": "JD HEALTH"
+   },
+   {
+    "t": "9880.HK",
+    "rank": 30,
+    "r12": -0.4304,
+    "r3": -0.2035,
+    "close": 63.0,
+    "off_high": -0.5655,
+    "score": 1,
+    "company": "UBTECH ROBOTICS"
+   },
+   {
+    "t": "3896.HK",
+    "rank": 31,
+    "r12": -0.4253,
+    "r3": -0.3113,
+    "close": 3.69,
+    "off_high": -0.6077,
+    "score": -1,
+    "company": "KINGSOFT CLOUD"
    },
    {
     "t": "1211.HK",
-    "rank": 38,
-    "r12": -0.3828,
-    "r3": -0.3583,
-    "close": 59.0,
-    "off_high": -0.4763,
+    "rank": 32,
+    "r12": -0.4145,
+    "r3": -0.3489,
+    "close": 55.8,
+    "off_high": -0.5047,
     "score": 2,
     "company": "BYD COMPANY"
    },
    {
-    "t": "3750.HK",
-    "rank": 39,
-    "r12": -0.3771,
-    "r3": -0.4903,
-    "close": 314.2,
-    "off_high": -0.5959,
-    "score": 2,
-    "company": "CATL"
+    "t": "9961.HK",
+    "rank": 33,
+    "r12": -0.4126,
+    "r3": -0.0129,
+    "close": 321.0,
+    "off_high": -0.4729,
+    "score": 1,
+    "company": "TRIP.COM-S"
    },
    {
-    "t": "0763.HK",
-    "rank": 40,
-    "r12": -0.3626,
-    "r3": -0.2154,
-    "close": 18.5,
-    "off_high": -0.4733,
-    "score": -1,
-    "company": "ZTE"
+    "t": "0762.HK",
+    "rank": 34,
+    "r12": -0.4117,
+    "r3": -0.0562,
+    "close": 5.29,
+    "off_high": -0.411,
+    "score": 1,
+    "company": "CHINA UNICOM"
+   },
+   {
+    "t": "6969.HK",
+    "rank": 35,
+    "r12": -0.4112,
+    "r3": -0.3014,
+    "close": 7.0,
+    "off_high": -0.4548,
+    "score": 2,
+    "company": "SMOORE INTL"
+   },
+   {
+    "t": "1378.HK",
+    "rank": 36,
+    "r12": -0.4057,
+    "r3": -0.2618,
+    "close": 17.17,
+    "off_high": -0.549,
+    "score": 2,
+    "company": "CHINAHONGQIAO"
    },
    {
     "t": "1800.HK",
-    "rank": 41,
-    "r12": -0.3615,
-    "r3": -0.1346,
-    "close": 3.15,
-    "off_high": -0.3798,
+    "rank": 37,
+    "r12": -0.3991,
+    "r3": -0.1622,
+    "close": 2.97,
+    "off_high": -0.4153,
     "score": 0,
     "company": "CHINA COMM CONS"
    },
    {
-    "t": "6881.HK",
-    "rank": 42,
-    "r12": -0.358,
-    "r3": -0.1742,
-    "close": 6.41,
-    "off_high": -0.401,
-    "score": 1,
-    "company": "CGS"
+    "t": "1810.HK",
+    "rank": 38,
+    "r12": -0.3941,
+    "r3": -0.1093,
+    "close": 24.44,
+    "off_high": -0.4311,
+    "score": 0,
+    "company": "XIAOMI-W"
    },
    {
-    "t": "2313.HK",
-    "rank": 43,
-    "r12": -0.3553,
-    "r3": 0.1782,
-    "close": 42.0,
-    "off_high": -0.37,
-    "score": -1,
-    "company": "SHENZHOU INTL"
+    "t": "2600.HK",
+    "rank": 39,
+    "r12": -0.3778,
+    "r3": -0.2592,
+    "close": 6.26,
+    "off_high": -0.5596,
+    "score": 3,
+    "company": "CHALCO"
    },
    {
     "t": "2015.HK",
-    "rank": 44,
-    "r12": -0.3217,
-    "r3": 0.0079,
-    "close": 48.36,
-    "off_high": -0.3707,
-    "score": 1,
+    "rank": 40,
+    "r12": -0.3767,
+    "r3": -0.0323,
+    "close": 44.88,
+    "off_high": -0.416,
+    "score": 3,
     "company": "LI AUTO-W"
    },
    {
-    "t": "0358.HK",
-    "rank": 45,
-    "r12": -0.3094,
-    "r3": -0.4791,
-    "close": 20.48,
-    "off_high": -0.6037,
+    "t": "3033.HK",
+    "rank": 41,
+    "r12": -0.3735,
+    "r3": -0.2136,
+    "close": 3.45,
+    "off_high": -0.4028,
+    "score": 4,
+    "company": "CSOP HS TECH"
+   },
+   {
+    "t": "3032.HK",
+    "rank": 42,
+    "r12": -0.3716,
+    "r3": -0.2131,
+    "close": 3.52,
+    "off_high": -0.4005,
     "score": 2,
-    "company": "JIANGXI COPPER"
+    "company": "HSTECH ETF"
+   },
+   {
+    "t": "3067.HK",
+    "rank": 43,
+    "r12": -0.3701,
+    "r3": -0.2131,
+    "close": 7.42,
+    "off_high": -0.3997,
+    "score": 2,
+    "company": "ISHARESHSTECH"
+   },
+   {
+    "t": "0763.HK",
+    "rank": 44,
+    "r12": -0.3662,
+    "r3": -0.2045,
+    "close": 18.63,
+    "off_high": -0.4696,
+    "score": 1,
+    "company": "ZTE"
    },
    {
     "t": "3690.HK",
-    "rank": 46,
-    "r12": -0.3077,
-    "r3": -0.1245,
-    "close": 67.85,
-    "off_high": -0.3605,
-    "score": 2,
+    "rank": 45,
+    "r12": -0.3389,
+    "r3": -0.1636,
+    "close": 64.95,
+    "off_high": -0.3878,
+    "score": -1,
     "company": "MEITUAN-W"
    },
    {
-    "t": "9992.HK",
+    "t": "2313.HK",
+    "rank": 46,
+    "r12": -0.3378,
+    "r3": 0.1885,
+    "close": 42.32,
+    "off_high": -0.3652,
+    "score": 1,
+    "company": "SHENZHOU INTL"
+   },
+   {
+    "t": "6881.HK",
     "rank": 47,
-    "r12": -0.3044,
-    "r3": -0.1103,
-    "close": 141.2,
-    "off_high": -0.4674,
-    "score": -1,
+    "r12": -0.329,
+    "r3": -0.1647,
+    "close": 6.41,
+    "off_high": -0.4005,
+    "score": 3,
+    "company": "CGS"
+   },
+   {
+    "t": "9992.HK",
+    "rank": 48,
+    "r12": -0.3275,
+    "r3": -0.1375,
+    "close": 132.3,
+    "off_high": -0.5009,
+    "score": 0,
     "company": "POP MART"
    },
    {
+    "t": "0358.HK",
+    "rank": 49,
+    "r12": -0.3098,
+    "r3": -0.4532,
+    "close": 20.32,
+    "off_high": -0.6068,
+    "score": 4,
+    "company": "JIANGXI COPPER"
+   },
+   {
+    "t": "3750.HK",
+    "rank": 50,
+    "r12": -0.2993,
+    "r3": -0.4305,
+    "close": 323.2,
+    "off_high": -0.5844,
+    "score": 2,
+    "company": "CATL"
+   },
+   {
+    "t": "3993.HK",
+    "rank": 51,
+    "r12": -0.2931,
+    "r3": -0.3303,
+    "close": 11.13,
+    "off_high": -0.5399,
+    "score": 1,
+    "company": "CMOC-500"
+   },
+   {
+    "t": "3888.HK",
+    "rank": 52,
+    "r12": -0.2926,
+    "r3": -0.1535,
+    "close": 20.74,
+    "off_high": -0.3634,
+    "score": 0,
+    "company": "KINGSOFT"
+   },
+   {
     "t": "0101.HK",
-    "rank": 48,
-    "r12": -0.2847,
-    "r3": -0.156,
-    "close": 6.11,
-    "off_high": -0.3676,
+    "rank": 53,
+    "r12": -0.2796,
+    "r3": -0.1461,
+    "close": 6.05,
+    "off_high": -0.3743,
     "score": 2,
     "company": "HANG LUNG PPT"
    },
    {
-    "t": "1810.HK",
-    "rank": 49,
-    "r12": -0.2839,
-    "r3": -0.0007,
-    "close": 27.8,
-    "off_high": -0.3529,
-    "score": 4,
-    "company": "XIAOMI-W"
-   },
-   {
-    "t": "3993.HK",
-    "rank": 50,
-    "r12": -0.2765,
-    "r3": -0.357,
-    "close": 11.3,
-    "off_high": -0.5328,
-    "score": 3,
-    "company": "CMOC-500"
-   },
-   {
-    "t": "1339.HK",
-    "rank": 51,
-    "r12": -0.2732,
-    "r3": -0.0537,
-    "close": 4.99,
-    "off_high": -0.2973,
-    "score": 0,
-    "company": "PICC GROUP"
-   },
-   {
-    "t": "1186.HK",
-    "rank": 52,
-    "r12": -0.2706,
-    "r3": -0.1656,
-    "close": 3.78,
-    "off_high": -0.2822,
-    "score": 0,
-    "company": "CHINA RAIL CONS"
-   },
-   {
-    "t": "0981.HK",
-    "rank": 53,
-    "r12": -0.2685,
-    "r3": -0.2388,
-    "close": 53.4,
-    "off_high": -0.4027,
-    "score": 0,
-    "company": "SMIC"
-   },
-   {
     "t": "2618.HK",
     "rank": 54,
-    "r12": -0.2677,
-    "r3": -0.1991,
-    "close": 8.89,
-    "off_high": -0.4461,
+    "r12": -0.2772,
+    "r3": -0.2095,
+    "close": 8.69,
+    "off_high": -0.4583,
     "score": 0,
     "company": "JD LOGISTICS"
    },
    {
     "t": "0390.HK",
     "rank": 55,
-    "r12": -0.2462,
-    "r3": -0.1905,
-    "close": 2.73,
-    "off_high": -0.4444,
+    "r12": -0.2553,
+    "r3": -0.1724,
+    "close": 2.69,
+    "off_high": -0.4526,
     "score": 0,
     "company": "CHINA RAILWAY"
    },
    {
-    "t": "6030.HK",
-    "rank": 56,
-    "r12": -0.2461,
-    "r3": -0.2617,
-    "close": 20.26,
-    "off_high": -0.3223,
-    "score": 1,
-    "company": "CITIC SEC"
-   },
-   {
-    "t": "2688.HK",
-    "rank": 57,
-    "r12": -0.2409,
-    "r3": 0.0259,
-    "close": 49.36,
-    "off_high": -0.2913,
-    "score": -1,
-    "company": "ENN ENERGY"
-   },
-   {
-    "t": "6886.HK",
-    "rank": 58,
-    "r12": -0.2401,
-    "r3": -0.1985,
-    "close": 13.79,
-    "off_high": -0.3309,
-    "score": -1,
-    "company": "HTSC"
-   },
-   {
     "t": "6862.HK",
-    "rank": 59,
-    "r12": -0.2309,
-    "r3": -0.1716,
-    "close": 9.74,
-    "off_high": -0.4145,
+    "rank": 56,
+    "r12": -0.254,
+    "r3": -0.1336,
+    "close": 9.53,
+    "off_high": -0.4274,
     "score": -1,
     "company": "HAIDILAO"
    },
    {
-    "t": "2331.HK",
-    "rank": 60,
-    "r12": -0.2207,
-    "r3": -0.0311,
-    "close": 12.82,
-    "off_high": -0.4162,
-    "score": 1,
-    "company": "LI NING"
-   },
-   {
-    "t": "9999.HK",
-    "rank": 61,
-    "r12": -0.2203,
-    "r3": -0.1275,
-    "close": 167.6,
-    "off_high": -0.2669,
-    "score": 2,
-    "company": "NTES"
-   },
-   {
-    "t": "1336.HK",
-    "rank": 62,
-    "r12": -0.2127,
-    "r3": -0.2123,
-    "close": 36.2,
-    "off_high": -0.403,
-    "score": 1,
-    "company": "NCI"
-   },
-   {
-    "t": "3606.HK",
-    "rank": 63,
-    "r12": -0.2084,
-    "r3": -0.0426,
-    "close": 51.8,
-    "off_high": -0.2113,
-    "score": 0,
-    "company": "FUYAO GLASS"
-   },
-   {
-    "t": "0291.HK",
-    "rank": 64,
-    "r12": -0.2002,
-    "r3": 0.0995,
-    "close": 21.22,
-    "off_high": -0.2053,
-    "score": -1,
-    "company": "CHINA RES BEER"
-   },
-   {
-    "t": "1044.HK",
-    "rank": 65,
-    "r12": -0.198,
-    "r3": -0.0237,
-    "close": 20.88,
-    "off_high": -0.242,
-    "score": 4,
-    "company": "HENGAN INT'L"
-   },
-   {
-    "t": "2611.HK",
-    "rank": 66,
-    "r12": -0.197,
-    "r3": -0.2055,
-    "close": 12.19,
-    "off_high": -0.3029,
-    "score": 1,
-    "company": "GTHT"
-   },
-   {
     "t": "0175.HK",
-    "rank": 67,
-    "r12": -0.1958,
-    "r3": -0.2616,
-    "close": 13.35,
-    "off_high": -0.4514,
+    "rank": 57,
+    "r12": -0.2516,
+    "r3": -0.2921,
+    "close": 12.19,
+    "off_high": -0.4991,
     "score": 0,
     "company": "GEELY AUTO"
    },
    {
-    "t": "2899.HK",
-    "rank": 68,
-    "r12": -0.1897,
-    "r3": -0.3532,
-    "close": 24.76,
-    "off_high": -0.4478,
-    "score": 2,
-    "company": "ZIJIN MIN-500"
+    "t": "9999.HK",
+    "rank": 58,
+    "r12": -0.2473,
+    "r3": -0.1077,
+    "close": 163.3,
+    "off_high": -0.2857,
+    "score": 0,
+    "company": "NTES"
    },
    {
-    "t": "3908.HK",
-    "rank": 69,
-    "r12": -0.1745,
-    "r3": -0.3247,
-    "close": 15.45,
-    "off_high": -0.3247,
-    "score": 2,
-    "company": "CICC"
-   },
-   {
-    "t": "0288.HK",
-    "rank": 70,
-    "r12": -0.1639,
-    "r3": -0.1117,
-    "close": 6.8,
-    "off_high": -0.3253,
+    "t": "2688.HK",
+    "rank": 59,
+    "r12": -0.2457,
+    "r3": 0.0163,
+    "close": 49.44,
+    "off_high": -0.2901,
     "score": -1,
-    "company": "WH GROUP"
+    "company": "ENN ENERGY"
+   },
+   {
+    "t": "1339.HK",
+    "rank": 60,
+    "r12": -0.245,
+    "r3": -0.1551,
+    "close": 5.07,
+    "off_high": -0.286,
+    "score": 1,
+    "company": "PICC GROUP"
+   },
+   {
+    "t": "2331.HK",
+    "rank": 61,
+    "r12": -0.2446,
+    "r3": -0.0249,
+    "close": 12.91,
+    "off_high": -0.4121,
+    "score": 1,
+    "company": "LI NING"
+   },
+   {
+    "t": "1929.HK",
+    "rank": 62,
+    "r12": -0.2385,
+    "r3": -0.0872,
+    "close": 10.99,
+    "off_high": -0.261,
+    "score": -1,
+    "company": "CHOW TAI FOOK"
+   },
+   {
+    "t": "9926.HK",
+    "rank": 63,
+    "r12": -0.2276,
+    "r3": -0.0132,
+    "close": 89.6,
+    "off_high": -0.4066,
+    "score": 1,
+    "company": "AKESO"
+   },
+   {
+    "t": "6030.HK",
+    "rank": 64,
+    "r12": -0.2233,
+    "r3": -0.2397,
+    "close": 20.36,
+    "off_high": -0.319,
+    "score": -1,
+    "company": "CITIC SEC"
+   },
+   {
+    "t": "6886.HK",
+    "rank": 65,
+    "r12": -0.221,
+    "r3": -0.2164,
+    "close": 13.59,
+    "off_high": -0.3406,
+    "score": 1,
+    "company": "HTSC"
+   },
+   {
+    "t": "0981.HK",
+    "rank": 66,
+    "r12": -0.2163,
+    "r3": -0.2175,
+    "close": 53.25,
+    "off_high": -0.4044,
+    "score": -1,
+    "company": "SMIC"
+   },
+   {
+    "t": "3606.HK",
+    "rank": 67,
+    "r12": -0.211,
+    "r3": -0.0792,
+    "close": 50.0,
+    "off_high": -0.2387,
+    "score": 2,
+    "company": "FUYAO GLASS"
+   },
+   {
+    "t": "0291.HK",
+    "rank": 68,
+    "r12": -0.2071,
+    "r3": 0.1092,
+    "close": 20.72,
+    "off_high": -0.224,
+    "score": 1,
+    "company": "CHINA RES BEER"
+   },
+   {
+    "t": "1336.HK",
+    "rank": 69,
+    "r12": -0.195,
+    "r3": -0.2662,
+    "close": 35.32,
+    "off_high": -0.4175,
+    "score": 1,
+    "company": "NCI"
+   },
+   {
+    "t": "0688.HK",
+    "rank": 70,
+    "r12": -0.1842,
+    "r3": -0.1463,
+    "close": 11.03,
+    "off_high": -0.3052,
+    "score": 2,
+    "company": "CHINA OVERSEAS"
    },
    {
     "t": "1876.HK",
     "rank": 71,
-    "r12": -0.1538,
-    "r3": 0.0171,
-    "close": 6.26,
-    "off_high": -0.1977,
-    "score": 1,
+    "r12": -0.1821,
+    "r3": 0.0811,
+    "close": 6.14,
+    "off_high": -0.2137,
+    "score": 2,
     "company": "BUD APAC"
    },
    {
-    "t": "0688.HK",
+    "t": "2611.HK",
     "rank": 72,
-    "r12": -0.1503,
-    "r3": -0.1931,
-    "close": 10.94,
-    "off_high": -0.3109,
-    "score": 0,
-    "company": "CHINA OVERSEAS"
+    "r12": -0.1779,
+    "r3": -0.2071,
+    "close": 12.02,
+    "off_high": -0.3127,
+    "score": 1,
+    "company": "GTHT"
    },
    {
-    "t": "1099.HK",
+    "t": "3908.HK",
     "rank": 73,
-    "r12": -0.1299,
-    "r3": 0.0603,
-    "close": 16.89,
-    "off_high": -0.1917,
-    "score": -1,
-    "company": "SINOPHARM"
-   },
-   {
-    "t": "2601.HK",
-    "rank": 74,
-    "r12": -0.1289,
-    "r3": -0.105,
-    "close": 26.56,
-    "off_high": -0.2962,
-    "score": 1,
-    "company": "CPIC"
-   },
-   {
-    "t": "1898.HK",
-    "rank": 75,
-    "r12": -0.1153,
-    "r3": -0.1809,
-    "close": 9.63,
-    "off_high": -0.3234,
-    "score": 0,
-    "company": "CHINA COAL"
-   },
-   {
-    "t": "0868.HK",
-    "rank": 76,
-    "r12": -0.112,
-    "r3": -0.1341,
-    "close": 7.82,
-    "off_high": -0.3045,
-    "score": 0,
-    "company": "XINYI GLASS"
-   },
-   {
-    "t": "2018.HK",
-    "rank": 77,
-    "r12": -0.1057,
-    "r3": -0.1839,
-    "close": 33.46,
-    "off_high": -0.3155,
-    "score": -1,
-    "company": "AAC TECH"
-   },
-   {
-    "t": "0004.HK",
-    "rank": 78,
-    "r12": -0.1054,
-    "r3": 0.0583,
-    "close": 20.7,
-    "off_high": -0.3026,
-    "score": 1,
-    "company": "WHARF HOLDINGS"
-   },
-   {
-    "t": "0388.HK",
-    "rank": 79,
-    "r12": -0.0976,
-    "r3": -0.1277,
-    "close": 363.4,
-    "off_high": -0.1541,
+    "r12": -0.1777,
+    "r3": -0.2768,
+    "close": 15.39,
+    "off_high": -0.3274,
     "score": 2,
-    "company": "HKEX"
+    "company": "CICC"
    },
    {
-    "t": "2628.HK",
-    "rank": 80,
-    "r12": -0.0913,
-    "r3": -0.1971,
-    "close": 23.26,
-    "off_high": -0.3175,
+    "t": "1044.HK",
+    "rank": 74,
+    "r12": -0.1747,
+    "r3": 0.0389,
+    "close": 21.58,
+    "off_high": -0.2166,
+    "score": 3,
+    "company": "HENGAN INT'L"
+   },
+   {
+    "t": "2899.HK",
+    "rank": 75,
+    "r12": -0.1574,
+    "r3": -0.3032,
+    "close": 25.32,
+    "off_high": -0.4354,
     "score": 1,
-    "company": "CHINA LIFE"
+    "company": "ZIJIN MIN-500"
    },
    {
-    "t": "1209.HK",
-    "rank": 81,
-    "r12": -0.0749,
-    "r3": -0.0258,
-    "close": 38.28,
-    "off_high": -0.1984,
+    "t": "2828.HK",
+    "rank": 76,
+    "r12": -0.1566,
+    "r3": -0.0946,
+    "close": 77.6,
+    "off_high": -0.1902,
     "score": 0,
-    "company": "CHINA RES MIXC"
+    "company": "HSCEI ETF"
    },
    {
-    "t": "2318.HK",
-    "rank": 82,
-    "r12": -0.0632,
-    "r3": -0.0738,
-    "close": 51.65,
-    "off_high": -0.2577,
-    "score": -1,
-    "company": "PING AN"
-   },
-   {
-    "t": "1519.HK",
-    "rank": 83,
-    "r12": -0.0619,
-    "r3": -0.0924,
-    "close": 8.94,
-    "off_high": -0.255,
-    "score": 0,
-    "company": "J&T EXPRESS-W"
+    "t": "0027.HK",
+    "rank": 77,
+    "r12": -0.1399,
+    "r3": -0.0383,
+    "close": 32.16,
+    "off_high": -0.2296,
+    "score": 1,
+    "company": "GALAXY ENT"
    },
    {
     "t": "9618.HK",
-    "rank": 84,
-    "r12": -0.0601,
-    "r3": -0.0389,
-    "close": 106.2,
-    "off_high": -0.1856,
+    "rank": 78,
+    "r12": -0.1157,
+    "r3": -0.0744,
+    "close": 98.95,
+    "off_high": -0.2412,
     "score": -1,
     "company": "JD-SW"
    },
    {
-    "t": "1347.HK",
+    "t": "2840.HK",
+    "rank": 79,
+    "r12": -0.1099,
+    "r3": -0.1732,
+    "close": 2631.0,
+    "off_high": -0.3391,
+    "score": 2,
+    "company": "SPDR GOLD TRT"
+   },
+   {
+    "t": "0288.HK",
+    "rank": 80,
+    "r12": -0.1067,
+    "r3": -0.0431,
+    "close": 6.8,
+    "off_high": -0.3253,
+    "score": 1,
+    "company": "WH GROUP"
+   },
+   {
+    "t": "0868.HK",
+    "rank": 81,
+    "r12": -0.1021,
+    "r3": -0.1709,
+    "close": 7.47,
+    "off_high": -0.3352,
+    "score": 0,
+    "company": "XINYI GLASS"
+   },
+   {
+    "t": "2800.HK",
+    "rank": 82,
+    "r12": -0.1001,
+    "r3": -0.097,
+    "close": 22.7,
+    "off_high": -0.1685,
+    "score": 0,
+    "company": "TRACKER FUND"
+   },
+   {
+    "t": "2628.HK",
+    "rank": 83,
+    "r12": -0.0982,
+    "r3": -0.216,
+    "close": 23.1,
+    "off_high": -0.3222,
+    "score": 1,
+    "company": "CHINA LIFE"
+   },
+   {
+    "t": "2601.HK",
+    "rank": 84,
+    "r12": -0.0947,
+    "r3": -0.1326,
+    "close": 26.56,
+    "off_high": -0.2962,
+    "score": 3,
+    "company": "CPIC"
+   },
+   {
+    "t": "1209.HK",
     "rank": 85,
-    "r12": -0.0286,
-    "r3": -0.352,
+    "r12": -0.0939,
+    "r3": -0.0283,
+    "close": 38.2,
+    "off_high": -0.2001,
+    "score": -1,
+    "company": "CHINA RES MIXC"
+   },
+   {
+    "t": "0388.HK",
+    "rank": 86,
+    "r12": -0.093,
+    "r3": -0.0967,
+    "close": 364.4,
+    "off_high": -0.1518,
+    "score": 3,
+    "company": "HKEX"
+   },
+   {
+    "t": "2823.HK",
+    "rank": 87,
+    "r12": -0.0725,
+    "r3": -0.1217,
+    "close": 14.58,
+    "off_high": -0.1882,
+    "score": 1,
+    "company": "ISHARES A50"
+   },
+   {
+    "t": "2822.HK",
+    "rank": 88,
+    "r12": -0.0562,
+    "r3": -0.1011,
+    "close": 13.78,
+    "off_high": -0.1689,
+    "score": -1,
+    "company": "CSOP A50 ETF"
+   },
+   {
+    "t": "1519.HK",
+    "rank": 89,
+    "r12": -0.0526,
+    "r3": -0.0847,
+    "close": 8.91,
+    "off_high": -0.2571,
+    "score": -1,
+    "company": "J&T EXPRESS-W"
+   },
+   {
+    "t": "1898.HK",
+    "rank": 90,
+    "r12": -0.0491,
+    "r3": -0.1307,
+    "close": 9.76,
+    "off_high": -0.3143,
+    "score": -1,
+    "company": "CHINA COAL"
+   },
+   {
+    "t": "2318.HK",
+    "rank": 91,
+    "r12": -0.0407,
+    "r3": -0.0817,
+    "close": 52.3,
+    "off_high": -0.2483,
+    "score": -1,
+    "company": "PING AN"
+   },
+   {
+    "t": "1299.HK",
+    "rank": 92,
+    "r12": -0.0234,
+    "r3": -0.0158,
+    "close": 75.55,
+    "off_high": -0.149,
+    "score": 3,
+    "company": "AIA"
+   },
+   {
+    "t": "2018.HK",
+    "rank": 93,
+    "r12": -0.0233,
+    "r3": -0.1484,
+    "close": 36.04,
+    "off_high": -0.2627,
+    "score": 1,
+    "company": "AAC TECH"
+   },
+   {
+    "t": "1109.HK",
+    "rank": 94,
+    "r12": -0.0229,
+    "r3": -0.0452,
+    "close": 28.86,
+    "off_high": -0.2194,
+    "score": 1,
+    "company": "CHINA RES LAND"
+   },
+   {
+    "t": "3188.HK",
+    "rank": 95,
+    "r12": -0.0212,
+    "r3": -0.0876,
+    "close": 49.78,
+    "off_high": -0.1826,
+    "score": -1,
+    "company": "CAM CSI300"
+   },
+   {
+    "t": "3466.HK",
+    "rank": 96,
+    "r12": -0.0109,
+    "r3": -0.0475,
+    "close": 18.17,
+    "off_high": -0.1594,
+    "score": -1,
+    "company": "HS HIGH DIV"
+   },
+   {
+    "t": "2057.HK",
+    "rank": 97,
+    "r12": 0.0278,
+    "r3": -0.0124,
+    "close": 159.5,
+    "off_high": -0.2181,
+    "score": -1,
+    "company": "ZTO EXPRESS-W"
+   },
+   {
+    "t": "1088.HK",
+    "rank": 98,
+    "r12": 0.0393,
+    "r3": -0.0973,
+    "close": 39.36,
+    "off_high": -0.1551,
+    "score": 2,
+    "company": "CHINA SHENHUA"
+   },
+   {
+    "t": "0083.HK",
+    "rank": 99,
+    "r12": 0.0634,
+    "r3": 0.0569,
+    "close": 10.44,
+    "off_high": -0.1728,
+    "score": -1,
+    "company": "SINO LAND"
+   },
+   {
+    "t": "0883.HK",
+    "rank": 100,
+    "r12": 0.0666,
+    "r3": -0.104,
+    "close": 21.36,
+    "off_high": -0.2572,
+    "score": 0,
+    "company": "CNOOC"
+   },
+   {
+    "t": "1171.HK",
+    "rank": 101,
+    "r12": 0.0864,
+    "r3": -0.1712,
+    "close": 10.75,
+    "off_high": -0.3285,
+    "score": 1,
+    "company": "YANKUANG ENERGY"
+   },
+   {
+    "t": "1347.HK",
+    "rank": 102,
+    "r12": 0.0953,
+    "r3": -0.3477,
     "close": 78.15,
     "off_high": -0.6368,
     "score": 1,
     "company": "HUA HONG GRACE"
    },
    {
-    "t": "1299.HK",
-    "rank": 86,
-    "r12": -0.0136,
-    "r3": 0.001,
-    "close": 75.05,
-    "off_high": -0.1546,
-    "score": 2,
-    "company": "AIA"
-   },
-   {
-    "t": "1109.HK",
-    "rank": 87,
-    "r12": -0.0074,
-    "r3": -0.149,
-    "close": 28.02,
-    "off_high": -0.2421,
-    "score": 0,
-    "company": "CHINA RES LAND"
-   },
-   {
-    "t": "1088.HK",
-    "rank": 88,
-    "r12": 0.0093,
-    "r3": -0.1236,
-    "close": 39.1,
-    "off_high": -0.1606,
-    "score": 2,
-    "company": "CHINA SHENHUA"
-   },
-   {
-    "t": "1171.HK",
-    "rank": 89,
-    "r12": 0.0158,
-    "r3": -0.2066,
-    "close": 10.68,
-    "off_high": -0.3329,
-    "score": -1,
-    "company": "YANKUANG ENERGY"
-   },
-   {
-    "t": "0883.HK",
-    "rank": 90,
-    "r12": 0.0298,
-    "r3": -0.1262,
-    "close": 21.42,
-    "off_high": -0.2551,
-    "score": 0,
-    "company": "CNOOC"
-   },
-   {
-    "t": "0083.HK",
-    "rank": 91,
-    "r12": 0.041,
-    "r3": 0.0007,
-    "close": 10.24,
-    "off_high": -0.1886,
-    "score": 1,
-    "company": "SINO LAND"
-   },
-   {
-    "t": "2057.HK",
-    "rank": 92,
-    "r12": 0.0924,
-    "r3": -0.0331,
-    "close": 160.8,
-    "off_high": -0.2118,
-    "score": -1,
-    "company": "ZTO EXPRESS-W"
-   },
-   {
     "t": "0016.HK",
-    "rank": 93,
-    "r12": 0.1197,
-    "r3": -0.0939,
-    "close": 107.7,
-    "off_high": -0.2445,
-    "score": 0,
+    "rank": 103,
+    "r12": 0.1554,
+    "r3": -0.0269,
+    "close": 109.4,
+    "off_high": -0.2326,
+    "score": 1,
     "company": "SHK PPT"
    },
    {
-    "t": "0522.HK",
-    "rank": 94,
-    "r12": 0.1696,
-    "r3": -0.4612,
-    "close": 86.7,
-    "off_high": -0.6348,
-    "score": 3,
-    "company": "ASMPT"
-   },
-   {
     "t": "2338.HK",
-    "rank": 95,
-    "r12": 0.1824,
-    "r3": -0.3235,
-    "close": 21.72,
-    "off_high": -0.4972,
-    "score": 3,
+    "rank": 104,
+    "r12": 0.2081,
+    "r3": -0.2852,
+    "close": 21.9,
+    "off_high": -0.4931,
+    "score": -1,
     "company": "WEICHAI POWER"
    },
    {
     "t": "0005.HK",
-    "rank": 96,
-    "r12": 0.2517,
-    "r3": -0.1946,
-    "close": 129.9,
-    "off_high": -0.2244,
-    "score": -1,
+    "rank": 105,
+    "r12": 0.2858,
+    "r3": -0.1908,
+    "close": 132.2,
+    "off_high": -0.2106,
+    "score": 2,
     "company": "HSBC HOLDINGS"
    },
    {
+    "t": "0522.HK",
+    "rank": 106,
+    "r12": 0.3315,
+    "r3": -0.4049,
+    "close": 96.4,
+    "off_high": -0.594,
+    "score": 1,
+    "company": "ASMPT"
+   },
+   {
     "t": "0100.HK",
-    "rank": 97,
+    "rank": 107,
     "r12": null,
-    "r3": -0.6335,
-    "close": 110.1,
-    "off_high": -0.9111,
-    "score": 2,
+    "r3": -0.6265,
+    "close": 132.6,
+    "off_high": -0.8929,
+    "score": 1,
     "company": "MINIMAX-W"
    },
    {
     "t": "2513.HK",
-    "rank": 98,
+    "rank": 108,
     "r12": null,
-    "r3": -0.6813,
-    "close": 347.4,
-    "off_high": -0.8559,
+    "r3": -0.6814,
+    "close": 353.0,
+    "off_high": -0.8535,
     "score": 3,
     "company": "Z.AI"
    },
    {
     "t": "9903.HK",
-    "rank": 99,
+    "rank": 109,
     "r12": null,
-    "r3": -0.5951,
-    "close": 53.55,
-    "off_high": -0.7974,
-    "score": 1,
+    "r3": -0.5871,
+    "close": 55.35,
+    "off_high": -0.7906,
+    "score": 4,
     "company": "ILUVATAR COREX"
    }
   ]
  },
  "timing": {
   "wait_sessions": 10,
-  "months": 49,
-  "sell_share": 0.16,
+  "months": 50,
+  "sell_share": 0.159,
   "has_lows": true,
   "has_volume": true,
   "variants": [
    {
-    "m1": -0.0011,
-    "m3": 0.0075,
-    "m6": 0.0181,
+    "m1": -0.0008,
+    "m3": 0.0098,
+    "m6": 0.0179,
     "win6": 0.628,
     "n6": 43,
     "years": [
      {
-      "from": "2022-08-01",
-      "to": "2023-07-31",
-      "avg": 0.012,
+      "from": "2022-09-01",
+      "to": "2023-08-31",
+      "avg": 0.0135,
       "ahead": true
      },
      {
-      "from": "2023-08-01",
-      "to": "2024-07-31",
-      "avg": -0.0046,
+      "from": "2023-09-01",
+      "to": "2024-08-31",
+      "avg": -0.0099,
       "ahead": false
      },
      {
-      "from": "2024-08-01",
-      "to": "2025-07-31",
-      "avg": 0.0461,
+      "from": "2024-09-01",
+      "to": "2025-08-31",
+      "avg": 0.0444,
       "ahead": true
      },
      {
-      "from": "2025-08-01",
-      "to": "2026-07-31",
-      "avg": -0.0223,
+      "from": "2025-09-01",
+      "to": "2026-08-31",
+      "avg": -0.0082,
       "ahead": false
      }
     ],
@@ -2313,71 +2470,71 @@
     "name": "Buy all picks at the close (today's method)"
    },
    {
-    "m1": -0.0002,
-    "m3": 0.0059,
-    "m6": 0.0113,
+    "m1": 0.0001,
+    "m3": 0.0082,
+    "m6": 0.0114,
     "win6": 0.535,
     "n6": 43,
     "years": [
      {
-      "from": "2022-08-01",
-      "to": "2023-07-31",
-      "avg": -0.0026,
-      "ahead": false
-     },
-     {
-      "from": "2023-08-01",
-      "to": "2024-07-31",
-      "avg": -0.0071,
-      "ahead": false
-     },
-     {
-      "from": "2024-08-01",
-      "to": "2025-07-31",
-      "avg": 0.0575,
+      "from": "2022-09-01",
+      "to": "2023-08-31",
+      "avg": 0.0004,
       "ahead": true
      },
      {
-      "from": "2025-08-01",
-      "to": "2026-07-31",
-      "avg": -0.0264,
+      "from": "2023-09-01",
+      "to": "2024-08-31",
+      "avg": -0.012,
+      "ahead": false
+     },
+     {
+      "from": "2024-09-01",
+      "to": "2025-08-31",
+      "avg": 0.0557,
+      "ahead": true
+     },
+     {
+      "from": "2025-09-01",
+      "to": "2026-08-31",
+      "avg": -0.0126,
       "ahead": false
      }
     ],
-    "years_ahead": 1,
+    "years_ahead": 2,
     "years_n": 4,
     "k": "skip",
     "name": "Skip picks with a Matrix SELL (hold cash if none left)"
    },
    {
-    "m1": -0.012,
+    "m1": -0.0133,
     "m3": -0.0021,
-    "m6": 0.0629,
-    "win6": 0.611,
+    "m6": 0.0591,
+    "win6": 0.583,
     "n6": 36,
     "years": [
      {
-      "from": "2022-08-01",
-      "to": "2023-07-31",
+      "from": "2022-09-01",
+      "to": "2023-08-31",
       "avg": 0.0614,
       "ahead": true
      },
      {
-      "from": "2023-08-01",
-      "to": "2024-07-31",
-      "avg": 0.0283,
+      "from": "2023-09-01",
+      "to": "2024-08-31",
+      "avg": 0.0188,
       "ahead": true
      },
      {
-      "from": "2024-08-01",
-      "to": "2025-07-31",
-      "avg": -0.0144,
+      "from": "2024-09-01",
+      "to": "2025-08-31",
+      "avg": -0.0151,
       "ahead": false
      },
      {
-      "from": "2025-08-01",
-      "to": "2026-07-31",
-      "avg": -0.058,
+      "from": "2025-09-01",
+      "to": "2026-08-31",
+      "avg": -0.0566,
       "ahead": false
      }
     ],
@@ -2387,34 +2544,34 @@
     "name": "Only the Matrix SELL picks, at the close"
    },
    {
-    "m1": -0.005,
-    "m3": 0.0029,
-    "m6": 0.0081,
+    "m1": -0.0046,
+    "m3": 0.0052,
+    "m6": 0.0079,
     "win6": 0.558,
     "n6": 43,
     "years": [
      {
-      "from": "2022-08-01",
-      "to": "2023-07-31",
-      "avg": 0.0057,
+      "from": "2022-09-01",
+      "to": "2023-08-31",
+      "avg": 0.0079,
       "ahead": true
      },
      {
-      "from": "2023-08-01",
-      "to": "2024-07-31",
-      "avg": -0.0056,
+      "from": "2023-09-01",
+      "to": "2024-08-31",
+      "avg": -0.0114,
       "ahead": false
      },
      {
-      "from": "2024-08-01",
-      "to": "2025-07-31",
-      "avg": 0.0386,
+      "from": "2024-09-01",
+      "to": "2025-08-31",
+      "avg": 0.0377,
       "ahead": true
      },
      {
-      "from": "2025-08-01",
-      "to": "2026-07-31",
-      "avg": -0.0266,
+      "from": "2025-09-01",
+      "to": "2026-08-31",
+      "avg": -0.0128,
       "ahead": false
      }
     ],
@@ -2422,37 +2579,37 @@
     "years_n": 4,
     "k": "hyb_mid",
     "name": "Hybrid: SELL picks wait for the Middle BB (10 sessions), others at the close",
-    "fill": 0.676
+    "fill": 0.68
    },
    {
-    "m1": -0.0052,
-    "m3": 0.0017,
-    "m6": 0.0067,
+    "m1": -0.0047,
+    "m3": 0.0041,
+    "m6": 0.0065,
     "win6": 0.535,
     "n6": 43,
     "years": [
      {
-      "from": "2022-08-01",
-      "to": "2023-07-31",
-      "avg": 0.0051,
+      "from": "2022-09-01",
+      "to": "2023-08-31",
+      "avg": 0.0073,
       "ahead": true
      },
      {
-      "from": "2023-08-01",
-      "to": "2024-07-31",
-      "avg": -0.0048,
+      "from": "2023-09-01",
+      "to": "2024-08-31",
+      "avg": -0.0105,
       "ahead": false
      },
      {
-      "from": "2024-08-01",
-      "to": "2025-07-31",
-      "avg": 0.0353,
+      "from": "2024-09-01",
+      "to": "2025-08-31",
+      "avg": 0.0342,
       "ahead": true
      },
      {
-      "from": "2025-08-01",
-      "to": "2026-07-31",
-      "avg": -0.0281,
+      "from": "2025-09-01",
+      "to": "2026-08-31",
+      "avg": -0.0142,
       "ahead": false
      }
     ],
@@ -2460,41 +2617,41 @@
     "years_n": 4,
     "k": "hyb_ladder",
     "name": "Hybrid, your two entries: SELL picks half at Middle BB, half halfway to Support",
-    "fill": 0.559
+    "fill": 0.563
    },
    {
-    "m1": -0.0118,
-    "m3": -0.0134,
-    "m6": -0.0128,
+    "m1": -0.0114,
+    "m3": -0.0106,
+    "m6": -0.013,
     "win6": 0.465,
     "n6": 43,
     "years": [
      {
-      "from": "2022-08-01",
-      "to": "2023-07-31",
-      "avg": -0.0023,
+      "from": "2022-09-01",
+      "to": "2023-08-31",
+      "avg": 0.0034,
+      "ahead": true
+     },
+     {
+      "from": "2023-09-01",
+      "to": "2024-08-31",
+      "avg": -0.0247,
       "ahead": false
      },
      {
-      "from": "2023-08-01",
-      "to": "2024-07-31",
-      "avg": -0.0127,
+      "from": "2024-09-01",
+      "to": "2025-08-31",
+      "avg": -0.0103,
       "ahead": false
      },
      {
-      "from": "2024-08-01",
-      "to": "2025-07-31",
-      "avg": -0.0158,
-      "ahead": false
-     },
-     {
-      "from": "2025-08-01",
-      "to": "2026-07-31",
-      "avg": -0.0202,
+      "from": "2025-09-01",
+      "to": "2026-08-31",
+      "avg": -0.0085,
       "ahead": false
      }
     ],
-    "years_ahead": 0,
+    "years_ahead": 1,
     "years_n": 4,
     "k": "wait_all",
     "name": "All picks wait for the Middle BB (10 sessions)",
