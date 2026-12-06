@@ -251,12 +251,38 @@
   .rc-svg{display:block;max-width:100%;height:auto;touch-action:pan-y}
   .rc-ax{font:10px var(--font-data);fill:var(--ink-dim)}
   @media (max-width:600px){.rc{padding:16px 14px}.rc-grid{grid-template-columns:1fr}.rc-big{font-size:28px}}
+  /* ◆ Theme momentum (2026-12-06, port of the US tracker) */
+  .tm-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:12px;align-items:start}
+  @media (max-width:900px){.tm-grid{grid-template-columns:1fr}}
+  .tm-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 8px}
+  .tm-head h3{margin:0;font-size:14px} .tm-head .sub{font-size:11.5px;color:var(--ink-faint)}
+  .tm-list{display:flex;flex-direction:column}
+  .tm-row{display:grid;grid-template-columns:minmax(110px,1.1fr) minmax(80px,1.6fr) 62px;gap:10px;align-items:center;padding:6px 8px;border-radius:8px;border:1px solid transparent;cursor:pointer;background:none;color:var(--ink);text-align:left;font:inherit;width:100%}
+  .tm-row:hover{background:var(--panel-2)} .tm-row.on{background:var(--amber-soft);border-color:var(--amber)}
+  .tm-row:focus-visible{outline:2px solid var(--amber);outline-offset:1px}
+  .tm-name{font-size:13px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+  .tm-row .tm-pace{display:inline-block}
+  .tm-name small{display:block;font:400 11px var(--font-body);color:var(--ink-faint)}
+  .tm-bar{position:relative;height:10px;background:var(--panel-2);border-radius:5px;overflow:hidden}
+  .tm-bar i{position:absolute;top:0;bottom:0;border-radius:5px}
+  .tm-bar i.p{background:#4F7BF7} .tm-bar i.n{background:#E05BA8}
+  .tm-bar b{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--ink-faint);opacity:.6}
+  .tm-val{font:600 12.5px var(--font-data);text-align:right} .tm-val.p{color:var(--green)} .tm-val.n{color:var(--red)} .tm-val.na{color:var(--ink-faint)}
+  .tm-srow{grid-template-columns:minmax(120px,1.2fr) minmax(80px,1.6fr) 62px;cursor:default}
+  .tm-srow .tk{cursor:pointer}
+  .tm-sig{font:600 9.5px var(--font-data);margin-left:6px;padding:1px 5px;border-radius:4px;border:1px solid var(--line);color:var(--ink-dim)}
+  .tm-sig.BUY{color:var(--green);border-color:var(--green)} .tm-sig.SELL{color:var(--red);border-color:var(--red)}
+  .tm-oth{font:400 10.5px var(--font-data);color:var(--ink-faint);display:block;margin-top:1px;white-space:normal}
+  .tm-pace{font:600 10.5px var(--font-data);margin-left:6px;white-space:nowrap}
+  .tm-name small .tm-pace{display:block;margin-left:0;margin-top:1px}
+  .tm-pace.up{color:var(--green)} .tm-pace.pb{color:var(--amber)} .tm-pace.dn{color:var(--red)} .tm-pace.st{color:var(--ink-faint)}
+  #tmSearch{background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:6px 10px;font:500 13px var(--font-body);width:170px}
 </style>
 
 <div class="wrap">
   <header class="top">
     <div>
-      <style>.page-nav{display:inline-flex;gap:4px;margin:0 0 10px;padding:3px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);flex-wrap:wrap}.page-nav a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:9px;color:var(--ink-dim);font:500 12px var(--font-data);letter-spacing:.04em;text-decoration:none;white-space:nowrap}.page-nav a:hover{color:var(--amber)}.page-nav a[aria-current="page"]{background:var(--amber);color:#111;cursor:default}.page-nav a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}</style><nav class="page-nav" aria-label="Market Desk pages"><a href="index.html" data-nav="desk" title="Back to HK Market Desk">‹ HK Market Desk</a><a href="tracker.html" data-nav="tracker" title="Pick Tracker: how past recommendations performed" aria-current="page">Tracker</a><a href="lookahead.html" data-nav="look" title="Look-ahead Strategy: what to change over the next 3 months">Look-ahead</a></nav><script>(function(){if(!/(^|[?&])from=public\b/.test(location.search))return;document.querySelectorAll(".page-nav a").forEach(function(a){a.href=a.dataset.nav==="desk"?"public.html":a.getAttribute("href")+"?from=public"})})()</script>
+      <style>.page-nav{display:inline-flex;gap:4px;margin:0 0 10px;padding:3px;border-radius:12px;background:var(--panel-2);border:1px solid var(--line);flex-wrap:wrap}.page-nav a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:9px;color:var(--ink-dim);font:500 12px var(--font-data);letter-spacing:.04em;text-decoration:none;white-space:nowrap}.page-nav a:hover{color:var(--amber)}.page-nav a[aria-current="page"]{background:var(--amber);color:#111;cursor:default}.page-nav a:focus-visible{outline:2px solid var(--amber);outline-offset:2px}</style><nav class="page-nav" aria-label="Market Desk pages"><a href="index.html" data-nav="desk" title="Back to HK Market Desk">‹ HK Market Desk</a><a href="tracker.html" data-nav="tracker" title="Pick Tracker: how past recommendations performed" aria-current="page">Tracker</a><a href="lookahead.html" data-nav="look" title="Look-ahead Strategy: what to change over the next 3 months">Look-ahead</a><a href="tracker.html#themes" data-nav="themes" title="Theme momentum: which themes, sectors and industries are moving">Themes</a></nav><script>(function(){if(!/(^|[?&])from=public\b/.test(location.search))return;document.querySelectorAll(".page-nav a").forEach(function(a){var h=a.getAttribute("href");a.href=a.dataset.nav==="desk"?"public.html":(h.indexOf("#")>=0?h.replace("#","?from=public#"):h+"?from=public")})})()</script>
       <p class="eyebrow">Recommendation follow-through</p>
       <h1>Pick Tracker</h1>
     </div>
@@ -269,6 +295,7 @@
         <button type="button" data-v="top20" aria-pressed="true">Top 20</button>
         <button type="button" data-v="buy" aria-pressed="false">All BUY signals</button>
         <button type="button" data-v="trigger" aria-pressed="false" title="On trial: the buy-trigger rule">Buy triggers</button>
+        <button type="button" data-v="combo" aria-pressed="false" title="Look-ahead's star rule: 12-month winners in an uptrend near their 52-week high">★ Combo</button>
       </div></div>
     <div class="ctl"><span class="lbl">Pick window</span>
       <div class="seg" id="win">
@@ -312,6 +339,27 @@
       </div>
     </form>
     <div id="planOut"></div>
+  </section>
+
+  <!-- ◆ theme momentum (2026-12-06, port of the US tracker) -->
+  <section class="desk" id="themes">
+    <div class="desk-head"><span class="idx">◆</span><h2>Theme momentum</h2></div>
+    <p class="lede">Which groups of stocks are moving. Each bar is the average move of the group's stocks over the period you pick. Tap a group to see its stocks ranked the same way; tap a stock for its card and chart.</p>
+    <div class="toolbar">
+      <div class="ctl"><span class="lbl">Group by</span>
+        <div class="seg" id="tmBy"><button type="button" data-v="theme" aria-pressed="true">Themes</button><button type="button" data-v="sector" aria-pressed="false">Sectors</button><button type="button" data-v="industry" aria-pressed="false">Industries</button></div></div>
+      <div class="ctl"><span class="lbl">Period</span>
+        <div class="seg" id="tmP"><button type="button" data-v="d1" aria-pressed="false">1D</button><button type="button" data-v="d3" aria-pressed="false">3D</button><button type="button" data-v="w1" aria-pressed="false">1W</button><button type="button" data-v="m1" aria-pressed="true">1M</button><button type="button" data-v="m3" aria-pressed="false">3M</button><button type="button" data-v="ytd" aria-pressed="false">YTD</button></div></div>
+      <div class="ctl"><span class="lbl">Show</span>
+        <div class="seg" id="tmF"><button type="button" data-v="all" aria-pressed="true">All</button><button type="button" data-v="pb" aria-pressed="false" title="Up over 1 month but slipping over the last 3 days: dip-buy candidates">▼ Leaders pulling back</button></div></div>
+      <div class="ctl"><label class="lbl" for="tmSearch">Find a group or ticker</label>
+        <input type="search" id="tmSearch" placeholder="e.g. Banks or 0700" autocomplete="off"></div>
+    </div>
+    <div class="tm-grid">
+      <div class="panel"><div class="tm-head"><h3 id="tmGTitle">Themes</h3><span class="sub" id="tmGSub"></span></div><div class="tm-list" id="tmGroups"><span class="muted">Loading…</span></div></div>
+      <div class="panel" id="tmStockPanel"><div class="tm-head"><h3 id="tmSTitle">–</h3><span class="sub" id="tmSSub"></span></div><div class="tm-list" id="tmStocks"></div></div>
+    </div>
+    <p class="note" id="tmNote"></p>
   </section>
 
   <!-- 1 leaderboard -->
@@ -532,9 +580,9 @@ function bindSeg(id,key,num,after){
   el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S[key]=num?+b.dataset.v:b.dataset.v;if(after)after();sync();save();render();});
   sync();
 }
-const srcName=()=>({top20:"Top-20 picks",buy:"BUY-signal picks",trigger:"buy-trigger picks"})[S.src]||"picks";
-const srcVerb=()=>({top20:"entered the Top 20",buy:"got a BUY signal",trigger:"fired a buy trigger"})[S.src];
-const srcNew=()=>({top20:"newly enters the daily Top 20",buy:"gets a new BUY signal",trigger:"fires a new buy trigger (see section 2)"})[S.src];
+const srcName=()=>({top20:"Top-20 picks",buy:"BUY-signal picks",trigger:"buy-trigger picks",combo:"★ Combo picks"})[S.src]||"picks";
+const srcVerb=()=>({top20:"entered the Top 20",buy:"got a BUY signal",trigger:"fired a buy trigger",combo:"joined the ★ Combo list (Look-ahead)"})[S.src];
+const srcNew=()=>({top20:"newly enters the daily Top 20",buy:"gets a new BUY signal",trigger:"fires a new buy trigger (see section 2)",combo:"newly joins the ★ Combo list (Look-ahead's star rule: a top-30 12-month winner in an uptrend, within 10% of its 52-week high; rebuilt from price history, so it covers the whole logged period)"})[S.src];
 const winTxt=()=>S.win?`the last ${S.win} month${S.win>1?"s":""}`:"all logged history";
 function cutoff(){if(!S.win)return "0000";const a=new Date(D.as_of_session+"T00:00:00");a.setMonth(a.getMonth()-S.win);return isoLocal(a)}
 const windowEvents=()=>{const c=cutoff();return D.events.filter(e=>e.src===S.src&&e.d>=c)};
@@ -686,6 +734,7 @@ function stats(evs){
     const tiers=TIERS.map(t=>{const m=rs.filter(x=>t.k===0?x.r>0:x.r>=t.k);return{n:m.length,rate:n?m.length/n:null,usd1k:m.reduce((a,x)=>a+x.usd1k,0),avg1k:m.length?m.reduce((a,x)=>a+x.usd1k,0)/m.length:null,avgPs:m.length?m.reduce((a,x)=>a+x.ps,0)/m.length:null}});
     out.push({w:w+1,n,tiers,total1k:rs.reduce((a,x)=>a+x.usd1k,0),avg1k:n?rs.reduce((a,x)=>a+x.usd1k,0)/n:null,med1k:median(rs.map(x=>x.usd1k)),
       avgPs:n?rs.reduce((a,x)=>a+x.ps,0)/n:null,win1k:rs.filter(x=>x.usd1k>0).reduce((a,x)=>a+x.usd1k,0),loss1k:rs.filter(x=>x.usd1k<0).reduce((a,x)=>a+x.usd1k,0),
+      nWin:rs.filter(x=>x.usd1k>0).length,nLoss:rs.filter(x=>x.usd1k<0).length,
       best:n?Math.max(...rs.map(x=>x.usd1k)):null,worst:n?Math.min(...rs.map(x=>x.usd1k)):null});
   }
   return out;
@@ -718,7 +767,9 @@ function renderUsd(st,evs){
     tile(`Total P/L · wk ${S.week}`,`<span class="${cls(s.total1k)}">${smoney(s.total1k)}</span>`,s.n?`HK$1,000 × ${s.n} picks = ${money(s.n*1000)} deployed`:"not enough history yet"),
     tile("Avg per pick",`<span class="${cls(s.avg1k)}">${smoney(s.avg1k,2)}</span>`,`per HK$1,000 · market ${smoney(b.avg1k,2)}`),
     tile("Avg per share",`<span class="${cls(s.avgPs)}">${smoney(s.avgPs,2)}</span>`,"close minus recommendation price"),
-    tile("Winners vs losers",`<span class="pos">${smoney(s.win1k)}</span>`,`losers <span class="neg">${smoney(s.loss1k)}</span>`),
+    // 2026-12-06: both halves on two lines (the winners' total alone, in big green, read like a 4th result)
+    tile("Winners vs losers",s.n?`<span class="pos" style="display:block;font-size:.62em;line-height:1.35">${smoney(s.win1k)} won</span><span class="neg" style="display:block;font-size:.62em;line-height:1.35">${smoney(s.loss1k)} lost</span>`:"–",
+      s.n?`${s.nWin} winners · ${s.nLoss} losers${s.n-s.nWin-s.nLoss?` · ${s.n-s.nWin-s.nLoss} flat`:""} · net <span class="${cls(s.total1k)}">${smoney(s.total1k)}</span>`:"not enough history yet"),
   ].join("");
   let h=`<thead><tr><th>Week</th><th>n</th><th>Total P/L</th><th>Avg/pick</th><th>Market avg</th><th>Avg/share</th><th>Best</th><th>Worst</th></tr></thead><tbody>`;
   for(const r of st){const m=r.n?"":"muted",bb=base()[r.w-1];h+=`<tr class="clickable${r.w===S.week?" sel":""}" data-w="${r.w}"><td>Wk ${r.w}</td><td class="${m}">${r.n}</td><td class="${r.n?cls(r.total1k):m}">${r.n?smoney(r.total1k):"–"}</td><td class="${cls(r.avg1k)}">${smoney(r.avg1k,2)}</td><td class="${cls(bb.avg1k)}">${smoney(bb.avg1k,2)}</td><td class="${cls(r.avgPs)}">${smoney(r.avgPs,2)}</td><td class="${cls(r.best)}">${smoney(r.best)}</td><td class="${cls(r.worst)}">${smoney(r.worst)}</td></tr>`;}
@@ -1221,5 +1272,82 @@ function loadData(){
 </script>
 
 <script src="hk_names.js"></script>
+<script>
+/* ◆ Theme momentum (2026-12-06, port of the US tracker of 2 Dec): reads theme_tracker.json (generate_theme_tracker.py, daily_refresh_all.bat after the strategy test).
+   Groups = your themes (themes.csv), Yahoo sectors or industries. Bars = equal-weight average move
+   of the group's stocks; tap a group for its stocks, tap a stock for its card (openReportCard). */
+(function(){
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+  const pct=v=>v==null?"–":(v>=0?"+":"−")+Math.abs(v*100).toFixed(1)+"%";
+  const LBL={d1:"1D",d3:"3D",w1:"1W",m1:"1M",m3:"3M",ytd:"YTD"}, PK=["d1","d3","w1","m1","m3","ytd"], BYL={theme:"Themes",sector:"Sectors",industry:"Industries"};
+  const ST={by:"theme",p:"m1",f:"all",sel:{}};
+  try{Object.assign(ST,JSON.parse(localStorage.getItem("hkThemeTrackerPrefs")||"{}"))}catch(e){}
+  const save=()=>{try{localStorage.setItem("hkThemeTrackerPrefs",JSON.stringify(ST))}catch(e){}};
+  let D=null;
+  const press=()=>{document.querySelectorAll("#tmBy button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===ST.by)));
+    document.querySelectorAll("#tmP button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===ST.p)));
+    document.querySelectorAll("#tmF button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===ST.f)))};
+  // Pace arrow: last 3 days vs the 1-month pace scaled to 3 days (1M x 3/21).
+  //  ▲ speeding up / ▼ pulling back (still up over 1M) / ▼ weakening (down over 1M) / → steady
+  const pace=(d3,m1,th)=>{
+    if(d3==null||m1==null) return null;
+    const p3=m1*3/21, diff=d3-p3, tip=`Last 3 days ${pct(d3)} vs its 1-month pace ${pct(p3)} per 3 days`;
+    if(diff>=th) return {k:"up",t:"▲ speeding up",tip};
+    if(diff<=-th) return m1>0?{k:"pb",t:"▼ pulling back",tip}:{k:"dn",t:"▼ weakening",tip};
+    return {k:"st",t:"→ steady",tip};
+  };
+  const paceTag=x=>x?`<span class="tm-pace ${x.k}" title="${esc(x.tip)}">${x.t}</span>`:"";
+  // diverging bar: zero line placed so the biggest gain and the biggest loss both fit
+  const scaleOf=vals=>{const pos=Math.max(0,...vals.filter(v=>v!=null)),neg=Math.max(0,...vals.filter(v=>v!=null).map(v=>-v));const tot=pos+neg||1;return {z:neg/tot,tot}};
+  const bar=(v,sc)=>{if(v==null)return '<div class="tm-bar"></div>';const w=Math.abs(v)/sc.tot*100,z=sc.z*100;
+    return `<div class="tm-bar">${sc.z>0?`<b style="left:${z}%"></b>`:""}<i class="${v>=0?"p":"n"}" style="${v>=0?`left:${z}%`:`left:${z-w}%`};width:${Math.max(w,0.8)}%"></i></div>`};
+  const val=v=>`<span class="tm-val ${v==null?"na":v>=0?"p":"n"}">${pct(v)}</span>`;
+  function render(){
+    if(!D) return;
+    press();
+    const q=($("tmSearch").value||"").trim().toUpperCase();
+    let G=(D.groups[ST.by]||[]).map(g=>({...g,v:(g.s[ST.p]||{}).avg??null,st:g.s[ST.p],pc:pace((g.s.d3||{}).avg??null,(g.s.m1||{}).avg??null,0.01)}));
+    // HK: 700 / 0700 / 0700.HK or the short name all find the stock
+    const qc=/^\d{1,5}$/.test(q)?q.padStart(4,"0")+".HK":q, hit=t=>t===qc||((D.stocks[t]||{}).n||"").toUpperCase()===q;
+    if(q) G=G.filter(g=>g.name.toUpperCase().includes(q)||g.tickers.some(hit));
+    if(ST.f==="pb") G=G.filter(g=>g.pc&&g.pc.k==="pb");
+    G.sort((a,b)=>(b.v??-9)-(a.v??-9));
+    $("tmGTitle").textContent=`${BYL[ST.by]} · ${LBL[ST.p]}`;
+    $("tmGSub").textContent=`${G.length} group${G.length===1?"":"s"}${q?` matching “${q}”`:""}${ST.f==="pb"?" pulling back":""} · prices to ${D.as_of||"–"}`;
+    if(!G.length){$("tmGroups").innerHTML=`<span class="muted">${ST.f==="pb"?"No group that is up over 1 month is pulling back over the last 3 days.":"No group matches."}</span>`;$("tmStocks").innerHTML="";$("tmSTitle").textContent="–";$("tmSSub").textContent="";return}
+    let sel=ST.sel[ST.by]; if(!G.some(g=>g.name===sel)) sel=G[0].name;
+    const sc=scaleOf(G.map(g=>g.v));
+    $("tmGroups").innerHTML=G.map(g=>`<button type="button" class="tm-row${g.name===sel?" on":""}" data-g="${esc(g.name)}"><span class="tm-name">${esc(g.name)}<small>${g.n} stock${g.n===1?"":"s"}${g.st?` · ${g.st.n?Math.round(g.st.up*g.st.n):0} of ${g.st.n} up`:""}${paceTag(g.pc)}</small></span>${bar(g.v,sc)}${val(g.v)}</button>`).join("");
+    const g=G.find(x=>x.name===sel);
+    const rows=g.tickers.map(t=>({t,s:D.stocks[t]})).filter(x=>x.s).map(x=>({...x,v:x.s.r[ST.p]}));
+    rows.sort((a,b)=>(b.v??-9)-(a.v??-9));
+    const sc2=scaleOf(rows.map(x=>x.v));
+    $("tmSTitle").textContent=g.name;
+    $("tmSSub").textContent=g.st?`avg ${pct(g.st.avg)} · median ${pct(g.st.med)} · ${Math.round(g.st.up*100)}% up (${LBL[ST.p]})`:"";
+    const oth=s=>PK.filter(k=>k!==ST.p).map(k=>`${LBL[k]} ${pct(s.r[k])}`).join(" · ");
+    $("tmStocks").innerHTML=rows.map(x=>`<div class="tm-row tm-srow${q&&hit(x.t)?" on":""}"><span class="tm-name"><span class="tk" data-tk="${esc(x.t)}">${esc(x.t)}</span>${x.s.sig?`<span class="tm-sig ${esc(x.s.sig)}" title="Screener signal, Matrix Score ${x.s.ms??""}">${esc(x.s.sig==="WATCHLIST"?"WATCH":x.s.sig)}</span>`:""}${paceTag(pace(x.s.r.d3,x.s.r.m1,0.02))}<small>${esc(x.s.n||"")}</small><span class="tm-oth">${oth(x.s)}</span></span>${bar(x.v,sc2)}${val(x.v)}</div>`).join("")||'<span class="muted">No priced stocks.</span>';
+    const C=D.coverage||{};
+    $("tmNote").innerHTML=`<b>Arrows</b> compare the last 3 days with the group's (or stock's) 1-month pace scaled to 3 days: <b style="color:var(--green)">▲ speeding up</b>, <b style="color:var(--amber)">▼ pulling back</b> (still up over 1 month: a leader dipping, your dip-buy candidates), <b style="color:var(--red)">▼ weakening</b> (down over 1 month too), → steady (within 1 point for groups, 2 for stocks). 1D is mostly the whole market's move plus news; use it to see where money went today, not on its own for swing trades. Group bars are the equal-weight average of the group's stocks (each capped at −95%/+300%); “of N up” is breadth. 1D = 1 session, 3D = 3, 1W = 5, 1M = 21, 3M = 63, YTD from the last close of last year. A stock's period is left blank if a share split falls inside it and the price history isn't adjusted yet. Themes come from <b>themes.csv</b> in the screener folder (edit it in Excel: one row per Theme, Ticker; 700, 0700 or 0700.HK all work; a stock can be in several themes). Sectors and industries are Yahoo Finance's; fix any in <b>sector_overrides.csv</b>. ETFs form their own group (leveraged / inverse 7xxx products left out). ${C.with_sector!=null&&C.with_sector<C.tickers?`${C.with_sector} of ${C.tickers} stocks have a sector so far; the rest are looked up on the next runs. `:""} Groups need ${D.min_group||3}+ priced stocks.`;
+  }
+  function bind(){
+    $("tmBy").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ST.by=b.dataset.v;save();render()});
+    $("tmP").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ST.p=b.dataset.v;save();render()});
+    $("tmSearch").addEventListener("input",render);
+    $("tmF").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;ST.f=b.dataset.v;save();render()});
+    $("tmGroups").addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;ST.sel[ST.by]=b.dataset.g;save();render();
+      if(window.matchMedia("(max-width:900px)").matches) $("tmStockPanel").scrollIntoView({block:"start",behavior:"smooth"})});
+  }
+  function start(){
+    if(!$("themes")) return;
+    bind();
+    fetch("theme_tracker.json?v="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()})
+      .then(d=>{D=d;render()})
+      .catch(()=>{$("tmGroups").innerHTML='<span class="muted">Theme data not built yet: run <b>generate_theme_tracker.py</b> (daily_refresh_all.bat does it every day after the strategy test).</span>'});
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",start); else start();
+})();
+</script>
+
 </body>
 </html>

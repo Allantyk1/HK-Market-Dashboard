@@ -205,6 +205,13 @@
   .dc-t .v{font:600 16px var(--font-data);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dc-t .s{font-size:10.5px;color:var(--ink-dim);line-height:1.3}
   .dc-chips{display:flex;flex-wrap:wrap;gap:5px}
+  /* 2026-12-06: slide a mouse or finger across the dip chart to read the values */
+  .dcx{position:relative;touch-action:pan-y;cursor:crosshair}
+  .dcx svg{display:block}
+  .dcx-tip{position:absolute;top:2px;pointer-events:none;background:var(--panel,#fff);border:1px solid var(--line,#d0d5dd);border-radius:6px;
+    padding:3px 7px;font:500 10.5px var(--font-data);color:var(--ink);max-width:calc(100% - 4px);box-sizing:border-box;line-height:1.35;box-shadow:0 2px 8px rgba(0,0,0,.12);display:none;z-index:2}
+  .dcx-tip b{font-weight:700} .dcx-tip .z{color:var(--red)} .dcx-tip .m{color:var(--ink-dim)}
+  .dcx.on .dcx-tip{display:block}
   /* Section 0: market turn alert + monthly rotation (2026-11-12) */
   .mk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:12px}
   @media (min-width:1100px){.mk-grid.study{grid-template-columns:1.45fr 1fr}}
@@ -240,6 +247,13 @@
   .dc-eps th{font-size:9px;padding:3px 4px} .dc-eps td{padding:4px;font-size:11px}
   @media (max-width:420px){.dc-eps th{letter-spacing:0;padding:3px 2px}.dc-eps td{padding:4px 2px;font-size:10.5px}}
   .dc-foot{font-size:10.5px;color:var(--ink-faint);line-height:1.45}
+  /* 2026-12-06 (as US): projected dates on the dip card */
+  .dc-d{display:block;font:500 10px var(--font-data);color:var(--blue);margin-top:3px;line-height:1.3}
+  .dc-d.past{color:var(--ink-faint)}
+  .dc-anch{font:500 10.5px var(--font-data);color:var(--ink-dim);margin:2px 0 -2px;line-height:1.45}
+  .dc-d.ok{color:var(--blue)} .dc-d.met{color:var(--green)} .dc-d.miss{color:var(--red)}
+  .dc-anch i{font-style:normal;font-weight:700} .dc-anch .ok{color:var(--blue)} .dc-anch .met{color:var(--green)} .dc-anch .miss{color:var(--red)}
+  .dc-rec .dc-d{font-size:9.5px;margin-top:2px}
   footer{margin-top:34px;font-size:11px;color:var(--ink-faint);line-height:1.6}
   @media (max-width:600px){h1{font-size:25px}.co{max-width:110px}}
   /* Frozen headings (2026-10-17): the settings bar sticks to the top, each section's
@@ -1192,19 +1206,103 @@ function dipChart(ch,low52){
   const line=a=>a.map((v,i)=>v==null?null:`${x(i).toFixed(1)},${y(v).toFixed(1)}`).filter(Boolean).join(" ");
   const zones=(ch.zones||[]).map(([a,b])=>{const xa=x(Math.max(0,a)),xb=x(Math.min(n-1,Math.max(a+0.3,b)));return xb>pad?`<rect x="${xa.toFixed(1)}" y="0" width="${Math.max(2,xb-xa).toFixed(1)}" height="${H}" fill="var(--red-soft)" opacity=".7"/>`:""}).join("");
   const area=`${pad},${H} ${line(c)} ${x(n-1).toFixed(1)},${H}`;
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Price over 1.5 years with past dips shaded">${zones}
+  // 2026-12-06: slide-to-read. The chart's numbers are kept in DCX; one delegated handler (dcxInit) draws the guide and tip.
+  const id=DCX.push({ch,W,H,pad,lo,rg})-1;
+  return `<div class="dcx" data-dcx="${id}"><div class="dcx-tip"></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Price over 1.5 years with past dips shaded. Slide across to read values">${zones}
     <polygon points="${area}" fill="var(--blue-soft)" opacity=".55"/>
     <polyline points="${line(ma)}" fill="none" stroke="var(--ink-faint)" stroke-width="1.2" stroke-dasharray="4 3"/>
     <polyline points="${line(c)}" fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-linejoin="round"/>
-    <circle cx="${x(n-1).toFixed(1)}" cy="${y(c[n-1]).toFixed(1)}" r="3.5" fill="${low52?"var(--red)":"var(--blue)"}"/></svg>`;
+    <circle cx="${x(n-1).toFixed(1)}" cy="${y(c[n-1]).toFixed(1)}" r="3.5" fill="${low52?"var(--red)":"var(--blue)"}"/>
+    <line class="dcx-v" x1="0" x2="0" y1="0" y2="${H}" stroke="var(--ink-dim)" stroke-width="1" stroke-dasharray="2 2" visibility="hidden"/>
+    <circle class="dcx-p" r="3.5" fill="var(--ink)" stroke="var(--panel,#fff)" stroke-width="1.5" visibility="hidden"/></svg></div>`;
+}
+const DCX=[];
+function dcxDate(ch,i){            // point date: from the data, else counted from d0 in trading days
+  if(ch.dt&&ch.dt[i]) return ch.dt[i];
+  try{return addSess(ch.d0,(ch.step||3)*i)}catch(e){return null}
+}
+(function dcxInit(){
+  const fmt=v=>(x=>money(x,2))(v);
+  const show=(box,ev)=>{
+    const o=DCX[+box.dataset.dcx]; if(!o) return;
+    const {ch,W,H,pad,lo,rg}=o, n=ch.c.length, svg=box.querySelector("svg"), r=svg.getBoundingClientRect();
+    if(!r.width) return;
+    const fx=Math.min(1,Math.max(0,(ev.clientX-r.left)/r.width)), i=Math.round((fx*W-pad)/(W-2*pad)*(n-1));
+    const k=Math.min(n-1,Math.max(0,i)), px=pad+(W-2*pad)*k/Math.max(1,n-1), py=pad+(H-2*pad)*(1-(ch.c[k]-lo)/rg);
+    const v=svg.querySelector(".dcx-v"), p=svg.querySelector(".dcx-p");
+    v.setAttribute("x1",px); v.setAttribute("x2",px); v.setAttribute("visibility","visible");
+    p.setAttribute("cx",px); p.setAttribute("cy",py); p.setAttribute("visibility","visible");
+    const inZone=(ch.zones||[]).some(([a,b])=>k>=Math.floor(a)&&k<=Math.ceil(b)), last=ch.c[n-1], ma=ch.ma[k], d=dcxDate(ch,k);
+    const vs=ch.c[k]?(last/ch.c[k]-1):null;   // today's price vs that day
+    const tip=box.querySelector(".dcx-tip");
+    tip.innerHTML=`<b>${d?dshort(d)+" "+d.slice(0,4):""}</b> · ${fmt(ch.c[k])}${ma!=null?` <span class="m">· 200d ${fmt(ma)}</span>`:""}`
+      +(k<n-1&&vs!=null?` <span class="m">· today ${vs>=0?"+":"−"}${Math.abs(vs*100).toFixed(0)}% vs then</span>`:"")
+      +(inZone?` <span class="z">· in a past dip</span>`:"");
+    box.classList.add("on");
+    const bw=box.clientWidth, tw=tip.offsetWidth, left=Math.min(Math.max(0,fx*bw-tw/2),Math.max(0,bw-tw));
+    tip.style.left=left+"px";
+  };
+  const hide=box=>{box.classList.remove("on");box.querySelectorAll(".dcx-v,.dcx-p").forEach(e=>e.setAttribute("visibility","hidden"))};
+  document.addEventListener("pointermove",ev=>{const b=ev.target.closest&&ev.target.closest(".dcx"); if(b) show(b,ev)},{passive:true});
+  document.addEventListener("pointerdown",ev=>{const b=ev.target.closest&&ev.target.closest(".dcx"); if(b) show(b,ev)},{passive:true});
+  document.addEventListener("pointerout",ev=>{const b=ev.target.closest&&ev.target.closest(".dcx"); if(b&&!b.contains(ev.relatedTarget)) hide(b)},{passive:true});
+  document.addEventListener("pointercancel",ev=>{const b=ev.target.closest&&ev.target.closest(".dcx"); if(b) hide(b)},{passive:true});
+})();
+// ---- projected dates on the dip card (HKEX trading days, holidays skipped; added 2026-12-06, port of the US card)
+// HKEX closes on Hong Kong general holidays (2027 list gazetted May 2026). Past sessions come from DW.dates.
+const US_HOL=new Set(["2026-12-25",
+  "2027-01-01","2027-02-08","2027-02-09","2027-03-26","2027-03-29","2027-04-05","2027-05-13","2027-06-09",
+  "2027-07-01","2027-09-16","2027-10-01","2027-10-08","2027-12-27"]);
+const isoOf=d=>d.toISOString().slice(0,10);
+function addSess(iso,n){
+  if(!iso||n==null||isNaN(n)) return null;
+  n=Math.round(n);
+  const D=(DW&&DW.dates)||[], j=D.indexOf(iso);
+  if(j>=0&&j+n<D.length) return D[j+n];          // inside the screener's own session list: exact
+  let d, left;
+  if(j>=0){ d=new Date(D[D.length-1]+"T00:00:00Z"); left=n-(D.length-1-j); }
+  else { d=new Date(iso+"T00:00:00Z"); left=n; }
+  while(left>0){ d.setUTCDate(d.getUTCDate()+1); const w=d.getUTCDay(), s=isoOf(d); if(w===0||w===6||US_HOL.has(s)) continue; left--; }
+  return isoOf(d);
+}
+// day the current dip first closed 15% under its 20-day high (from the data, or the daily flags as a fallback)
+function dipHitDate(t,now){
+  if(!now) return null;
+  if(now.hit_d) return now.hit_d;
+  const f=DW.flags&&DW.flags[t], D=DW.dates||[];
+  if(!f||!f.dip) return null;
+  for(let j=0;j<D.length;j++) if(D[j]>=now.peak_d&&f.dip[j]==="1") return D[j];
+  return null;
+}
+// "≈ Dec 8" for dates still ahead of the screener's pull date, "Oct 27 · passed" for dates behind it
+// accuracy bands from generate_dip_watch.py (25th-75th pct of actual - projected, trading days);
+// fallback = the 2026-12-05 backtest until the data file carries stats.date_acc
+// (Hang Seng: from generate_dip_watch.py on 4 Dec 2026 data)
+const ACC_FALLBACK={down:{p25:-9.5,p75:21},bounce:{p25:-2.5,p75:7.5},high:{p25:-26.5,p75:40.9},run:{p25:-5,p75:16.25},depth:{p25:-0.0688,p75:0.0702},
+  late:{n:470,bounced:0.372,bounce_med:16,bounce_proj:6.5,high_rate:0.673,high_med:58,high_proj:34}};
+const ACC=()=>((DW&&DW.stats&&DW.stats.date_acc)||ACC_FALLBACK);
+// a projected date range with its status: ok = still on track (blue), met (green), miss = failed its projection (red)
+function dRange(anchor,proj,key,tail,statusFn){
+  if(!anchor||proj==null) return "";
+  const b=ACC()[key]||{p25:0,p75:0}, lo=addSess(anchor,Math.max(0,proj+b.p25)), hi=addSess(anchor,Math.max(0,proj+b.p75));
+  const [st,why]=statusFn?statusFn(lo,hi):[hi<DW.as_of?"miss":"ok",""];
+  const word={ok:"on track",met:"met",miss:"missed"}[st]||"";
+  const rng=lo===hi?dshort(lo):`${dshort(lo)} – ${dshort(hi)}`;
+  return `<span class="dc-d ${st}" title="${tail?tail+": ":""}${lo} to ${hi} (middle half of past outcomes)${why?" · "+why:""}">${rng}${tail?` · ${tail}`:""}<br>${word}${why?` · ${why}`:""}</span>`;
 }
 function dipCard(r,held){
   const a=ALL.get(r.t)||{}, k=r.card||{}, now=k.now, rec=k.rec||{};
   const cls=r.suspect?"chk":r.low52?"avoid":"dip", pill=r.suspect?"CHECK DATA":r.low52?"AVOID · 52W LOW":"DIP WATCH";
   const rate=k.n?k.bounced/k.n:null;
-  const t=(kk,v,s2)=>`<div class="dc-t"><div class="k">${kk}</div><div class="v">${v}</div><div class="s">${s2}</div></div>`;
+  const t=(kk,v,s2,dd)=>`<div class="dc-t"><div class="k">${kk}</div><div class="v">${v}</div><div class="s">${s2}</div>${dd||""}</div>`;
+  const hit=dipHitDate(r.t,now), lowD=now&&now.low_d, lowLbl=lowD?`from ${dshort(lowD)} low`:"";
+  // 2026-12-06: prices next to the dates. Bounce = half the drop back from the low so far; run peak = low x (1 + typical run), at least the bounce price
+  const PX=v=>(x=>money(x,2))(v), halfPx=now&&now.P&&now.low?now.low+0.5*(now.P-now.low):null, runPx=now&&now.low&&k.run_gain!=null?Math.max(halfPx||0,now.low*(1+k.run_gain)):null;   // a run starts at the bounce, so never below half back
+  const hitPx=now&&now.hit_px?now.hit_px:null;
   const chips=[];
-  if(now) chips.push(`<span class="chip ${now.deeper_than>=0.75?"r":now.deeper_than<=0.25?"g":""}">This dip ${spct(now.depth,0)} from its ${dshort(now.peak_d)} peak, ${now.days}d so far · deeper than ${pct(now.deeper_than,0)} of past dips</span>`);
+  if(now) chips.push(`<span class="chip ${now.deeper_than>=0.75?"r":now.deeper_than<=0.25?"g":""}">This dip ${spct(now.depth,0)} from its ${dshort(now.peak_d)} peak${now.P?` of ${PX(now.P)} to ${PX(now.low)}`:""}, ${now.days}d so far · deeper than ${pct(now.deeper_than,0)} of past dips</span>`);
+  const LT=ACC().late||{};
+  if(now&&k.down&&now.days>2*k.down&&LT.n) chips.push(`<span class="chip a" title="${LT.n} past dips with no bounce by twice their stock's typical dip length">Running 2×+ its typical dip: past dips like this bounced only ${pct(LT.bounced,0)} of the time (median ${days(LT.bounce_med)} vs ${days(LT.bounce_proj)} projected) and ${pct(LT.high_rate,0)} regained the old high (${days(LT.high_med)} vs ${days(LT.high_proj)}). Dates below are optimistic</span>`);
   if(now&&now.longer_than!=null) chips.push(`<span class="chip ${now.longer_than>=0.75?"a":""}">Longer than ${pct(now.longer_than,0)} of past dips</span>`);
   if(r.post_earn) chips.push(`<span class="chip a">Post-earnings fall ${spct(r.big)} on ${dshort(r.big_d)}</span>`);
   if(r.low52) chips.push(`<span class="chip r">New 52-week low: no bounce edge in the backtest</span>`);
@@ -1213,28 +1311,35 @@ function dipCard(r,held){
   if(held.has(r.t)) chips.push(`<span class="chip g">You hold this</span>`);
   if(a.signal) chips.push(`<span class="chip">${esc(a.signal)} · score ${a.matrix_score??"–"}</span>`);
   if(a.earnings_date) chips.push(`<span class="chip${earnSoon(a)?" a":""}">Earnings ${dshort(a.earnings_date)}</span>`);
+  const retLine=(hit,h,q)=>{const d=addSess(hit,+h), act=now&&now.ret?now.ret[h]:null;
+    if(d>DW.as_of||act==null&&d===DW.as_of&&!(now&&now.ret)) return d>DW.as_of?`<span class="dc-d ok" title="${h} sessions after the ${dshort(hit)} −15% day${hitPx&&q.avg!=null?`; ${PX(hitPx)} x (1 ${q.avg<0?"−":"+"} ${Math.abs(q.avg*100).toFixed(0)}%)`:""}">≈ ${dshort(d)}${hitPx&&q.avg!=null?`<br>≈ ${PX(hitPx*(1+q.avg))}`:""}</span>`:`<span class="dc-d past">${dshort(d)}</span>`;
+    if(act==null) return `<span class="dc-d past" title="actual return arrives with the next screener run">${dshort(d)} · passed</span>`;
+    const ok=q.avg==null||act>=q.avg;
+    return `<span class="dc-d ${ok?"met":"miss"}" title="actual return from the ${dshort(hit)} close vs the ${spct(q.avg,0)} average">${dshort(d)}<br>actual ${spct(act,0)}${hitPx?` · ${PX(hitPx*(1+act))}`:""}</span>`;};
   const H=[["5","1 wk"],["10","2 wks"],["20","4 wks"],["40","8 wks"],["60","12 wks"]];
-  const recT=H.map(([h,l])=>{const q=rec[h]||{};return `<div><div class="k">${l}</div><div class="v ${cls2(q.avg)}">${spct(q.avg,0)}</div><div class="s">med ${spct(q.med,0)}<br>up ${q.n?Math.round(q.up*q.n)+"/"+q.n:"–"}</div></div>`}).join("");
+  const recT=H.map(([h,l])=>{const q=rec[h]||{};return `<div><div class="k">${l}</div><div class="v ${cls2(q.avg)}">${spct(q.avg,0)}</div><div class="s">med ${spct(q.med,0)}<br>up ${q.n?Math.round(q.up*q.n)+"/"+q.n:"–"}</div>${hit?retLine(hit,h,q):""}</div>`}).join("");
   const eps=(k.eps||[]).map(e=>`<tr><td title="${e.pk_d}">${dshort(e.pk_d)}</td><td class="neg">${spct(e.depth,0)}</td><td>${e.down}d</td><td>${e.bounce?days(e.to_bounce):'<span class="neg">none</span>'}</td><td>${e.run_gain!=null?`<span class="pos">${spct(e.run_gain,0)}</span><span class="muted"> ${e.run_len}d</span>`:"–"}</td><td class="${cls2(e.r20)}">${spct(e.r20,0)}</td></tr>`).join("");
   return `<article class="dcard ${cls}">
     <div><div class="dc-head"><div><span class="tkr" data-tk="${esc(r.t)}">${esc(r.t)}</span><span class="pill ${cls}">${pill}</span></div><div class="px">${money(r.px,2)}</div></div>
       <div class="dc-sub"><span class="co2">${esc(a.company||"")}${a.category?" · "+esc(a.category):""}</span><span class="neg" style="white-space:nowrap">${spct(r.dd)} off 20d high</span></div></div>
     <div class="dc-chart">${k.chart?dipChart(k.chart,r.low52):""}
       <div class="dc-leg"><span><i style="border-color:var(--ink)"></i>price</span><span><i style="border-color:var(--ink-faint);border-top-style:dashed"></i>200-day avg</span><span><i class="box"></i>past dips, peak → low</span><span>1.5 yrs</span></div></div>
+    ${now?`<div class="dc-anch">Dates count from this dip's ${dshort(now.peak_d)} peak${lowD?`, ${dshort(lowD)} low so far`:""}${hit?` and ${dshort(hit)} −15% day`:""} (data to ${dshort(DW.as_of)}). Ranges = middle half of past outcomes. <i class="ok">Blue</i> on track · <i class="met">green</i> met · <i class="miss">red</i> missed its projection.</div>`:""}
     <div class="dc-tiles">
-      ${t("Bounce rate",k.n?`${k.bounced}/${k.n}`:"–",rate!=null?`${pct(rate,0)} got back half within 12 wks`:"no past dips")}
-      ${t("Time to bounce",days(k.to_bounce),"low → half the drop back")}
-      ${t("Upward run",k.run_gain!=null?`${spct(k.run_gain,0)}`:"–",k.run_len!=null?`lasts ${days(k.run_len)} until a 10% pullback`:"after the bounce")}
-      ${t("Dip length",days(k.down),"peak → low, typical")}
-      ${t("Typical depth",spct(k.depth,0),"peak → low")}
-      ${t("Back to old high",k.to_high_of?`${k.to_high_n}/${k.to_high_of}`:"–",k.to_high!=null?`typically ${days(k.to_high)} after the low`:"within a year")}
+      ${t("Bounce rate",k.n?`${k.bounced}/${k.n}`:"–",rate!=null?`${pct(rate,0)} got back half within 12 wks${halfPx?` · half back = ${PX(halfPx)}`:""}`:"no past dips",hit&&k.n?(()=>{const e=addSess(hit,60), miss=e<DW.as_of;return `<span class="dc-d ${miss?"miss":"ok"}" title="12 weeks after the ${dshort(hit)} −15% day">${dshort(e)} · window ends<br>${miss?"missed · no bounce in 12 wks":"on track"}</span>`})():"")}
+      ${t("Time to bounce",days(k.to_bounce),halfPx?`low → half the drop back<br><b>${PX(now.low)} → ${PX(halfPx)}</b>`:"low → half the drop back",lowD&&k.to_bounce!=null?dRange(lowD,k.to_bounce,"bounce","bounce",(lo,hi)=>hi<DW.as_of?["miss","no bounce yet"]:["ok",""]):"")}
+      ${t("Upward run",k.run_gain!=null?`${spct(k.run_gain,0)}`:"–",k.run_len!=null?`lasts ${days(k.run_len)} until a 10% pullback${runPx?`<br><b>≈ ${PX(runPx)} peak</b>`:""}`:"after the bounce",lowD&&k.run_len!=null?dRange(lowD,k.run_len,"run","run peak",(lo,hi)=>hi<DW.as_of?["miss","no run yet"]:["ok","needs the bounce first"]):"")}
+      ${t("Dip length",days(k.down),"peak → low, typical",now&&k.down!=null?dRange(now.peak_d,k.down,"down","low due",(lo,hi)=>lowD>hi?["miss",`new low ${dshort(lowD)}`]:hi<DW.as_of?["met",`low ${dshort(lowD)}`]:["ok",""]):"")}
+      ${t("Typical depth",spct(k.depth,0),"peak → low",now&&k.depth!=null&&now.P?(()=>{const b=ACC().depth||{p25:0,p75:0}, a=now.P*(1+k.depth+b.p25), z=now.P*(1+k.depth+b.p75), miss=now.low<a;
+        return `<span class="dc-d ${miss?"miss":"ok"}" title="${dshort(now.peak_d)} peak ${money(now.P,2)}; middle half of past lows">${money(a,2)} – ${money(z,2)} low<br>${miss?`missed · low ${money(now.low,2)}`:"on track"}</span>`})():"")}
+      ${t("Back to old high",k.to_high_of?`${k.to_high_n}/${k.to_high_of}`:"–",k.to_high!=null?`typically ${days(k.to_high)} after the low${now&&now.P?`<br><b>back to ${PX(now.P)}</b>`:""}`:"within a year",lowD&&k.to_high!=null?dRange(lowD,k.to_high,"high",money(now.P,2),(lo,hi)=>hi<DW.as_of?["miss","not back yet"]:["ok",""]):"")}
     </div>
     <div class="dc-chips">${chips.join("")}</div>
-    <div class="dc-h">Return after first hitting −15% <small>· average of ${(rec["20"]||{}).n||0} past dips</small></div>
+    <div class="dc-h">Return after first hitting −15% <small>· average of ${(rec["20"]||{}).n||0} past dips${hit?` · this dip hit −15% on ${dshort(hit)}${hitPx?` at ${PX(hitPx)}`:""}`:""}</small></div>
     <div class="dc-rec">${recT}</div>
     ${eps?`<div class="dc-h">Recent dips <small>· newest first</small></div>
     <div class="scroll"><table class="dc-eps"><thead><tr><th>Peak</th><th>Depth</th><th>Down</th><th>Bounce in</th><th>Run after</th><th>4 wks</th></tr></thead><tbody>${eps}</tbody></table></div>`:""}
-    <div class="dc-foot">Days are trading days, medians over 5 years. A <b>bounce</b> = getting back half the drop from the low. The <b>run</b> ends at the first 10% pullback from its high. History is context, not a forecast: across all stocks a strong bounce record only modestly beat a poor one.${window.Valuation?" "+Valuation.button(r.t):""}</div>
+    <div class="dc-foot">Days are trading days, medians over 5 years. <b>Dates</b> are those medians counted forward in HKEX trading days from this dip's own peak, low so far, or −15% day; a new low moves them. Ranges come from a 5-year backtest of how far actual dates landed from these projections (bounce dates are the most reliable, old-high dates the least). A <b>bounce</b> = getting back half the drop from the low. The <b>run</b> ends at the first 10% pullback from its high. History is context, not a forecast: across all stocks a strong bounce record only modestly beat a poor one.${window.Valuation?" "+Valuation.button(r.t):""}${window.ExpectedMove?ExpectedMove.button(Object.assign({ticker:r.t},ALL.get(r.t)||{})):""}</div>
   </article>`;
 }
 const cls2=v=>v==null?"muted":v>=0?"pos":"neg";

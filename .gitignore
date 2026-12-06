@@ -21,5 +21,6 @@
 !dip_watch_data.json
 !vol_regime.json
 !strategy_test.json
+!theme_tracker.json
 !history/
 !history/*.json
