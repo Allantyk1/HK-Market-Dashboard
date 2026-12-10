@@ -502,6 +502,7 @@
   <div id="tabContent"><div class="empty">No data loaded yet.</div></div>
 </section>
 
+<script src="valuation.js"></script>
 <script src="price_alerts.js"></script>
 <footer>
   Personal view · your HK holdings from HK_Trade_Tracker.xlsx · prices in HKD · planning tool, not financial advice<br>
@@ -1049,11 +1050,15 @@ function scanRows(tab){
       .sort((a, b) => (a.near - b.near) || (a.gap - b.gap));
   }
   if (tab === 'BELOW_FAIR'){
-    // HK site has no valuation.js: fall back to the screener's DCF fair value
-    // (already converted to HKD in stock_screener_hk.py). n_methods = 1.
-    const getV = window.Valuation
-      ? (t => Valuation.get(t.ticker))
-      : (t => t.intrinsic_value ? {fair: t.intrinsic_value, n_methods: 1} : null);
+    // 2026-12-10: the Valuation dialog's blended fair value where the dialog
+    // covers the stock (Top 20, watchlist, 3M best, extras); otherwise the
+    // screener's DCF fair value (already in HKD, stock_screener_hk.py), so the
+    // tab still covers the whole list. n_methods = 1 for the screener value.
+    const getV = t => {
+      const v = window.Valuation ? Valuation.get(t.ticker) : null;
+      if (v && v.fair) return v;
+      return t.intrinsic_value ? {fair: t.intrinsic_value, n_methods: 1} : null;
+    };
     return ALL_TICKERS
       .map(t => ({t, v: getV(t)}))
       .filter(r => r.v && r.v.fair && r.t.current_price != null && r.t.current_price < r.v.fair)

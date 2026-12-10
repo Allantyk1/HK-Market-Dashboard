@@ -22,5 +22,7 @@
 !vol_regime.json
 !strategy_test.json
 !theme_tracker.json
+!valuation.js
+!valuation_data.json
 !history/
 !history/*.json
