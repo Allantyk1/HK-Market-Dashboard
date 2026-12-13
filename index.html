@@ -504,6 +504,7 @@
 
 <script src="valuation.js"></script>
 <script src="price_alerts.js"></script>
+<script src="timesfm_forecast.js"></script>
 <footer>
   Personal view · your HK holdings from HK_Trade_Tracker.xlsx · prices in HKD · planning tool, not financial advice<br>
   Universe: Hang Seng Index, Hang Seng TECH, HK large caps &amp; HK ETFs · no HK options data (walls N/A)<br>
@@ -929,7 +930,7 @@ function screenerCard(t, i, extra = ''){
       <div class="card-top">
         <div class="ticker-block">
           <span class="ticker">${t.ticker}</span>
-          ${isRecommended ? '<span class="recommended-tag">TOP 20</span>' : ''}${window.Valuation ? Valuation.bestTag(t.ticker) + Valuation.button(t.ticker) : ''}${window.PriceAlerts ? PriceAlerts.button(t) : ''}
+          ${isRecommended ? '<span class="recommended-tag">TOP 20</span>' : ''}${window.Valuation ? Valuation.bestTag(t.ticker) + Valuation.button(t.ticker) : ''}${window.PriceAlerts ? PriceAlerts.button(t) : ''}${window.TimesFM ? TimesFM.button(t) : ''}
         </div>
         <div style="text-align:right;">
           <div class="price mono">${fmtMoney(t.current_price)}</div>
@@ -1842,6 +1843,8 @@ async function load(){
     // Loaded in parallel and never throws - if the file is missing the cards
     // simply render without the Valuation button.
     const valuationReady = window.Valuation ? Valuation.load() : Promise.resolve(false);
+    // AI forecast popup data (timesfm_forecast.js / forecast_timesfm.py --market hk, 2026-12-13) - optional, never throws.
+    const tfmReady = window.TimesFM ? TimesFM.load() : Promise.resolve(false);
     // Dip-watch data for the "Rebound >=30%" scan tab (2026-11-08) - optional, never throws.
     const dipReady = fetch('dip_watch_data.json?v=' + Date.now(), {cache:'no-store'})
       .then(r => r.ok ? r.json() : null)
@@ -1878,6 +1881,7 @@ async function load(){
     TOP20_SET = new Set((data.top20 || []).map(r => r.ticker));
     updateTabCounts();
     await valuationReady;
+    await tfmReady;
     await dipReady;
     updateScanCounts();
     renderTabContent();
