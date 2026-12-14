@@ -26,3 +26,5 @@
 !valuation_data.json
 !history/
 !history/*.json
+!timesfm_forecast.js
+!timesfm_forecast.json
