@@ -310,6 +310,230 @@
   .rc-ax{font:10px var(--font-data);fill:var(--ink-dim)}
   @media (max-width:600px){.rc{padding:16px 14px}.rc-grid{grid-template-columns:1fr}.rc-big{font-size:28px}}
 </style>
+
+<!-- 2026-12-15: Edge per trade (edge_per_trade.js, shared with the CSP / LEAPS dashboards) -->
+<script>
+/* edge_per_trade.js  (2026-12-15)
+   "Edge per trade" card + monthly trend + table, shared by the US Market, KLSE,
+   Hang Seng and LEAPS dashboards (same idea as the CSP dashboard's My Portfolio section).
+
+     Edge per trade = Win % x Avg win - Loss % x Avg loss = average realized P&L per trade
+
+   A trade is one COMPLETED position: all the sells of one position (same ticker / contract
+   and same opening date) added together, counted in the month of the sale that closed it.
+   Partly sold positions that are still open are listed in a note and counted when they close.
+
+   EdgeCard.render(el, {
+     sells:  [{date:"YYYY-MM-DD", pl:number, closed:bool, key:"group id", label:"name", kind:"STOCK|OPTION"}],
+     start:  "YYYY-MM",            first month shown (default: first sale)
+     asOf:   "YYYY-MM",            last month shown (default: this month)
+     cur:    "$" | "RM" | "HK$",   money prefix
+     split:  [["Stocks", fn(trade)->bool], ["LEAPS", fn]]   optional per-group edge line
+     what:   "shares",             word used in the text (shares / LEAPS / ...)
+     source: "Trade_Tracker.xlsx › My Trades"
+   })
+   Colours come from the page: --panel --panel-2 --ink --ink-dim --ink-faint --line --green --red --blue
+   (a page with other names maps them on .edg, see the LEAPS template). */
+(function () {
+  var CSS = '' +
+    '.edg{margin:0 0 12px}' +
+    '.edg-grid{display:grid;grid-template-columns:minmax(250px,330px) 1fr;gap:12px;margin-bottom:12px}' +
+    '.edg-grid>*{min-width:0}' +
+    '.edg-card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}' +
+    '.edg-hero{display:flex;flex-direction:column;gap:10px}' +
+    '.edg-l{font-size:11.5px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.05em}' +
+    '.edg-big{font-size:34px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}' +
+    '.edg-big small{font-size:13px;font-weight:500;color:var(--ink-dim)}' +
+    '.edg-f{font-size:12px;color:var(--ink-dim);font-variant-numeric:tabular-nums}' +
+    '.edg-subs{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
+    '.edg-sub{background:var(--panel-2);border-radius:9px;padding:7px 9px}' +
+    '.edg-sub .edg-k{font-size:10.5px;color:var(--ink-faint);text-transform:uppercase;letter-spacing:.05em}' +
+    '.edg-sub .edg-v{font-size:15px;font-weight:650;font-variant-numeric:tabular-nums}' +
+    '.edg-sub .edg-d{font-size:11px;color:var(--ink-dim)}' +
+    '.edg-note{font-size:12px;line-height:1.5;color:var(--ink-dim);border-top:1px solid var(--line);padding-top:8px}' +
+    '.edg-note b{color:var(--ink)}' +
+    '.edg-pos{color:var(--green)} .edg-neg{color:var(--red)}' +
+    '.edg-ct{font-size:13px;font-weight:600;margin:0 0 4px;color:var(--ink)}' +
+    '.edg-leg{display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;color:var(--ink-dim);margin:0 0 6px}' +
+    '.edg-leg i{display:inline-block;width:11px;height:11px;border-radius:3px;vertical-align:-1px;margin-right:5px}' +
+    '.edg-leg i.ln{height:2px;vertical-align:3px;border-radius:1px}' +
+    '.edg svg{width:100%;height:auto;display:block}' +
+    '.edg svg text{font:11px var(--font-body,system-ui),system-ui,sans-serif;fill:var(--ink-dim)}' +
+    '.edg-tw{overflow-x:auto}' +
+    '.edg table{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums;min-width:760px}' +
+    '.edg th{font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-faint);font-weight:600;text-align:right;padding:7px 8px;border-bottom:1px solid var(--line)}' +
+    '.edg td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line)}' +
+    '.edg th:first-child,.edg td:first-child{text-align:left}' +
+    '.edg tr.edg-all td{font-weight:650;border-top:2px solid var(--line);border-bottom:0}' +
+    '.edg-foot{font-size:11.5px;color:var(--ink-faint);line-height:1.5;margin-top:8px}' +
+    '.edg-empty{color:var(--ink-dim);font-size:13px}' +
+    '@media (max-width:760px){.edg-grid{grid-template-columns:1fr}}';
+  function addCss() {
+    if (document.getElementById('edg-css')) return;
+    var s = document.createElement('style'); s.id = 'edg-css'; s.textContent = CSS; document.head.appendChild(s);
+  }
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); };
+  var isN = function (v) { return v != null && !isNaN(v); };
+  var mon = function (k, long) { return MON[+k.slice(5, 7) - 1] + ' ' + (long ? k.slice(0, 4) : k.slice(2, 4)); };
+  var pc = function (v) { return isN(v) ? Math.round(v * 100) + '%' : '–'; };
+  var cl = function (v) { return !isN(v) || v === 0 ? '' : v > 0 ? 'edg-pos' : 'edg-neg'; };
+
+  function stats(list) {
+    var w = list.filter(function (t) { return t.pl > 0; }), l = list.filter(function (t) { return t.pl < 0; });
+    var sum = function (a) { return a.reduce(function (s, t) { return s + t.pl; }, 0); };
+    var n = list.length, tot = sum(list), worst = null;
+    l.forEach(function (t) { if (!worst || t.pl < worst.pl) worst = t; });
+    return {n: n, nw: w.length, nl: l.length, wp: n ? w.length / n : null, lp: n ? l.length / n : null,
+            aw: w.length ? sum(w) / w.length : null, al: l.length ? -sum(l) / l.length : null,
+            tot: tot, edge: n ? tot / n : null, worst: worst, lossSum: -sum(l)};
+  }
+  // sells -> completed trades (+ partly sold open positions)
+  function toTrades(sells) {
+    var G = {}, order = [];
+    sells.slice().sort(function (a, b) { return String(a.date || '').localeCompare(String(b.date || '')); }).forEach(function (s) {
+      if (!s.date || !isN(s.pl)) return;
+      var k = s.key || s.label;
+      if (!G[k]) { G[k] = []; order.push(k); }
+      G[k].push(s);
+    });
+    var trades = [], partial = [];
+    order.forEach(function (k) {
+      var g = G[k], last = g[g.length - 1], pl = g.reduce(function (s, x) { return s + x.pl; }, 0);
+      var t = {key: k, label: last.label, kind: last.kind, date: last.date, pl: Math.round(pl * 100) / 100, sells: g.length};
+      (last.closed ? trades : partial).push(t);
+    });
+    return {trades: trades, partial: partial};
+  }
+  function money(cur) {
+    return function (v, sign) {
+      if (!isN(v)) return '–';
+      var a = Math.abs(v), s = a.toLocaleString('en-US', {maximumFractionDigits: a < 100 ? 2 : 0, minimumFractionDigits: 0});
+      return (v < 0 ? '−' : sign && v > 0 ? '+' : '') + cur + s;
+    };
+  }
+  function chart(pts, M) {
+    var w = 640, h = 240, m = {l: 62, r: 12, t: 12, b: 28}, n = pts.length;
+    var vals = [0];
+    pts.forEach(function (p) { if (p.m.n) vals.push(p.m.edge); if (p.c.n) vals.push(p.c.edge); });
+    var max = Math.max.apply(null, vals), min = Math.min.apply(null, vals);
+    if (max === min) max = min + 100;
+    var pad = (max - min) * 0.12; max += pad; if (min < 0) min -= pad;
+    var Y = function (v) { return h - m.b - (h - m.t - m.b) * (v - min) / (max - min); };
+    var g = '';
+    for (var i = 0; i <= 4; i++) {
+      var v = min + (max - min) * i / 4, y = Y(v);
+      g += '<line x1="' + m.l + '" x2="' + (w - m.r) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)" stroke-width="1"/>' +
+        '<text x="' + (m.l - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + M(Math.round(v)) + '</text>';
+    }
+    var slot = (w - m.l - m.r) / n, bw = Math.min(34, slot * 0.5), y0 = Y(0), line = [], step = Math.ceil(n / 12);
+    pts.forEach(function (p, k) {
+      var cx = m.l + slot * (k + 0.5), tip = mon(p.k, true) + '\n';
+      if (p.m.n) {
+        var y1 = Y(p.m.edge), top = Math.min(y0, y1), hh = Math.max(1, Math.abs(y1 - y0)), r = Math.min(4, hh / 2), x = cx - bw / 2;
+        var d = p.m.edge >= 0 ?
+          'M' + x + ',' + (top + hh) + 'V' + (top + r) + 'Q' + x + ',' + top + ' ' + (x + r) + ',' + top + 'H' + (x + bw - r) + 'Q' + (x + bw) + ',' + top + ' ' + (x + bw) + ',' + (top + r) + 'V' + (top + hh) + 'Z' :
+          'M' + x + ',' + top + 'V' + (top + hh - r) + 'Q' + x + ',' + (top + hh) + ' ' + (x + r) + ',' + (top + hh) + 'H' + (x + bw - r) + 'Q' + (x + bw) + ',' + (top + hh) + ' ' + (x + bw) + ',' + (top + hh - r) + 'V' + top + 'Z';
+        g += '<path d="' + d + '" fill="var(--blue)"/>';
+        tip += 'Edge ' + M(p.m.edge, true) + '/trade · ' + p.m.n + ' trade' + (p.m.n === 1 ? '' : 's') +
+          '\nWin ' + pc(p.m.wp) + ' × ' + (p.m.aw ? M(p.m.aw) : M(0)) + ' − Loss ' + pc(p.m.lp) + ' × ' + (p.m.al ? M(p.m.al) : M(0));
+      } else tip += 'No trades closed';
+      if (p.c.n) { line.push([cx, Y(p.c.edge)]); tip += '\nTo date ' + M(p.c.edge, true) + '/trade (' + p.c.n + ')'; }
+      if (k % step === 0) g += '<text x="' + cx + '" y="' + (h - m.b + 17) + '" text-anchor="middle">' + mon(p.k) + ' · ' + p.m.n + '</text>';
+      g += '<rect x="' + (cx - slot / 2) + '" y="' + m.t + '" width="' + slot + '" height="' + (h - m.t - m.b) + '" fill="transparent"><title>' + esc(tip) + '</title></rect>';
+    });
+    g += '<line x1="' + m.l + '" x2="' + (w - m.r) + '" y1="' + y0 + '" y2="' + y0 + '" stroke="var(--ink-faint)" stroke-width="1"/>';
+    if (line.length) {
+      g += '<polyline fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" pointer-events="none" points="' +
+        line.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ') + '"/>';
+      line.forEach(function (q) { g += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="4" fill="var(--ink)" stroke="var(--panel)" stroke-width="2" pointer-events="none"/>'; });
+    }
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="Edge per trade by month, with the cumulative edge to date">' + g + '</svg>';
+  }
+
+  function render(el, o) {
+    if (!el) return;
+    addCss();
+    o = o || {};
+    var M = money(o.cur || '$'), what = o.what || 'positions';
+    var T = toTrades(o.sells || []), now = new Date();
+    var asOf = o.asOf || (now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2));
+    var first = T.trades.length ? T.trades.map(function (t) { return t.date.slice(0, 7); }).sort()[0] : asOf;
+    var start = o.start || first;
+    var months = [], y = +start.slice(0, 4), mm = +start.slice(5, 7);
+    while (y * 100 + mm <= +asOf.slice(0, 4) * 100 + +asOf.slice(5, 7)) { months.push(y + '-' + ('0' + mm).slice(-2)); mm++; if (mm === 13) { y++; mm = 1; } }
+    var inM = {}; months.forEach(function (k) { inM[k] = []; });
+    var all = [], before = 0;
+    T.trades.forEach(function (t) { var k = t.date.slice(0, 7); if (inM[k]) { inM[k].push(t); all.push(t); } else if (k < start) before++; });
+    var S = stats(all);
+    var partSum = T.partial.reduce(function (s, t) { return s + t.pl; }, 0);
+    var partTxt = T.partial.length ? ' ' + T.partial.length + ' partly sold position' + (T.partial.length === 1 ? ' is' : 's are') + ' still open (' + M(partSum, true) +
+      ' realized so far) and will count when ' + (T.partial.length === 1 ? 'it closes' : 'they close') + '.' : '';
+    var head = '<p class="edg-lede" style="margin:0 0 10px;color:var(--ink-dim);font-size:13px;line-height:1.5">What an average closed trade makes or loses: <b>Win % × Avg win − Loss % × Avg loss</b>. ' +
+      'A trade is one <b>completed</b> ' + esc(what) + ' position (all its sells added together), counted in the month of the sale that closed it' +
+      (start ? ', from <b>' + mon(start, true) + '</b>' : '') + '. Dividends are not trades and are left out.' + partTxt +
+      (before ? ' ' + before + ' trade' + (before === 1 ? '' : 's') + ' closed before ' + mon(start, true) + ' not counted.' : '') + '</p>';
+    if (!S.n) {
+      el.innerHTML = '<div class="edg">' + head + '<div class="edg-card edg-empty">No completed trades yet. The card fills in once a position is fully sold.</div></div>';
+      return;
+    }
+    var be = S.aw && S.al ? S.al / (S.aw + S.al) : null, pay = S.aw && S.al ? S.aw / S.al : null, note;
+    if (be == null) note = S.nl ? 'No winning trade yet.' : 'No losing trade yet, so there is no break-even win rate to compare against.';
+    else {
+      var gap = S.wp - be;
+      note = 'Break-even win rate <b>' + pc(be) + '</b>: each loss costs about <b>' + (S.al / S.aw).toFixed(1) + ' average wins</b>. ' +
+        (gap >= 0 ? 'Your ' + pc(S.wp) + ' is ' + Math.round(gap * 100) + ' points above it.' :
+          'Your ' + pc(S.wp) + ' is ' + Math.round(-gap * 100) + ' points <b>below</b> it, so the edge stays negative until wins get bigger or losses smaller.');
+    }
+    if (S.worst) note += ' Largest loss: ' + esc(S.worst.label) + ' ' + M(S.worst.pl, true) + ' (' + Math.round(-S.worst.pl / S.lossSum * 100) + '% of all losses).';
+    if (o.split && o.split.length) {
+      note += '<br>' + o.split.map(function (sp) {
+        var s = stats(all.filter(sp[1]));
+        return esc(sp[0]) + ' ' + (s.n ? M(s.edge, true) + '/trade (' + s.n + ')' : 'none');
+      }).join(' · ');
+    }
+    var hero = '<div class="edg-card edg-hero"><div class="edg-l">Edge per trade · ' + S.n + ' completed</div>' +
+      '<div class="edg-big ' + cl(S.edge) + '">' + M(S.edge, true) + ' <small>/ trade</small></div>' +
+      '<div class="edg-f">' + pc(S.wp) + ' × ' + M(S.aw || 0) + ' − ' + pc(S.lp) + ' × ' + M(S.al || 0) + '</div>' +
+      '<div class="edg-subs">' +
+      '<div class="edg-sub"><div class="edg-k">Win %</div><div class="edg-v">' + pc(S.wp) + '</div><div class="edg-d">' + S.nw + ' of ' + S.n + ' trades</div></div>' +
+      '<div class="edg-sub"><div class="edg-k">Avg win</div><div class="edg-v edg-pos">' + (S.aw ? M(S.aw, true) : '–') + '</div><div class="edg-d">' + (pay ? 'payoff ' + pay.toFixed(2) + ' : 1' : '&nbsp;') + '</div></div>' +
+      '<div class="edg-sub"><div class="edg-k">Loss %</div><div class="edg-v">' + pc(S.lp) + '</div><div class="edg-d">' + S.nl + ' trade' + (S.nl === 1 ? '' : 's') + (S.n - S.nw - S.nl ? ' · ' + (S.n - S.nw - S.nl) + ' flat' : '') + '</div></div>' +
+      '<div class="edg-sub"><div class="edg-k">Avg loss</div><div class="edg-v edg-neg">' + (S.al ? M(-S.al, true) : '–') + '</div><div class="edg-d">total ' + M(S.tot, true) + '</div></div>' +
+      '</div><div class="edg-note">' + note + '</div></div>';
+    var run = [], pts = [], rows = '';
+    months.forEach(function (k) {
+      run = run.concat(inM[k]);
+      var a = stats(inM[k]), c = stats(run);
+      pts.push({k: k, m: a, c: c});
+      rows += '<tr><td>' + mon(k, true) + '</td><td>' + a.n + '</td><td>' + pc(a.wp) + '</td><td class="edg-pos">' + (a.aw ? M(a.aw, true) : '–') +
+        '</td><td>' + pc(a.lp) + '</td><td class="edg-neg">' + (a.al ? M(-a.al, true) : '–') + '</td><td class="' + cl(a.edge) + '"><b>' + (a.n ? M(a.edge, true) : '–') +
+        '</b></td><td class="' + cl(c.edge) + '">' + (c.n ? M(c.edge, true) : '–') + '</td><td class="' + cl(a.tot) + '">' + (a.n ? M(a.tot, true) : '–') + '</td></tr>';
+    });
+    rows += '<tr class="edg-all"><td>All</td><td>' + S.n + '</td><td>' + pc(S.wp) + '</td><td class="edg-pos">' + (S.aw ? M(S.aw, true) : '–') + '</td><td>' + pc(S.lp) +
+      '</td><td class="edg-neg">' + (S.al ? M(-S.al, true) : '–') + '</td><td class="' + cl(S.edge) + '"><b>' + M(S.edge, true) + '</b></td><td>–</td><td class="' + cl(S.tot) + '">' + M(S.tot, true) + '</td></tr>';
+    var ch = '<div class="edg-card"><div class="edg-ct">Edge per trade by month</div>' +
+      '<div class="edg-leg"><span><i style="background:var(--blue)"></i>That month\'s completed trades</span><span><i class="ln" style="background:var(--ink)"></i>All trades to date (cumulative)</span><span>Month · trades</span></div>' +
+      chart(pts, M) + '</div>';
+    el.innerHTML = '<div class="edg">' + head + '<div class="edg-grid">' + hero + ch + '</div>' +
+      '<div class="edg-card" style="padding:6px 8px"><div class="edg-tw"><table><thead><tr><th>Month</th><th>Trades</th><th>Win %</th><th>Avg win</th><th>Loss %</th><th>Avg loss</th>' +
+      '<th title="Win % × Avg win − Loss % × Avg loss = average realized P&amp;L per completed trade">Edge / trade</th><th title="Edge per trade over every trade completed up to the end of that month">Edge to date</th><th>Realized</th></tr></thead><tbody>' + rows + '</tbody></table></div></div>' +
+      '<div class="edg-foot">Win = realized P&amp;L above zero after fees; loss = below zero. Edge per trade = total realized on completed trades ÷ their number, so it already includes the occasional big loss. ' +
+      'Monthly bars jump around with few trades: read the cumulative line for the trend.' + (o.source ? ' From ' + esc(o.source) + '.' : '') + '</div></div>';
+  }
+  window.EdgeCard = {render: render, toTrades: toTrades, stats: stats};
+})();
+
+/* page adapter */
+function renderEdgeSection(T,PUBLIC){
+  const el=document.getElementById("edgePanel"); if(!el||!T) return;
+  const X=T.portfolio&&T.portfolio.realized&&T.portfolio.realized.pnl;
+  if(PUBLIC||!X||!X.months||!X.months.length){el.innerHTML="";return}
+  EdgeCard.render(el,{sells:(X.items||[]).filter(i=>i.type==="SELL").map(i=>({date:i.date,pl:i.pl,closed:i.result==="Closed",
+      key:(i.label||i.ticker)+"|"+(i.opened||""),label:i.label||i.ticker,kind:i.kind})),
+    start:X.start_month,asOf:X.months[X.months.length-1].ym,cur:"HK$",what:"share",source:"HK_Trade_Tracker.xlsx › My Trades"});
+}
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -454,6 +678,8 @@
       <div class="panel"><h3>Cumulative realized P&amp;L, year to date</h3><div style="position:relative;height:260px"><canvas id="pnlCum"></canvas></div></div>
     </div>
     <div class="panel" style="margin-bottom:12px"><div class="scroll"><table id="pnlTbl"></table></div></div>
+    <h3 style="margin:18px 0 8px;font-size:15px">Edge per trade</h3>
+    <div id="edgePanel"></div>
     <div class="upl" style="justify-content:space-between;margin:18px 0 8px"><h3 style="margin:0;font-size:15px">Closed trades &amp; dividends</h3><button type="button" class="btn ghost" id="pnlCollapse" style="font:600 12px var(--font-body);color:var(--ink-dim);background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer">Collapse all months</button></div>
     <div class="panel"><div class="scroll freeze"><table id="pnlItems"></table></div>
       <p class="note" id="pnlNote"></p></div>
@@ -1526,7 +1752,7 @@ function render(){
   try{renderDipWatch(held)}catch(e){console.error("Dip watch:",e)}
   try{renderMarket(pf)}catch(e){console.error("Market & rotation:",e)}
   try{window.PriceAlerts&&PriceAlerts.refresh()}catch(e){console.error("Price alerts:",e)}
-  if(!PNL_DONE){PNL_DONE=true; try{renderPnl()}catch(e){console.error("Actual P&L:",e)}}
+  if(!PNL_DONE){PNL_DONE=true; try{renderPnl()}catch(e){console.error("Actual P&L:",e)} try{renderEdgeSection(T,PUBLIC)}catch(e){console.error("Edge per trade:",e)}}
   document.querySelectorAll("#useTrim button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===P.useTrim)));
   document.querySelectorAll("#cap button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.v===+P.cap)));
   document.querySelectorAll("#fallback button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===(P.fallback||"combo"))));
