@@ -469,6 +469,7 @@
     <button class="tab-btn scan-tab" data-tab="BELOW_SUPPORT">Below Support <span class="tab-count" id="countBelowSupport">0</span></button>
     <button class="tab-btn scan-tab" data-tab="BELOW_FAIR">Below Fair Value <span class="tab-count" id="countBelowFair">0</span></button>
     <button class="tab-btn scan-tab" data-tab="REBOUND">Rebound ≥30% <span class="tab-count" id="countRebound">0</span></button>
+    <button class="tab-btn scan-tab" data-tab="AI_UP" title="AI (TimesFM) median forecast above today's close">AI Upside <span class="tab-count" id="countAiUp">0</span></button>
   </div>
   <div class="search-row">
     <input type="text" class="search-input" id="tickerSearch" placeholder="Search by ticker or name…">
@@ -496,6 +497,13 @@
     <span class="gap-wrap">by at least
       <input type="range" id="supportGap" min="10" max="40" step="1" value="10" aria-label="Minimum gap below the average entry">
       <span class="mono" id="supportGapVal">10%</span>
+    </span>
+  </div>
+  <!-- AI Upside slider (2026-12-21): median ~1-month forecast at least this far above the close -->
+  <div class="scan-ctrl" id="aiCtrl">
+    <span class="gap-wrap">AI median at least
+      <input type="range" id="aiGap" min="0" max="20" step="1" value="0" aria-label="Minimum AI median gain above the close">
+      <span class="mono" id="aiGapVal">&gt;0%</span> above the close
     </span>
   </div>
   <div class="result-count" id="resultCount"></div>
@@ -1017,7 +1025,11 @@ function screenerCard(t, i, extra = ''){
 //    This is a historical hit rate, not a forecast probability.
 const REBOUND_GAIN = 0.30, REBOUND_ODDS = 0.70, REBOUND_NEAR = 0.60, REBOUND_MIN_N = 5;
 const FAIR_STRETCH = 2.5; // fair value > 2.5x price -> flag as "check the methods"
-const SCAN_TABS = new Set(['BELOW_SUPPORT', 'BELOW_FAIR', 'REBOUND']);
+const SCAN_TABS = new Set(['BELOW_SUPPORT', 'BELOW_FAIR', 'REBOUND', 'AI_UP']);
+// AI_UP (2026-12-21) - AI (TimesFM) median forecast for ~1 month ahead is above today's
+// close by at least AI_MIN (slider 0-20%, 0 = above at all). Data: timesfm_forecast.js.
+let AI_MIN = 0;
+try { const v = +localStorage.getItem('market-desk-aiup'); if (v >= 0 && v <= 20) AI_MIN = v / 100; } catch (e) {}
 let SUPPORT_BASIS = 'm';   // 'w' = past 5 sessions, '2w' = past 10, 'm' = past 21
 const SUPPORT_BASES = {w: {key: 'avg_entry_w', label: 'week'}, '2w': {key: 'avg_entry_2w', label: '2 weeks'}, m: {key: 'avg_entry_m', label: 'month'}};
 let SUPPORT_GAP = 0.10;    // minimum gap below that average (slider, 10-40%)
@@ -1039,6 +1051,7 @@ function reboundOdds(d){
 }
 
 function scanRows(tab){
+  if (tab === 'AI_UP') return aiUpRows();
   if (tab === 'BELOW_SUPPORT'){
     // avg_entry_w / avg_entry_m: average daily Entry - Support over the 5 / 21
     // sessions before the latest close (generate_dashboard_data.py). Stocks at a
@@ -1084,7 +1097,13 @@ function scanRows(tab){
   return [];
 }
 
+function aiUpRows(){
+  if (!window.TimesFM || !TimesFM.upside) return [];
+  return TimesFM.upside(AI_MIN).map(u => ({t: ALL_TICKERS_MAP.get(u.t), u, near: false})).filter(r => r.t);
+}
+
 function scanWhy(tab, r){
+  if (tab === 'AI_UP') return TimesFM.upsideWhy(r.u);
   const pct = v => (Math.abs(v) * 100).toFixed(1) + '%';
   const low52 = atNew52wLow(r.t.ticker) ? '<span class="warn">⚠ at a new 52-week low</span>' : '';
   if (tab === 'BELOW_SUPPORT'){
@@ -1106,6 +1125,12 @@ function scanWhy(tab, r){
 }
 
 const SCAN_NOTES = {
+  get AI_UP(){
+    const M = (window.TimesFM && TimesFM.meta && TimesFM.meta()) || {};
+    const end = M.end ? ', to ' + new Date(M.end + 'T00:00:00').toLocaleDateString('en-US', {month: 'short', day: 'numeric'}) : '';
+    const mkt = M.shareUp != null ? ` Across all ${M.n} tickers it forecasts, ${Math.round(M.shareUp * 100)}% have a median above today's close.` : '';
+    return `Tickers whose <b>AI forecast median</b> for about a month ahead (${M.days || 21} trading days${end}) is <b>${AI_MIN > 0 ? 'at least ' + Math.round(AI_MIN * 100) + '% ' : ''}above today's close</b>. Best median first.${mkt} Google's TimesFM looks only at past daily closes - no news, earnings or market mood - and its report card is <b>${M.status || 'not graded'}</b>, so treat this as a second opinion on direction next to the screener's own signal, not a buy list. Tap "AI fcst" on a card for the full fan chart.`;
+  },
   BELOW_SUPPORT: `Stocks whose price has fallen <b>below the average "Entry - Support" price of the past week, 2 weeks or month</b> by at least the gap you set. Today's entry always sits just under today's price, so the average of where it sat recently is the line to test. Sorted deepest first. Stocks at a new 52-week low are listed separately at the bottom: in the Oct 23 dip backtest those had no edge. In a 90-day check, the monthly line had the better 20-day follow-through (+1.3% avg vs -1.0% for all stocks) - a small edge, not a sure bounce.`,
   BELOW_FAIR: `Stocks trading <b>below their DCF fair value</b> from the HK screener (free cash flow converted to HKD). DCF is one method only and is rough for A+H dual-listed names and banks/insurers - treat a very large gap with suspicion.`,
   REBOUND: `Stocks now <b>15%+ below their 20-day high</b> whose own past 15%+ dips ran <b>≥30% off the low at least 70% of the time</b> (at least ${REBOUND_MIN_N} past dips). The 30% is measured from the dip low to the run's high before a 10% pullback, so it is the best-case exit, not a hold-to-date return. This is each stock's own history, not a forecast: the Oct 23 backtest found a strong past bounce record only slightly improved the next dip's outcome. Leveraged ETFs (SOXL, GGLL…) qualify easily because they move 2-3×.`
@@ -1124,7 +1149,8 @@ function renderScanTab(q){
   const mainLabel = activeTab === 'REBOUND' ? 'at 70%+' : 'main list';
   countEl.textContent = near.length ? `${main.length + near.length} tickers · ${main.length} ${mainLabel} · ${near.length} ${nearLabel}` : `${main.length} tickers`;
   const note = `<div class="scan-note">${SCAN_NOTES[activeTab]}</div>`;
-  const missing = (activeTab === 'REBOUND' && !DIP_WATCH) ? '<div class="empty">dip_watch_data.json did not load.</div>' : '';
+  const missing = (activeTab === 'REBOUND' && !DIP_WATCH) ? '<div class="empty">dip_watch_data.json did not load.</div>'
+    : (activeTab === 'AI_UP' && !(window.TimesFM && TimesFM.meta && TimesFM.meta())) ? '<div class="empty">timesfm_forecast.json did not load.</div>' : '';
   if (!main.length && !near.length){ el.innerHTML = note + missing + '<div class="empty">No matches.</div>'; return; }
   let i = 0;
   let html = note + main.map(r => screenerCard(r.t, i++, scanWhy(activeTab, r))).join('');
@@ -1146,6 +1172,7 @@ function updateScanCounts(){
   document.getElementById('countBelowSupport').textContent = scanRows('BELOW_SUPPORT').length;
   document.getElementById('countBelowFair').textContent = scanRows('BELOW_FAIR').length;
   document.getElementById('countRebound').textContent = scanRows('REBOUND').length;
+  document.getElementById('countAiUp').textContent = scanRows('AI_UP').length;
 }
 
 function renderTabContent(){
@@ -1158,6 +1185,7 @@ function renderTabContent(){
   updateKdjChipCounts(); // keep chip counts scoped to whichever Signal tab is now active
 
   document.getElementById('supportCtrl').classList.toggle('visible', activeTab === 'BELOW_SUPPORT');
+  document.getElementById('aiCtrl').classList.toggle('visible', activeTab === 'AI_UP');
   if (SCAN_TABS.has(activeTab)){ renderScanTab(q); return; }
 
   if (activeTab === 'PORTFOLIO'){
@@ -1775,6 +1803,17 @@ document.getElementById('supportBasis').addEventListener('click', (e) => {
   SUPPORT_BASIS = b.dataset.basis;
   onSupportChange();
 });
+// AI Upside slider (2026-12-21)
+(function(){
+  const g = document.getElementById('aiGap'), v = document.getElementById('aiGapVal');
+  const show = () => { v.textContent = (+g.value === 0 ? '>0' : '+' + g.value) + '%'; };
+  g.value = Math.round(AI_MIN * 100); show();
+  g.addEventListener('input', () => {
+    AI_MIN = Number(g.value) / 100; show();
+    try { localStorage.setItem('market-desk-aiup', g.value); } catch (e) {}
+    if (ALL_TICKERS.length){ updateScanCounts(); renderTabContent(); }
+  });
+})();
 document.getElementById('supportGap').addEventListener('input', (e) => {
   SUPPORT_GAP = Number(e.target.value) / 100;
   onSupportChange();

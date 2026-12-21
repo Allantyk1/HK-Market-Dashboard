@@ -246,5 +246,39 @@
     e.preventDefault(); e.stopPropagation(); open(el.dataset.tfm);
   }, true);
 
-  window.TimesFM = {load, has, button, open};
+
+  /* 2026-12-21: AI Upside scan - stocks whose median ~1-month forecast (p50) is above
+     today's close, for the screener's "AI Upside" tab and its slider.
+       TimesFM.upside(min)  -> [{t, px, med, p10, p30, p70, p90, medPx, hist}] sorted by median, best first.
+                               min = slider value as a fraction (0 -> median above the close at all)
+       TimesFM.upsideWhy(r) -> one line of HTML for the card
+       TimesFM.meta()       -> {asOf, end, days, status, n, shareUp} */
+  function upside(min) {
+    if (!DATA || !DATA.tickers) return [];
+    const m = Math.max(0, +min || 0), out = [];
+    Object.keys(DATA.tickers).forEach(t => {
+      const d = DATA.tickers[t];
+      if (!d || !d.ret || d.ret[2] == null || !d.px) return;
+      const med = d.ret[2];
+      if (m > 0 ? med >= m : med > 0)
+        out.push({t, px: d.px, med, p10: d.ret[0], p30: d.ret[1], p70: d.ret[3], p90: d.ret[4], medPx: d.px * (1 + med), hist: d.hist || 0});
+    });
+    return out.sort((a, b) => b.med - a.med);
+  }
+  function meta() {
+    if (!DATA) return null;
+    const f = DATA.future_dates || [];
+    return {asOf: DATA.as_of, end: f[f.length - 1] || null, days: DATA.horizon_days, status: DATA.status || '',
+            n: DATA.n || Object.keys(DATA.tickers || {}).length, shareUp: DATA.market ? DATA.market.share_up : null};
+  }
+  function upsideWhy(r) {
+    if (!r) return '';
+    const M = meta() || {}, end = M.end ? `~${dshort(M.end)}` : `in ${M.days || 21} trading days`;
+    const wide = r.p10 != null && r.p10 < -0.10 ? ' <span class="warn">⚠ wide range: 1 in 10 outcomes is 10%+ lower</span>' : '';
+    const young = r.hist ? ` <span class="muted">· only ${r.hist} days of history</span>` : '';
+    return `<div class="scan-why">AI median <b>${spct(r.med)}</b> by ${end} → <b>${money(r.medPx)}</b>`
+      + ` · likely range ${spct(r.p10, 0)} to ${spct(r.p90, 0)} <span class="muted">(p10–p90) · report card: ${esc(M.status || 'n/a')}</span>${young}${wide}</div>`;
+  }
+
+  window.TimesFM = {load, has, button, open, upside, upsideWhy, meta};
 })();
