@@ -294,6 +294,7 @@
   .rc-note{font-size:11.5px;color:var(--ink-dim);margin-top:10px;line-height:1.5}
   .rc-btn{font:600 12px var(--font-body);background:var(--panel-2);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:7px 12px;cursor:pointer}
   .rc-btns{display:flex;gap:8px;flex-wrap:wrap}
+  a.rc-btn{text-decoration:none;display:inline-flex;align-items:center}
   .rc-foot{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:center}
   .rc-desk{display:inline-block;text-decoration:none;background:var(--amber);color:#111;border-color:var(--amber);padding:9px 16px;font-size:13px}
   .rc-desk:hover{filter:brightness(1.08)}
@@ -689,6 +690,7 @@ function renderEdgeSection(T,PUBLIC){
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="timesfm_forecast.js"></script><!-- 2026-12-21: AI Fcst button on the stock card -->
 <script src="price_alerts.js"></script>
 <script>
 (function(){
@@ -1914,6 +1916,7 @@ function mountAlerts(){
 // friends, dashboard_data.json for you), so friends never see your holdings.
 (function(){
   let dlg=null;
+  if(window.TimesFM) TimesFM.load();  // so the AI Fcst button is ready when a card opens
   const num=v=>v!=null&&v!==""&&!isNaN(v);
   const sgn=(v,dp=2)=>num(v)?(v>=0?"+":"−")+Math.abs(v).toFixed(dp):"–";
   const row=(k,v,cls="",note="")=>`<div class="rc-row"><span>${k}</span><b class="${cls}">${v}${note?`<i>${note}</i>`:""}</b></div>`;
@@ -1964,7 +1967,10 @@ function mountAlerts(){
     if(held) h+=`<span class="rc-pill a">HELD ${(+held.shares).toLocaleString("en-US",{maximumFractionDigits:4})} sh @ ${money(held.avg_cost,2)} · ${spct(held.gain_pct)}</span>`;
     h+=`<div class="rc-btns">`;
     if(val&&window.Valuation&&Valuation.has(t)) h+=`<button class="rc-btn rc-val" data-t="${esc(t)}">Valuation ›</button>`;
-    h+=`<button class="rc-btn rc-trend" data-t="${esc(t)}">Trend chart ›</button></div>`;
+    h+=`<button class="rc-btn rc-trend" data-t="${esc(t)}">Trend chart ›</button>`;
+    // 2026-12-21: AI forecast popup (timesfm_forecast.js) + link to this stock on the Market Desk screener
+    if(window.TimesFM&&TimesFM.has(t)) h+=`<button class="rc-btn" data-tfm="${esc(t)}">AI Fcst ›</button>`;
+    h+=`<a class="rc-btn" href="${PUBLIC?"public.html":"index.html"}?t=${encodeURIComponent(t)}">Market screener ›</a></div>`;
     h+=`</div><div class="rc-chart" id="rcChart" hidden></div>`;
     if(a){
       h+=`<div class="rc-h">Buy / sell plan</div><div class="rc-grid">`+
@@ -2008,6 +2014,8 @@ function mountAlerts(){
         row("Ex-dividend date",a.ex_div_date?esc(a.ex_div_date):"–",num(a.ex_div_days)&&a.ex_div_days>=0&&a.ex_div_days<=7?"g":"",num(a.ex_div_days)?(a.ex_div_days>=0?`in ${a.ex_div_days}d`:`${-a.ex_div_days}d ago`):"")+
         `</div>`;
     }
+    // up from recent low (2026-12-23): filled by fillLowUp() from history/<T>.json
+    if(a) h+=`<div class="rc-h">Bounce from recent low</div><div id="rcLowUp" data-t="${esc(t)}"><p class="rc-note">Loading…</p></div>`;
     if(dip){
       const cd=dip.card||{}, r20=cd.rec&&cd.rec["20"];
       h+=`<div class="rc-h">Dip &amp; rebound record</div><div class="rc-grid">`+
@@ -2030,6 +2038,52 @@ function mountAlerts(){
   }
   // ---- Trend chart inside the card (2026-11-21): history/<T>.json, drawn as SVG
   const HIST={};
+  // ---- Up from recent low (2026-12-23, same as the KLSE card) ----
+  // Recent low = lowest CLOSE of the last 20 sessions (the CSP card's 20-day low): the low of the
+  // current swing. The 63-session (~3 month) low is the bottom of the bigger move. Closing prices
+  // from history/<T>.json (90 sessions, no intraday lows); shares the Trend chart's cache.
+  function lowFrom(P,L,n){const N=P.length,f=Math.max(0,N-n);let lo=Infinity,li=-1;
+    for(let i=f;i<N;i++)if(num(P[i])&&P[i]>0&&P[i]<lo){lo=P[i];li=i}
+    if(li<0||!num(P[N-1]))return null;return {lo,date:L[li]||"",ago:N-1-li,pct:(P[N-1]/lo-1)*100,n:N-f}}
+  // Card verdict (2026-12-23, same rules as the KLSE card): SELL / AVOID, TOO EARLY, NOT A BUY YET,
+  // WAIT FOR PULLBACK or GOOD BUY, from the bounce plus the card's own numbers.
+  const vbox=(k,hd,tx)=>`<div class="rc-verdict ${k}"><b>${hd}</b><span>${tx}</span></div>`;
+  function verdict(a,m1){
+    if(!a||!m1) return "";
+    const px=num(a.current_price)?+a.current_price:null, stop=num(a.risk_line)?+a.risk_line:null, up=num(a.resistance_upper_bb)?+a.resistance_upper_bb:null;
+    const ent=num(a.suggested_entry)?+a.suggested_entry:null, rr=num(a.rr_ratio)?+a.rr_ratio:null, sig=String(a.signal||"").toUpperCase();
+    if(px!=null&&stop!=null&&px<stop) return vbox("sell","SELL / AVOID",`Closed at ${money(px,2)}, below the risk line (${money(stop,2)}). Sell if you hold it; don't buy.`);
+    if(sig==="SELL") return vbox("sell","SELL / AVOID",`SELL signal (Matrix score ${num(a.matrix_score)?(a.matrix_score>0?"+":"")+a.matrix_score:"–"}). Sell or trim if you hold it; don't buy until it turns.`);
+    if(m1.ago<=2) return vbox("early","TOO EARLY",`The 20-day low is only ${m1.ago===0?"today":m1.ago+" trading day"+(m1.ago===1?"":"s")+" old"}, so the fall may not have stopped. Look again after 3 trading days.`);
+    if(sig!=="BUY") return vbox("watch","NOT A BUY YET",`${esc(sig||"No signal")}${num(a.matrix_score)?`: Matrix score ${a.matrix_score>0?"+":""}${a.matrix_score} (BUY needs +2)`:""}${a.macd_trend&&a.macd_trend!=="RISING"?" · MACD "+esc(a.macd_trend).toLowerCase():""}. Keep it on the watchlist and wait for a BUY signal.`);
+    const why=[];
+    if(m1.pct>15) why.push(`already ${m1.pct.toFixed(1)}% off the low`);
+    if(rr!=null&&Math.round(rr*10)/10<1.5) why.push(`reward / risk ${rr.toFixed(1)}×`);
+    if(px!=null&&up!=null&&px>=up) why.push(`at or above the upper band (${money(up,2)})`);
+    if(!why.length) return vbox("buy","GOOD BUY",`BUY signal, low has held for ${m1.ago} trading days, early in the bounce${rr!=null?", reward / risk "+rr.toFixed(1)+"×":""}.${stop!=null?" Stop: "+money(stop,2)+" (risk line).":""}`);
+    const at=ent!=null&&px!=null&&ent<px?` Price to wait for: ${money(ent,2)} (Entry – Support, ${spct(ent/px-1)}).`:"";
+    return vbox("wait","WAIT FOR PULLBACK",`BUY signal, but ${why.join(" · ")}.${at}`);
+  }
+  async function fillLowUp(t){
+    const box=$("rcLowUp"); if(!box||box.dataset.t!==t) return;
+    if(!document.getElementById("rcLowCss")){const st=document.createElement("style");st.id="rcLowCss";
+      st.textContent=".rc-lowd{font-size:11px;opacity:.7;text-align:right;margin:-4px 0 6px}"+
+        ".rc-verdict{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;margin:10px 0 4px;padding:9px 12px;border-radius:9px;font-size:12.5px;line-height:1.45;border:1px solid rgba(127,127,127,.35)}"+
+        ".rc-verdict b{font-weight:700;letter-spacing:.05em}.rc-verdict.buy{background:rgba(34,160,90,.14);border-color:#22a05a}.rc-verdict.buy b{color:#22a05a}"+
+        ".rc-verdict.wait{background:rgba(214,150,30,.15);border-color:#d6961e}.rc-verdict.wait b{color:#d6961e}"+
+        ".rc-verdict.sell{background:rgba(220,60,60,.14);border-color:#dc3c3c}.rc-verdict.sell b{color:#dc3c3c}.rc-verdict.watch b,.rc-verdict.early b{opacity:.75}";document.head.appendChild(st)}
+    try{ if(!HIST[t]) HIST[t]=await fetch("history/"+encodeURIComponent(t)+".json?v="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}); }
+    catch(e){box.innerHTML='<p class="rc-note">No price history for '+esc(t)+' yet.</p>';return}
+    if(!box.isConnected) return;
+    const P=HIST[t].price||[], L=HIST[t].labels||[];
+    if(P.length<5){box.innerHTML='<p class="rc-note">Not enough price history yet.</p>';return}
+    const m1=lowFrom(P,L,20), m3=lowFrom(P,L,63); if(m1&&m3&&m3.date===m1.date&&m3.ago===m1.ago) m3.same=true;
+    const one=(k,o)=>!o?"":row(k,o.pct>0.05?"+"+o.pct.toFixed(1)+"%":"0.0%",o.pct>0.05?"g":"")+
+      `<div class="rc-lowd">${o.same?"same low as the 20-day low":o.ago===0?"the low is today":"from "+money(o.lo,2)+" on "+esc(o.date)+" · "+o.ago+" trading day"+(o.ago===1?"":"s")+" ago"}</div>`;
+    const tag=p=>p<5?'<b class="a">near the low</b>':p<15?'<b class="g">early bounce</b>':'<b class="g">bounced a lot — wait for a pullback</b>';
+    box.innerHTML=`<div class="rc-grid"><div>${one("Up from 20-day low",m1)}</div><div>${one("Up from 3-month low",m3)}</div></div>`+verdict(ALL.get(t),m1)+
+      (m1?`<div class="rc-note">Bounce so far: ${tag(m1.pct)}. Recent low = lowest close of the last 20 trading days, the low of the current swing (the same 20-day low the CSP card uses); the 3-month low (${m3?m3.n:63} trading days) is the bottom of the bigger move. The verdict above combines it with the low's age, the signal, Reward / risk (1.5× or more), the upper band and the risk line.</div>`:"");
+  }
   // ---- STRONG REBOUND tag days + 3-check rebound checklist (2026-11-21) ----
   // Same rules as the Tracker's section 2 tag (weekly average = Suggested Entry).
   // Checklist from a 4-year test (~15,000 rebound days on strong stocks, 2022-2026):
@@ -2138,7 +2192,7 @@ function mountAlerts(){
     svg.addEventListener("pointerleave",()=>{cross.setAttribute("visibility","hidden");show(n2-1)});
   }
   window.openReportCard=function(t){
-    const d=ensure(); $("rcBody").innerHTML=body(t);
+    const d=ensure(); $("rcBody").innerHTML=body(t); fillLowUp(t);
     if(!d.open) d.showModal(); $("rcBody").scrollTop=0;
   };
   // capture phase so a ticker inside an expandable row opens the card only
