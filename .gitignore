@@ -27,4 +27,5 @@
 !history/
 !history/*.json
 !timesfm_forecast.js
+!report_card.js
 !timesfm_forecast.json
