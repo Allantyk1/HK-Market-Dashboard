@@ -1,4 +1,4 @@
-/* AI forecast popup (added 2026-12-13)
+/* AI forecast popup (added 2026-12-13; Chronos-2 side by side added 2026-12-23)
    Google TimesFM 3.0 ~1-month price forecast for the ticker cards, plus the
    model's own graded report card. Reads timesfm_forecast.json (built by
    forecast_timesfm.py in the daily refresh). Uses each page's colour tokens
@@ -8,14 +8,18 @@
    Public API:  TimesFM.load()      -> Promise<boolean>  (never rejects)
                 TimesFM.has(t)
                 TimesFM.button(row) -> HTML for the "AI fcst" button (row or ticker string)
-                TimesFM.open(t) */
+                TimesFM.open(t)
+   2026-12-23: when the file carries Amazon's Chronos-2 forecast too ("c2" per ticker,
+   report_card_c2 / status_c2 at the top), the popup shows both models side by side,
+   draws Chronos-2 on the fan chart in violet, and grades the two in one table.
+   KEEP THE COPIES IN THE US, KLSE AND HANG SENG FOLDERS IDENTICAL. */
 (function () {
   const FILE = 'timesfm_forecast.json';
   let DATA = null, loading = null, dlg = null, HOVER = null;
   const ROWS = {};
 
   const css = `
-  .tfm-btn,dialog.tfm-dlg{--tfm-panel:var(--panel,var(--surface,#0f172a));--tfm-panel-2:var(--panel-2,var(--surface-raised,#1e293b));--tfm-ink:var(--ink,var(--text,#e5e7eb));--tfm-ink-dim:var(--ink-dim,var(--text-muted,#9ca3af));--tfm-ink-faint:var(--ink-faint,var(--text-muted,#6b7280));--tfm-line:var(--line,var(--border,#334155));--tfm-amber:var(--amber,var(--gold,#f59e0b));--tfm-blue:var(--blue,#5b9cf6);--tfm-green:var(--green,var(--buy,#22c55e));--tfm-red:var(--red,var(--sell,#ef4444))}
+  .tfm-btn,dialog.tfm-dlg{--tfm-panel:var(--panel,var(--surface,#0f172a));--tfm-panel-2:var(--panel-2,var(--surface-raised,#1e293b));--tfm-ink:var(--ink,var(--text,#e5e7eb));--tfm-ink-dim:var(--ink-dim,var(--text-muted,#9ca3af));--tfm-ink-faint:var(--ink-faint,var(--text-muted,#6b7280));--tfm-line:var(--line,var(--border,#334155));--tfm-amber:var(--amber,var(--gold,#f59e0b));--tfm-blue:var(--blue,#5b9cf6);--tfm-green:var(--green,var(--buy,#22c55e));--tfm-red:var(--red,var(--sell,#ef4444));--tfm-c2:#a78bfa}
   .tfm-btn{font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.03em;color:var(--tfm-ink-dim);background:var(--tfm-panel-2);
     border:1px solid var(--tfm-line);border-radius:5px;padding:2px 7px;margin-left:6px;cursor:pointer;vertical-align:1px;line-height:1.4;white-space:nowrap}
   .tfm-btn:hover{color:var(--tfm-blue);border-color:var(--tfm-blue)}
@@ -57,6 +61,13 @@
   .tfm-note{font-size:11.5px;color:var(--tfm-ink-dim);line-height:1.55;margin-top:14px}
   .tfm-empty{padding:16px 0;color:var(--tfm-ink-dim);font-size:13px}
   .up{color:var(--tfm-green)} .dn{color:var(--tfm-red)}
+  .tfm-cmp{width:100%;border-collapse:collapse;font:500 12px 'IBM Plex Mono',monospace;font-variant-numeric:tabular-nums}
+  .tfm-cmp th{font-size:10px;text-transform:uppercase;letter-spacing:.05em;padding:6px 8px;border-bottom:1px solid var(--tfm-line);text-align:right;font-weight:600}
+  .tfm-cmp th:first-child,.tfm-cmp td:first-child{text-align:left;color:var(--tfm-ink-dim);font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:12px}
+  .tfm-cmp td{text-align:right;padding:7px 8px;border-bottom:1px solid color-mix(in srgb,var(--tfm-line) 60%,transparent);vertical-align:top}
+  .tfm-cmp td small{display:block;color:var(--tfm-ink-faint);font-size:10.5px;margin-top:1px}
+  .tfm-cmp .t1{color:var(--tfm-amber)} .tfm-cmp .t2{color:var(--tfm-c2)}
+  .tfm-cmp tr.d td{font-size:11px;color:var(--tfm-ink-dim);padding-top:0;border-bottom:1px solid var(--tfm-line)}
   @media (max-width:560px){.tfm-strip{grid-template-columns:1fr 1fr}.tfm-strip .tfm-box:last-child{grid-column:1/-1}}`;
 
   function injectCss() {
@@ -89,7 +100,7 @@
     const t = typeof row === 'string' ? row : row && row.ticker;
     if (!t || !has(t)) return '';
     if (typeof row === 'object') ROWS[t] = row;
-    return `<button type="button" class="tfm-btn" data-tfm="${esc(t)}" title="TimesFM AI price forecast, about 1 month ahead">AI fcst</button>`;
+    return `<button type="button" class="tfm-btn" data-tfm="${esc(t)}" title="AI price forecast, about 1 month ahead (TimesFM${DATA.model_c2 ? ' + ' + esc(DATA.model_c2) : ''})">AI fcst</button>`;
   }
 
   function chart(d) {
@@ -98,7 +109,8 @@
     if (!n || !path.length) return '';
     const total = n - 1 + DATA.horizon_days;
     const x = i => padL + (W - padL - padR) * i / total;
-    const vals = closes.filter(v => v != null).concat(...path.map(r => [r[0], r[4]]));
+    const p2 = d.c2 && d.c2.path && d.c2.path.length === path.length ? d.c2.path : null;
+    const vals = closes.filter(v => v != null).concat(...path.map(r => [r[0], r[4]]), ...(p2 ? p2.map(r => [r[0], r[4]]) : []));
     let lo = Math.min(...vals), hi = Math.max(...vals);
     const pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad;
     const y = v => padT + (H - padT - padB) * (1 - (v - lo) / (hi - lo));
@@ -107,15 +119,18 @@
     const band = (a, b) => [[x0, y(P)], ...pts.map(([xx, r]) => [xx, y(r[b])]), ...pts.slice().reverse().map(([xx, r]) => [xx, y(r[a])]), [x0, y(P)]]
       .map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
     const line = idx => [[x0, y(P)], ...pts.map(([xx, r]) => [xx, y(r[idx])])].map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+    const line2 = idx => p2 ? [[x0, y(P)], ...p2.map((r, k) => [pts[k][0], y(r[idx])])].map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') : '';
     const hist = closes.map((c, i) => c == null ? null : `${x(i).toFixed(1)},${y(c).toFixed(1)}`).filter(Boolean).join(' ');
     const last = path[path.length - 1], xr = x(total);
     const labs = [{v: last[4], t: 'p90 ' + money(last[4]), c: 'var(--tfm-blue)'}, {v: last[2], t: 'p50 ' + money(last[2]), c: 'var(--tfm-amber)'},
-                  {v: last[0], t: 'p10 ' + money(last[0]), c: 'var(--tfm-blue)'}].map(l => ({...l, y: y(l.v)})).sort((a, b) => a.y - b.y);
+                  {v: last[0], t: 'p10 ' + money(last[0]), c: 'var(--tfm-blue)'}]
+                  .concat(p2 ? [{v: p2[p2.length - 1][2], t: 'C2 ' + money(p2[p2.length - 1][2]), c: 'var(--tfm-c2)'}] : [])
+                  .map(l => ({...l, y: y(l.v)})).sort((a, b) => a.y - b.y);
     for (let i = 1; i < labs.length; i++) if (labs[i].y - labs[i - 1].y < 12) labs[i].y = labs[i - 1].y + 12;
     const labTxt = labs.map(l => `<text x="${xr + 5}" y="${(l.y + 3.5).toFixed(1)}" font-size="10" fill="${l.c}" font-family="IBM Plex Mono,monospace">${l.t}</text>`).join('');
     const dates = DATA.dates || [], fut = DATA.future_dates || [];
     HOVER = {W, pts: closes.map((c, i) => c == null ? null : {x: x(i), y: y(c), date: dates[i], close: c}).filter(Boolean)
-      .concat(pts.map(([xx, r], k) => ({x: xx, y: y(r[2]), date: fut[steps[k] - 1], r, step: steps[k]})))};
+      .concat(pts.map(([xx, r], k) => ({x: xx, y: y(r[2]), date: fut[steps[k] - 1], r, r2: p2 ? p2[k] : null, step: steps[k]})))};
     const tick = [0, Math.floor((n - 1) / 2)].map(i => `<text x="${x(i).toFixed(1)}" y="${H - 6}" font-size="9.5" fill="var(--tfm-ink-faint)" font-family="IBM Plex Mono,monospace">${dshort(dates[i])}</text>`).join('')
       + `<text x="${x0.toFixed(1)}" y="${H - 6}" font-size="9.5" text-anchor="middle" fill="var(--tfm-ink-dim)" font-family="IBM Plex Mono,monospace">today</text>`
       + `<text x="${xr.toFixed(1)}" y="${H - 6}" font-size="9.5" text-anchor="end" fill="var(--tfm-ink-faint)" font-family="IBM Plex Mono,monospace">${dshort(fut[fut.length - 1])}</text>`;
@@ -126,6 +141,9 @@
       <polyline points="${line(0)}" fill="none" stroke="var(--tfm-blue)" stroke-width="1" opacity=".7"/>
       <line x1="${x0}" x2="${xr}" y1="${y(P).toFixed(1)}" y2="${y(P).toFixed(1)}" stroke="var(--tfm-ink-faint)" stroke-width="1" stroke-dasharray="2 4"/>
       <polyline points="${hist}" fill="none" stroke="var(--tfm-ink)" stroke-width="1.6" stroke-linejoin="round"/>
+      ${p2 ? `<polyline points="${line2(4)}" fill="none" stroke="var(--tfm-c2)" stroke-width="1" stroke-dasharray="2 3" opacity=".9"/>
+      <polyline points="${line2(0)}" fill="none" stroke="var(--tfm-c2)" stroke-width="1" stroke-dasharray="2 3" opacity=".9"/>
+      <polyline points="${line2(2)}" fill="none" stroke="var(--tfm-c2)" stroke-width="1.8" stroke-dasharray="5 3"/>` : ''}
       <polyline points="${line(2)}" fill="none" stroke="var(--tfm-amber)" stroke-width="1.8" stroke-dasharray="5 3"/>
       <circle cx="${x0}" cy="${y(P).toFixed(1)}" r="3.5" fill="var(--tfm-ink)"/>
       ${labTxt}${tick}
@@ -148,7 +166,8 @@
       cd.setAttribute('cx', best.x); cd.setAttribute('cy', best.y); cd.style.display = '';
       cd.setAttribute('fill', best.r ? 'var(--tfm-amber)' : 'var(--tfm-ink)');
       tip.innerHTML = best.r
-        ? `<span class="m">~${dshort(best.date)} · day ${best.step}</span><br>median <b>${money(best.r[2])}</b><br><span class="u">${money(best.r[0])} – ${money(best.r[4])}</span> <span class="m">p10–p90</span>`
+        ? `<span class="m">~${dshort(best.date)} · day ${best.step}</span><br>TimesFM <b>${money(best.r[2])}</b> <span class="u">${money(best.r[0])} – ${money(best.r[4])}</span>`
+          + (best.r2 ? `<br><span style="color:var(--tfm-c2)">Chronos-2 <b>${money(best.r2[2])}</b> ${money(best.r2[0])} – ${money(best.r2[4])}</span>` : '') + `<br><span class="m">median · p10–p90</span>`
         : `<span class="m">${dshort(best.date)}</span> <b>${money(best.close)}</b>${P ? `<br><span class="m">${spct(best.close / P - 1)} vs now</span>` : ''}`;
       tip.style.display = '';
       const tw = tip.offsetWidth || 140, left = Math.min(Math.max(best.x * sx, tw / 2 + 4), r.width - tw / 2 - 4);
@@ -176,12 +195,68 @@
     </div><div class="tfm-note" style="margin-top:4px">${g.graded.toLocaleString()} forecasts graded from ${g.runs_graded} daily runs (${dshort(g.first_run)} – ${dshort(g.last_run)}).</div>`;
   }
 
+  // (2026-12-23) the two report cards in one table, row by row
+  function reportCard2() {
+    const a = DATA.report_card || {}, b = DATA.report_card_c2 || {};
+    if (!a.runs_graded && !b.runs_graded) return `<div class="tfm-note" style="margin-top:0">No forecasts are old enough to grade yet. Each daily forecast is checked ${DATA.horizon_days} trading days later (about a month), so the first results for each model appear about a month after it starts. Chronos-2 started on Dec 23, 2026.</div>`;
+    const base = g => g.share_up != null ? Math.max(g.share_up, 1 - g.share_up) : null;
+    const cov = g => g.runs_graded ? `<b class="${g.inside_p10_p90 >= 0.7 && g.inside_p10_p90 <= 0.9 ? 'up' : 'dn'}">${pct(g.inside_p10_p90)}</b>` : '–';
+    const dir = g => g.runs_graded && g.direction_right != null ? `<b class="${g.direction_right - base(g) > 0.02 ? 'up' : g.direction_right < base(g) ? 'dn' : ''}">${pct(g.direction_right)}</b>` : '–';
+    const rk = g => g.runs_graded && g.rank_spread != null ? `<b class="${cls(g.rank_spread)}">${spct(g.rank_spread)}</b><small>won ${g.rank_spread_pos_runs} of ${g.rank_runs} days</small>` : '–';
+    const n = g => g.runs_graded ? `${(g.graded || 0).toLocaleString()}<small>${g.runs_graded} runs</small>` : '0<small>not graded yet</small>';
+    return `<table class="tfm-cmp"><thead><tr><th></th><th class="t1">${esc(DATA.model)}</th><th class="t2">${esc(DATA.model_c2)}</th></tr></thead><tbody>
+      <tr><td>Status</td><td>${esc(DATA.status || 'LEARNING')}</td><td>${esc(DATA.status_c2 || 'LEARNING')}</td></tr>
+      <tr><td>Ended inside p10–p90</td><td>${cov(a)}</td><td>${cov(b)}</td></tr>
+      <tr class="d"><td colspan="3">A well-sized range holds about 80%. Much higher = range too wide; much lower = too narrow.</td></tr>
+      <tr><td>Direction right</td><td>${dir(a)}</td><td>${dir(b)}</td></tr>
+      <tr class="d"><td colspan="3">Compare with always saying "up" or always "down": ${pct(base(a.runs_graded ? a : b))}. Only a model above that has an edge.</td></tr>
+      <tr><td>Favourite 20% vs least-liked 20%</td><td>${rk(a)}</td><td>${rk(b)}</td></tr>
+      <tr><td>Forecasts graded</td><td>${n(a)}</td><td>${n(b)}</td></tr>
+    </tbody></table>`;
+  }
+
   function tickerRecord(d) {
-    const rows = d.graded || [];
-    if (!rows.length) return '';
+    const rows = d.graded || [], rows2 = d.graded_c2 || [];
+    if (!rows.length && !rows2.length) return '';
+    if (rows2.length) {   // both models: one row per forecast date
+      const m = {};
+      rows.forEach(([run, p50, real, ins]) => { m[run] = {run, real, a: p50, ai: ins}; });
+      rows2.forEach(([run, p50, real, ins]) => { m[run] = Object.assign(m[run] || {run, real}, {b: p50, bi: ins}); });
+      const yn = v => v == null ? '' : v ? ' ✓' : ' <span class="dn">✗</span>';
+      return `<div class="tfm-h">This ticker's recent calls</div><table class="tfm-tbl"><thead><tr><th>Made</th><th>TimesFM said</th><th>Chronos-2 said</th><th>Actual</th></tr></thead><tbody>` +
+        Object.values(m).sort((x, y) => y.run.localeCompare(x.run)).slice(0, 6).map(r => `<tr><td>${dshort(r.run)}</td><td class="${cls(r.a)}">${r.a == null ? '–' : spct(r.a) + yn(r.ai)}</td><td class="${cls(r.b)}">${r.b == null ? '–' : spct(r.b) + yn(r.bi)}</td><td class="${cls(r.real)}">${spct(r.real)}</td></tr>`).join('') +
+        `</tbody></table><div class="tfm-note" style="margin-top:4px">✓ = the price ended inside that model's p10–p90 range.</div>`;
+    }
     return `<div class="tfm-h">This ticker's recent calls</div><table class="tfm-tbl"><thead><tr><th>Made</th><th>Median said</th><th>Actual</th><th>In range?</th></tr></thead><tbody>` +
       rows.slice().reverse().map(([run, p50, real, ins]) => `<tr><td>${dshort(run)}</td><td class="${cls(p50)}">${spct(p50)}</td><td class="${cls(real)}">${spct(real)}</td><td>${ins ? 'yes' : '<span class="dn">no</span>'}</td></tr>`).join('') +
       `</tbody></table>`;
+  }
+
+  // (2026-12-23) the two forecasts in one table, plus whether they agree
+  function compare(d) {
+    if (!d.c2 || !d.c2.ret || !DATA.model_c2) return '';
+    const a = d.ret, b = d.c2.ret, la = d.path[d.path.length - 1], lb = d.c2.path[d.c2.path.length - 1];
+    const end = DATA.future_dates[DATA.future_dates.length - 1];
+    const cell = (v, pr) => `<span class="${cls(v)}">${spct(v)}</span><small>${money(pr)}</small>`;
+    const rng = (r, l) => `${spct(r[0], 0)} to ${spct(r[4], 0)}<small>${money(l[0])} – ${money(l[4])}</small>`;
+    const mid = (r, l) => `${spct(r[1], 0)} to ${spct(r[3], 0)}<small>${money(l[1])} – ${money(l[3])}</small>`;
+    const blend = (a[2] + b[2]) / 2;
+    return `<div class="tfm-h">Two models side by side</div>
+      <table class="tfm-cmp"><thead><tr><th>~${dshort(end)} (${DATA.horizon_days} trading days)</th><th class="t1">${esc(DATA.model)}</th><th class="t2">${esc(DATA.model_c2)}</th></tr></thead><tbody>
+      <tr><td>Median</td><td>${cell(a[2], la[2])}</td><td>${cell(b[2], lb[2])}</td></tr>
+      <tr><td>Likely range (p10–p90)</td><td>${rng(a, la)}</td><td>${rng(b, lb)}</td></tr>
+      <tr><td>Middle 40% (p30–p70)</td><td>${mid(a, la)}</td><td>${mid(b, lb)}</td></tr>
+      <tr><td>Range width</td><td>±${pct((a[4] - a[0]) / 2, 1)}</td><td>±${pct((b[4] - b[0]) / 2, 1)}</td></tr>
+      <tr><td>Average of the two medians</td><td colspan="2"><span class="${cls(blend)}">${spct(blend)}</span><small>${money(d.px * (1 + blend))}</small></td></tr>
+      </tbody></table>`;
+  }
+  function agreeChip(d) {
+    if (!d.c2 || !d.c2.ret) return '';
+    const a = d.ret[2], b = d.c2.ret[2], flat = v => Math.abs(v) < 0.005;
+    if (flat(a) && flat(b)) return `<span class="tfm-chip">Both models: about flat</span>`;
+    if (a > 0 && b > 0) return `<span class="tfm-chip g">Both models see a rise</span>`;
+    if (a < 0 && b < 0) return `<span class="tfm-chip r">Both models see a fall</span>`;
+    return `<span class="tfm-chip a">Models disagree on direction</span>`;
   }
 
   function body(t) {
@@ -193,8 +268,10 @@
     const r = d.ret, end = DATA.future_dates[DATA.future_dates.length - 1], last = d.path[d.path.length - 1];
     const st = DATA.status || 'LEARNING';
     const stCls = st === 'SOME EDGE' ? 'g' : st === 'NO EDGE' ? 'r' : 'a';
-    const chips = [`<span class="tfm-chip ${stCls}">Report card: ${esc(st)}</span>`, `<span class="tfm-chip">${esc(DATA.model)} · prices only, no news or earnings</span>`];
+    const chips = [`<span class="tfm-chip ${stCls}">Report card: ${esc(st)}</span>`, `<span class="tfm-chip">${esc(DATA.model)}${d.c2 ? ' + ' + esc(DATA.model_c2) : ''} · prices only, no news or earnings</span>`];
     if (DATA.as_of && d.session < DATA.as_of) chips.push(`<span class="tfm-chip a">Last price ${dshort(d.session)}, older than the rest</span>`);
+    if (d.c2) chips.push(agreeChip(d));
+    if (d.hist) chips.push(`<span class="tfm-chip a">Only ${d.hist} days of price history (new listing): less reliable than the others</span>`);
     const width = (r[4] - r[0]) / 2;
     let em = '';
     if (d.em) {
@@ -213,12 +290,16 @@
       <div class="tfm-box"><div class="tfm-lbl">Median · ~${dshort(end)}</div><div class="tfm-big ${cls(r[2])}">${money(last[2])}</div><div class="tfm-sub"><span class="${cls(r[2])}">${spct(r[2])}</span> in ${DATA.horizon_days} trading days</div></div>
       <div class="tfm-box"><div class="tfm-lbl">Likely range (p10–p90)</div><div class="tfm-big">±${pct(width, 1)}</div><div class="tfm-sub">${money(last[0])} – ${money(last[4])} · ${spct(r[0], 0)} to ${spct(r[4], 0)}</div></div>
       ${em}</div>`;
-    const note = `<div class="tfm-note"><b>How to read it.</b> Google's TimesFM model looks only at ${esc(label(t))}'s past daily closes and projects a spread of outcomes for the next ${DATA.horizon_days} trading days. The dashed orange line is the middle outcome (p50); the dark band is the middle 40% (p30–p70) and the light band the middle 80% (p10–p90). If it is well calibrated, about 8 times in 10 the price ends inside the light band. It knows nothing about earnings, news or the market mood, so it is a second opinion on <b>how far</b> a stock tends to move, not a buy or sell signal. Check the report card before trusting the direction. ${esc(DATA.caveat || '')} Built ${esc((DATA.generated_at || '').replace('T', ' ').slice(0, 16))}.</div>`;
+    const note2 = d.c2 ? ` <b>Two models.</b> Amazon's Chronos-2 (violet) reads the same closes in its own way. When both medians point the same way, the call is a little firmer; when they disagree, treat the direction as a coin toss and use the wider of the two ranges.` : '';
+    const note = `<div class="tfm-note"><b>How to read it.</b> Google's TimesFM model looks only at ${esc(label(t))}'s past daily closes and projects a spread of outcomes for the next ${DATA.horizon_days} trading days. The dashed orange line is the middle outcome (p50); the dark band is the middle 40% (p30–p70) and the light band the middle 80% (p10–p90). If it is well calibrated, about 8 times in 10 the price ends inside the light band. It knows nothing about earnings, news or the market mood, so it is a second opinion on <b>how far</b> a stock tends to move, not a buy or sell signal. Check the report card before trusting the direction.${note2} ${esc(DATA.caveat || '')} Built ${esc((DATA.generated_at || '').replace('T', ' ').slice(0, 16))}.</div>`;
     return head + `<div class="tfm-chips">${chips.join('')}</div>` + strip +
+      compare(d) +
       `<div class="tfm-h">Forecast fan</div><div class="tfm-chart">${chart(d)}</div>
-       <div class="tfm-leg"><span><i style="background:var(--tfm-ink)"></i>last ${d.closes.length} closes</span><span><i style="background:var(--tfm-amber)"></i>median</span><span><i style="background:color-mix(in srgb,var(--tfm-blue) 40%,transparent)"></i>p30–p70</span><span><i style="background:color-mix(in srgb,var(--tfm-blue) 18%,transparent)"></i>p10–p90</span></div>` +
+       <div class="tfm-leg"><span><i style="background:var(--tfm-ink)"></i>last ${d.closes.length} closes</span><span><i style="background:var(--tfm-amber)"></i>${d.c2 ? 'TimesFM median' : 'median'}</span><span><i style="background:color-mix(in srgb,var(--tfm-blue) 40%,transparent)"></i>p30–p70</span><span><i style="background:color-mix(in srgb,var(--tfm-blue) 18%,transparent)"></i>p10–p90</span>${d.c2 ? '<span><i style="background:var(--tfm-c2)"></i>Chronos-2 median, dotted p10 / p90</span>' : ''}</div>` +
       tickerRecord(d) +
-      `<div class="tfm-h">Model report card · ${esc(st)}</div><div class="tfm-note" style="margin:0 0 8px">${esc(DATA.status_msg || '')}</div>` + reportCard() + note;
+      (DATA.report_card_c2
+        ? `<div class="tfm-h">Model report cards</div><div class="tfm-note" style="margin:0 0 8px">${esc(DATA.status_msg || '')}</div>` + reportCard2()
+        : `<div class="tfm-h">Model report card · ${esc(st)}</div><div class="tfm-note" style="margin:0 0 8px">${esc(DATA.status_msg || '')}</div>` + reportCard()) + note;
   }
 
   function ensure() {
@@ -261,7 +342,8 @@
       if (!d || !d.ret || d.ret[2] == null || !d.px) return;
       const med = d.ret[2];
       if (m > 0 ? med >= m : med > 0)
-        out.push({t, px: d.px, med, p10: d.ret[0], p30: d.ret[1], p70: d.ret[3], p90: d.ret[4], medPx: d.px * (1 + med), hist: d.hist || 0});
+        out.push({t, px: d.px, med, p10: d.ret[0], p30: d.ret[1], p70: d.ret[3], p90: d.ret[4], medPx: d.px * (1 + med), hist: d.hist || 0,
+                  c2: d.c2 && d.c2.ret ? d.c2.ret[2] : null});
     });
     return out.sort((a, b) => b.med - a.med);
   }
@@ -269,15 +351,17 @@
     if (!DATA) return null;
     const f = DATA.future_dates || [];
     return {asOf: DATA.as_of, end: f[f.length - 1] || null, days: DATA.horizon_days, status: DATA.status || '',
-            n: DATA.n || Object.keys(DATA.tickers || {}).length, shareUp: DATA.market ? DATA.market.share_up : null};
+            n: DATA.n || Object.keys(DATA.tickers || {}).length, shareUp: DATA.market ? DATA.market.share_up : null,
+            model2: DATA.model_c2 || null, status2: DATA.status_c2 || null};
   }
   function upsideWhy(r) {
     if (!r) return '';
     const M = meta() || {}, end = M.end ? `~${dshort(M.end)}` : `in ${M.days || 21} trading days`;
     const wide = r.p10 != null && r.p10 < -0.10 ? ' <span class="warn">⚠ wide range: 1 in 10 outcomes is 10%+ lower</span>' : '';
+    const c2 = r.c2 == null ? '' : ` · <span style="color:#a78bfa">Chronos-2 ${spct(r.c2)}</span> ${r.c2 > 0 ? '<span class="muted">(agrees)</span>' : '<span class="warn">(disagrees)</span>'}`;
     const young = r.hist ? ` <span class="muted">· only ${r.hist} days of history</span>` : '';
     return `<div class="scan-why">AI median <b>${spct(r.med)}</b> by ${end} → <b>${money(r.medPx)}</b>`
-      + ` · likely range ${spct(r.p10, 0)} to ${spct(r.p90, 0)} <span class="muted">(p10–p90) · report card: ${esc(M.status || 'n/a')}</span>${young}${wide}</div>`;
+      + ` · likely range ${spct(r.p10, 0)} to ${spct(r.p90, 0)} <span class="muted">(p10–p90) · report card: ${esc(M.status || 'n/a')}</span>${c2}${young}${wide}</div>`;
   }
 
   window.TimesFM = {load, has, button, open, upside, upsideWhy, meta};
