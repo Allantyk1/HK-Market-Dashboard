@@ -553,7 +553,7 @@ function renderEdgeSection(T,PUBLIC){
     <div class="ctl"><span class="lbl">Fund buys from</span>
       <div class="seg" id="useTrim"><button type="button" data-v="0" title="Only the cash entered">Cash only</button><button type="button" data-v="1" title="Cash plus trimming positions above the max per stock">+ Trims</button><button type="button" data-v="2" title="Cash, trims, and selling every REVIEW EXIT position in full">+ Trims &amp; exits</button></div></div>
     <div class="ctl"><span class="lbl">Max per stock</span>
-      <div class="seg" id="cap"><button type="button" data-v="10">10%</button><button type="button" data-v="15">15%</button><button type="button" data-v="20">20%</button></div></div>
+      <div class="seg" id="cap"><button type="button" data-v="10">10%</button><button type="button" data-v="15">15%</button><button type="button" data-v="20">20%</button><button type="button" data-v="30">30%</button></div></div>
     <div class="ctl"><span class="lbl">If no short-term rule passes</span>
       <div class="seg" id="fallback"><button type="button" data-v="combo" title="Buy today's Combo stocks: the rule with the best 5-year record">★ Combo (5-yr tested)</button><button type="button" data-v="prov" title="Follow the best rule so far, even though it has not passed the test yet">Provisional leader</button><button type="button" data-v="cash" title="Fund nothing; hold cash or an index fund">Hold cash</button></div></div>
     <nav class="jump" aria-label="Jump to section"><a href="#smk">0 Market &amp; rotation</a><a href="#s1">1 Scoreboard</a><a href="#s2">2 Portfolio</a><a href="#s3">3 Buy list</a><a href="#s4">4 Month plan</a><a href="#sdw">5 Dip watch</a><a href="#spa">6 Price alerts</a><a href="#s5" id="jump5" hidden>7 Actual P&amp;L</a></nav>
@@ -612,7 +612,7 @@ function renderEdgeSection(T,PUBLIC){
           <button type="button" class="btn ghost" id="pfGridAdd">Add 5 rows</button><button type="button" class="btn ghost" id="pfGridCancel">Cancel</button>
           <span class="upl-status" style="margin:0">Ticker and shares are required; average cost is optional but needed for P/L and risk lines.</span></div>
       </div>
-      <div class="upl-status" id="pfStatus">Columns needed: <b>Ticker</b>, <b>Shares</b>, <b>Average cost</b> (optional: Price, Name). Moomoo / broker exports with Symbol, Quantity, Average Cost or Diluted Cost also work. HK codes can be written 700, 00700, HK.00700 or 0700.HK. Your file is read <b>only in this browser</b>: it is never sent to a server or saved in the published data.</div>
+      <div class="upl-status" id="pfStatus">Columns needed: <b>Ticker</b>, <b>Shares</b>, <b>Average cost</b> (optional: Price, Name). <b>Or</b> a trade journal with <b>Date</b>, <b>Ticker</b>, <b>Action</b> (BUY / SELL / OPENING), <b>Shares</b>, <b>Price</b> (optional: Fees), like the “My Trades” sheet of HK_Trade_Tracker.xlsx: the holdings are worked out for you. Moomoo / broker exports with Symbol, Quantity, Average Cost or Diluted Cost also work. HK codes can be written 700, 00700, HK.00700 or 0700.HK. Your file is read <b>only in this browser</b>: it is never sent to a server or saved in the published data.</div>
     </div>
     <p class="lede" id="pfLede"></p>
     <div class="tiles" id="pfTiles"></div>
@@ -1172,7 +1172,59 @@ function parseCSV(text){const rows=[];let row=[],f="",q=false;
     if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}
     else if(c==='"')q=true; else if(c===","){row.push(f);f=""} else if(c==="\n"||c==="\r"){if(c==="\r"&&text[i+1]==="\n")i++;row.push(f);rows.push(row);row=[];f=""} else f+=c}
   if(f!==""||row.length){row.push(f);rows.push(row)} return rows.filter(r=>r.some(x=>String(x).trim()!==""))}
+/* ---- trade-journal upload (US 2026-12-02, HK port 2026-12-26) ----
+   A file with Date, Ticker, Action (BUY / SELL / OPENING), Shares and Price
+   columns - e.g. the "My Trades" sheet of HK_Trade_Tracker.xlsx - is read as a list
+   of trades and turned into holdings, the same way the Trade Tracker does it:
+   OPENING rows first, then trades by date (then file order); BUY / OPENING add
+   shares and cost (price x shares + fees); SELL removes shares at the average
+   cost; DIVIDEND and option rows are skipped; positions that end at 0
+   are dropped. A SELL of more shares than held is flagged, not guessed. */
+const JCOLS={date:["date","tradedate","transactiondate","filldate"],action:["action","side","buysell","transaction","tradetype","type"],
+  qty:["sharescontracts","shares","quantity","qty","units","filledqty"],price:["pricepershare","price","fillprice","tradeprice","avgprice"],
+  fee:["fees","fee","commission","commissions","charges"],opt:["callput","putcall","optiontype","right"],
+  name:["company","name","description"],note:["notes","note","remarks","comment"]};
+function findJ(H,key){for(const c of JCOLS[key]){const i=H.indexOf(c);if(i>=0)return i}for(const c of JCOLS[key]){const i=H.findIndex(h=>h.startsWith(c));if(i>=0)return i}return -1}
+const JACT=a=>{a=String(a??"").trim().toUpperCase();if(/^(BUY|BOUGHT|B)$/.test(a))return "BUY";if(/^(SELL|SOLD|S)$/.test(a))return "SELL";if(/^(OPENING|OPEN|OPENINGBALANCE|OPENING BALANCE|TRANSFER IN)$/.test(a))return "OPENING";return null};
+function dateKey(v){if(typeof v==="number"&&v>20000&&v<80000)return (v-25569)*864e5;const t=Date.parse(String(v??"").trim());return isFinite(t)?t:-Infinity}
+function journalToHoldings(rows,fileName){
+  let hi=rows.findIndex(r=>{const H=r.map(norm);return findCol(r,"ticker")>=0&&findJ(H,"date")>=0&&findJ(H,"action")>=0&&findJ(H,"qty")>=0});
+  if(hi<0) return null;
+  const H=rows[hi].map(norm), ix={ticker:findCol(rows[hi],"ticker")}; for(const k in JCOLS) ix[k]=findJ(H,k);
+  const body=rows.slice(hi+1);
+  if(!body.some(r=>JACT(r[ix.action]))) return null;           // an "Action" column that isn't BUY/SELL: not a journal
+  const T=[]; let opt=0, other=0, ex=0, div=0;
+  body.forEach((r,i)=>{
+    const a=JACT(r[ix.action]), t=cleanTicker(r[ix.ticker]), q=numOf(r[ix.qty]);
+    if(!a&&!t) return;
+    if(/^DIV/i.test(String(r[ix.action]??"").trim())){div++;return}   // HK: cash dividends don't change shares or cost
+    if(ix.note>=0&&/example/i.test(String(r[ix.note]??""))){ex++;return}
+    if(ix.opt>=0&&String(r[ix.opt]??"").trim()&&!/^stock$/i.test(String(r[ix.opt]).trim())){opt++;return}
+    if(!a||!t||!/^(\d{4,5}\.HK|[A-Z][A-Z0-9-]{0,9})$/.test(t)||!(q>0)){other++;return}
+    T.push({i,a,t,q,p:ix.price>=0?numOf(r[ix.price]):NaN,fee:ix.fee>=0?(numOf(r[ix.fee])||0):0,d:dateKey(r[ix.date]),dRaw:r[ix.date],name:ix.name>=0?String(r[ix.name]??"").trim():""});
+  });
+  if(!T.length) throw new Error("the trade journal has no BUY / SELL / OPENING rows for shares");
+  T.sort((x,y)=>(x.a==="OPENING"?0:1)-(y.a==="OPENING"?0:1)||x.d-y.d||x.i-y.i);
+  const pos=new Map(), warn=[]; let noPrice=0;
+  for(const x of T){
+    const P0=pos.get(x.t)||{sh:0,cost:0,name:x.name};
+    if(x.name&&!P0.name) P0.name=x.name;
+    if(x.a==="SELL"){
+      if(x.q>P0.sh+1e-9) warn.push(`${x.t}: sold ${+x.q.toFixed(4)} on ${typeof x.dRaw==="number"?new Date(x.d).toISOString().slice(0,10):x.dRaw} but only ${+P0.sh.toFixed(4)} held then`);
+      const left=Math.max(0,P0.sh-x.q); P0.cost=P0.sh>0?P0.cost*left/P0.sh:0; P0.sh=left;
+    } else {
+      if(!isFinite(x.p)) noPrice++;
+      P0.cost+=(isFinite(x.p)?x.p*x.q:0)+x.fee; P0.sh+=x.q;
+    }
+    pos.set(x.t,P0);
+  }
+  const out=[...pos.entries()].filter(([t,v])=>v.sh>1e-9).map(([t,v])=>({ticker:t,shares:+v.sh.toFixed(6),cost:v.cost/v.sh,price:NaN,name:v.name}));
+  if(!out.length) throw new Error("every position in the trade journal is closed (0 shares left)");
+  return {fileName,at:isoLocal(new Date()),rows:out,skipped:other,hasCost:noPrice===0,kind:"journal",
+    journal:{trades:T.length,options:opt,dividends:div,closed:pos.size-out.length,warn,examples:ex}};
+}
 function rowsToHoldings(rows,fileName){
+  const j=journalToHoldings(rows,fileName); if(j) return j;     // trade journal first (it also has Ticker + Shares columns)
   // header = first row that has a ticker-like and a shares-like column
   let hi=rows.findIndex(r=>findCol(r,"ticker")>=0&&findCol(r,"shares")>=0);
   if(hi<0) throw new Error("couldn't find a Ticker/Symbol column and a Shares/Quantity column");
@@ -1180,6 +1232,7 @@ function rowsToHoldings(rows,fileName){
   const out=new Map(); let skipped=0;
   for(const r of rows.slice(hi+1)){
     const t=cleanTicker(r[ix.ticker]), sh=numOf(r[ix.shares]);
+    if(ix.name>=0&&/\(example/i.test(String(r[ix.name]??""))) continue;
     if(!t||!/^(\d{4,5}\.HK|[A-Z][A-Z0-9-]{0,9})$/.test(t)||!(sh>0)){skipped++;continue}
     const cost=ix.cost>=0?numOf(r[ix.cost]):NaN, price=ix.price>=0?numOf(r[ix.price]):NaN;
     const prev=out.get(t);   // same ticker twice (e.g. two lots): merge, weighting the cost
@@ -1193,8 +1246,10 @@ function loadXlsxLib(){return window.XLSX?Promise.resolve():new Promise((ok,bad)
   sc.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";sc.onload=ok;sc.onerror=()=>bad(new Error("could not load the Excel reader - save the file as CSV and try again"));document.head.appendChild(sc)})}
 async function readFile(file){
   if(/\.(xlsx|xls)$/i.test(file.name)){await loadXlsxLib();const wb=XLSX.read(await file.arrayBuffer(),{type:"array"});
-    for(const name of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:""});try{return rowsToHoldings(rows,file.name)}catch(e){}}
-    throw new Error("no sheet had a Ticker/Symbol column and a Shares/Quantity column");}
+    const found=[];
+    for(const name of wb.SheetNames){const rows=XLSX.utils.sheet_to_json(wb.Sheets[name],{header:1,raw:true,defval:""});try{const r=rowsToHoldings(rows,file.name);r.sheet=name;found.push(r)}catch(e){}}
+    if(found.length) return found.find(r=>r.kind==="journal")||found[0];
+    throw new Error("no sheet had holdings (Ticker, Shares, Average cost) or trades (Date, Ticker, Action, Shares, Price)");}
   return rowsToHoldings(parseCSV(await file.text()),file.name);
 }
 function currentPortfolio(){
@@ -1213,7 +1268,10 @@ function renderUploadStatus(pf){
   if(!PUBLIC&&P.pfSource!=="upload"){st.className="upl-status";st.innerHTML=`Loaded <b>${esc(UPLOAD.fileName)}</b> (${UPLOAD.rows.length} holdings). Pick "My uploaded file" to use it.`;return}
   const miss=pf.holdings.filter(h=>!h.inScreener);
   st.className="upl-status";
-  st.innerHTML=`Using <b>${esc(UPLOAD.fileName)}</b>: ${UPLOAD.rows.length} holding${UPLOAD.rows.length===1?"":"s"}, worth <b>${money(pf.total_value)}</b> at the ${dshort(D.as_of_session)} close`+
+  const J=UPLOAD.journal;
+  st.innerHTML=`Using <b>${esc(UPLOAD.fileName)}</b>${UPLOAD.sheet?` (sheet “${esc(UPLOAD.sheet)}”)`:""}: ${UPLOAD.rows.length} holding${UPLOAD.rows.length===1?"":"s"}, worth <b>${money(pf.total_value)}</b> at the ${dshort(D.as_of_session)} close`+
+    (J?`<br>Read as a <b>trade journal</b>: ${J.trades} share trades → ${UPLOAD.rows.length} open position${UPLOAD.rows.length===1?"":"s"}${J.closed?`, ${J.closed} closed`:""}${J.dividends?`; ${J.dividends} dividend row${J.dividends===1?"":"s"} ignored`:""}${J.options?`; ${J.options} option row${J.options===1?"":"s"} skipped (options aren't planned here)`:""}. Average cost includes fees.`+
+      (J.warn.length?`<br><span style="color:var(--amber)">Check your journal: ${J.warn.slice(0,5).map(esc).join("; ")}${J.warn.length>5?` (+${J.warn.length-5} more)`:""}. Those sells were capped at the shares held.</span>`:""):"")+
     (UPLOAD.skipped?` · ${UPLOAD.skipped} row${UPLOAD.skipped===1?"":"s"} skipped (no ticker or shares)`:"")+
     (!UPLOAD.hasCost?` · <span style="color:var(--amber)">no average-cost column, so risk lines and P/L are blank</span>`:"")+
     (miss.length?`<br><span style="color:var(--amber)">Not in the screener (no signals, priced from ${miss.some(h=>h.priceFrom==="your file")?"your file":"cost"}): ${miss.map(h=>esc(h.ticker)).join(", ")}</span>`:"")+
@@ -1241,7 +1299,7 @@ function initUpload(){
   $("pfRemember").addEventListener("change",e=>{P.pfRemember=e.target.checked;save();
     try{ if(P.pfRemember&&UPLOAD) localStorage.setItem(UPKEY,JSON.stringify(UPLOAD)); else localStorage.removeItem(UPKEY);}catch(x){} render()});
   // type holdings into a blank grid (the "empty template" without a file)
-  const gridRows=n=>Array.from({length:n},()=>`<tr><td><input data-c="t" placeholder="e.g. AAPL" autocapitalize="characters"></td><td><input data-c="s" inputmode="decimal" placeholder="10"></td><td><input data-c="c" inputmode="decimal" placeholder="185.50"></td></tr>`).join("");
+  const gridRows=n=>Array.from({length:n},()=>`<tr><td><input data-c="t" placeholder="e.g. 700" autocapitalize="characters"></td><td><input data-c="s" inputmode="decimal" placeholder="100"></td><td><input data-c="c" inputmode="decimal" placeholder="480"></td></tr>`).join("");
   $("pfType").addEventListener("click",()=>{
     const pre=UPLOAD?UPLOAD.rows:[];
     $("pfGridTbl").innerHTML=`<thead><tr><th class="l">Ticker</th><th class="l">Shares</th><th class="l">Average cost (HKD)</th></tr></thead><tbody>`+gridRows(Math.max(10,pre.length+3))+`</tbody>`;
@@ -1260,9 +1318,20 @@ function initUpload(){
     catch(err){ st.className="upl-status err"; st.textContent=`Couldn't use those rows: ${err.message}.`; }});
   $("pfTemplateX").addEventListener("click",async()=>{
     try{ await loadXlsxLib();
-      const ws=XLSX.utils.aoa_to_sheet([["Ticker","Shares","Average Cost","Name"],["AAPL",10,185.5,"Apple Inc. (example: replace or delete)"],["","","",""]]);
+      const ws=XLSX.utils.aoa_to_sheet([["Ticker","Shares","Average Cost","Name"],["0700.HK",100,480,"Tencent (example: replace or delete)"],["","","",""]]);
       ws["!cols"]=[{wch:10},{wch:10},{wch:14},{wch:40}];
-      const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Portfolio"); XLSX.writeFile(wb,"portfolio_template.xlsx"); }
+      const wj=XLSX.utils.aoa_to_sheet([["Date","Ticker","Action","Shares","Price (HK$ per share)","Fees (HK$)","Notes"],
+        ["2026-10-02","0700.HK","OPENING",100,480,0,"example: shares you already had - replace or delete"],
+        ["2026-10-15","1398.HK","BUY",1000,7.2,28,"example - replace or delete"],
+        ["2026-11-03","1398.HK","SELL",1000,7.6,30,"example - replace or delete"]]);
+      wj["!cols"]=[{wch:12},{wch:9},{wch:10},{wch:8},{wch:20},{wch:10},{wch:48}];
+      const wh=XLSX.utils.aoa_to_sheet([["How to use (fill ONE of the two sheets)"],[""],
+        ["Holdings (simplest)","One row per stock you own now: Ticker, Shares, Average Cost. Copy it from your broker app (a Moomoo positions export works as is)."],
+        ["Trade journal","One row per trade: Date, Ticker, Action (BUY, SELL or OPENING for shares you already had), Shares, Price, Fees. The page works out your holdings and average cost. Dividend and option rows are skipped."],
+        ["",'If both sheets have rows, the Trade journal sheet is used. Rows whose note says "example" are ignored.'],
+        ["Privacy","The file is read in your browser only; it is never uploaded or saved on the website."]]);
+      wh["!cols"]=[{wch:22},{wch:110}];
+      const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Holdings"); XLSX.utils.book_append_sheet(wb,wj,"Trade journal"); XLSX.utils.book_append_sheet(wb,wh,"How to use"); XLSX.writeFile(wb,"portfolio_template.xlsx"); }
     catch(err){ $("pfStatus").className="upl-status err"; $("pfStatus").textContent=err.message; }});
   $("pfTemplate").addEventListener("click",()=>{
     const csv="Ticker,Shares,Average Cost,Name\n0700.HK,100,480.00,Tencent (example: replace or delete)\n";

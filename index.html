@@ -1845,27 +1845,56 @@ function renderTickerTape(items){
 }
 
 // --- Model check-ups (2026-10-17) ---------------------------------------
-// Monthly model review = monthly_model_review.bat (grades matured Top-20
-// cohorts, RSI refinement, retrains the win-rate model). Due 30 days after the
-// last training, or once a new month starts (from the 6th, when last month's
-// cohort can be graded). If winrate_predictions.json is missing, the one-time
-// setup (setup_winrate_model.bat) hasn't been run or pushed yet.
-const MODEL_DUE_DAYS = 30, MODEL_SOON_DAYS = 5, COHORT_GRADE_DAY = 6;
-// Box-rule backtest (backtest_box_momentum.py) is re-run quarterly by hand;
-// update this date when you re-run it.
-const BOX_BACKTEST_LAST = '2026-10-12', BOX_BACKTEST_EVERY_DAYS = 91;
-function daysBetween(a, b){ return Math.floor((b - a) / 864e5); }
+// HK port 2026-12-26 of the US desk's two reminders.
+// Monthly model review = monthly_model_review.bat (grades matured Top-20 cohorts and
+// retrains the HK win-rate model). Due 30 days after the last training, or once a new
+// month starts (from the 6th, when last month's cohort can be graded).
+// Box-rule backtest = run_box_backtest.bat; its run date is read from
+// box_momentum_report.json, so there is no date to edit here.
+const MODEL_DUE_DAYS = 30, MODEL_SOON_DAYS = 5, COHORT_GRADE_DAY = 6, BOX_BACKTEST_EVERY_DAYS = 91;
+function daysBetween(a, b){ return Math.round((b - a) / 864e5); }
 function fmtDay(d){ return d.toLocaleDateString(undefined, {day:'numeric', month:'short', year:'numeric'}); }
 async function renderModelChecks(){
-  // HK desk (2026-11-26): no win-rate model / monthly review here (those are US-only
-  // scripts), so this box only carries the two habits that keep the HK pages right.
-  const el = document.getElementById('modelChecks');
-  const rows = [];
+  const el = document.getElementById('modelChecks'), rows = [];
+  const today = new Date(); today.setHours(0,0,0,0);
+  const grab = async f => { try{ const r = await fetch(f + '?v=' + Date.now(), {cache:'no-store'}); return r.ok ? await r.json() : null; }catch(e){ return null; } };
+  const [wp, bx] = await Promise.all([grab('winrate_predictions.json'), grab('box_momentum_report.json')]);
+  if (!wp || !wp.model_trained_at){
+    rows.push({cls:'setup', badge:'SET UP', title:'Win-rate model not set up',
+      msg:'Double-click <code>monthly_model_review.bat</code> in your HK screener folder once (a few minutes; it reuses the prices the daily refresh already keeps).'});
+  } else {
+    const trained = new Date(wp.model_trained_at); trained.setHours(0,0,0,0);
+    const age = daysBetween(trained, today);
+    const newMonth = (today.getFullYear()*12 + today.getMonth()) > (trained.getFullYear()*12 + trained.getMonth());
+    const due = age >= MODEL_DUE_DAYS || (newMonth && today.getDate() >= COHORT_GRADE_DAY);
+    const nextDue = new Date(Math.min(trained.getTime() + MODEL_DUE_DAYS*864e5,
+                    new Date(trained.getFullYear(), trained.getMonth()+1, COHORT_GRADE_DAY).getTime()));
+    const left = daysBetween(today, nextDue);
+    const status = (wp.status || '').replace(/\s*\|\s*/g, ' · ');
+    rows.push({cls: due ? 'due' : '', badge: due ? 'DUE NOW' : (left <= MODEL_SOON_DAYS ? `IN ${left}D` : 'OK'),
+      badgeCls: due ? 'due' : (left <= MODEL_SOON_DAYS ? 'soon' : 'ok'),
+      title: 'Monthly model review',
+      msg: `Last trained ${fmtDay(trained)} (${age} day${age === 1 ? '' : 's'} ago)${due ? '' : ` · next due ${fmtDay(nextDue)}`}. ` +
+           (due ? 'Double-click <code>monthly_model_review.bat</code>: grades last month\'s Top-20 picks and retrains the HK win-rate model. ' : '') +
+           (status ? `<br>Model status: ${status}` : '')});
+  }
+  const ran = bx && bx.meta && bx.meta.run_at ? new Date(bx.meta.run_at.slice(0,10) + 'T00:00:00') : null;
+  if (!ran){
+    rows.push({cls:'setup', badge:'SET UP', title:'Quarterly box-rule backtest', msg:'Double-click <code>run_box_backtest.bat</code> once (a few seconds).'});
+  } else {
+    const next = new Date(ran.getTime() + BOX_BACKTEST_EVERY_DAYS*864e5), left = daysBetween(today, next), sug = bx.suggested_rebound;
+    rows.push({cls: left <= 0 ? 'due' : '', badge: left <= 0 ? 'DUE NOW' : (left <= 14 ? `IN ${left}D` : 'OK'), badgeCls: left <= 0 ? 'due' : (left <= 14 ? 'soon' : 'ok'),
+      title: 'Quarterly box-rule backtest',
+      msg: `Re-tests the green / white box pattern on 3 years of Hong Kong prices. Last run ${fmtDay(ran)} · next ${fmtDay(next)}. ` +
+           (left <= 0 ? 'Double-click <code>run_box_backtest.bat</code>. ' : '') +
+           `<br>Result: ${sug ? `${sug.min_white} to ${sug.max_white} white days after a green run beat the average` : 'no white-box count reliably beat simply holding the same stocks'}.`});
+  }
   rows.push({cls:'', badge:'DAILY', badgeCls:'ok', title:'Which stock-picking rule is working',
     msg:'The <a href="lookahead.html">Look-ahead</a> tab re-scores every rule each day and says which one to follow. Check it at least every two weeks.'});
   rows.push({cls:'', badge:'EACH TRADE', badgeCls:'ok', title:'Key every HK buy, sell and dividend into HK_Trade_Tracker.xlsx',
     msg:'One row per trade on the <code>My Trades</code> sheet (yellow cells). The next <code>daily_refresh_all.bat</code> run updates this page, the Portfolio tab and Look-ahead sections 2 and 7.'});
-  document.getElementById('modelCount').textContent = '';
+  const nDue = rows.filter(r => r.cls === 'due' || r.cls === 'setup').length;
+  document.getElementById('modelCount').textContent = nDue ? `(${nDue} due)` : '';
   el.innerHTML = rows.map(r => `<div class="model-row ${r.cls}"><span class="model-badge ${r.badgeCls || r.cls}">${r.badge}</span>
     <div><div class="t">${r.title}</div><div class="m">${r.msg}</div></div></div>`).join('');
 }
@@ -2000,5 +2029,274 @@ initThemeToggle();
 load();
 </script>
 <script>window.RC_NO_CLICKS = true;</script><script src="report_card.js"></script><!-- 2026-12-23: ticker card + "Stock card" lookup box (bottom right) -->
+<!-- BUYCHECK START (2026-12-29 buy + sell check, HK private version; safe to remove this whole block) -->
+<style>
+#bcBar{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:40;display:flex;border-radius:24px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#bcBar button{min-height:44px;padding:0 13px;border:0;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;background:#1f6feb}#bcBar button+button{background:#a8470c}
+#bcDlg{margin:auto;--b:#151b23;--b2:#1f2733;--t:#e8edf3;--m:#a3afbd;--l:#364152;--r:#ff8a80;--rb:#4a1d1d;--a:#ffcc66;--ab:#453614;--g:#7ee2a0;--gb:#173d28;width:min(540px,calc(100vw - 20px));max-height:calc(100dvh - 24px);overflow:auto;padding:16px;border:1px solid var(--l);border-radius:14px;background:var(--b);color:var(--t);font:15px/1.45 system-ui,sans-serif;box-sizing:border-box}
+html[data-theme=light] #bcDlg{--b:#fff;--b2:#f1f4f8;--t:#17202b;--m:#54616f;--l:#cdd5df;--r:#a11212;--rb:#fde4e2;--a:#7a4b00;--ab:#fff0cc;--g:#0c6634;--gb:#ddf5e6}
+#bcDlg::backdrop{background:rgba(0,0,0,.6)}
+#bcDlg *{box-sizing:border-box}
+#bcDlg [hidden]{display:none!important}
+#bcDlg h2{margin:0;font-size:19px}#bcDlg .bh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+#bcDlg button{font:600 14px system-ui,sans-serif;color:var(--t);cursor:pointer}
+#bcDlg button.x{width:44px;height:44px;border:0;background:none;font-size:24px}
+#bcDlg .bcTabs{display:grid;grid-template-columns:1fr 1fr;margin-bottom:12px;border:1px solid var(--l);border-radius:10px;overflow:hidden}
+#bcDlg .bcTabs button{min-height:44px;border:0;background:var(--b2);color:var(--m)}#bcDlg .bcTabs button[aria-pressed=true]{background:#1f6feb;color:#fff}#bcDlg .bcTabs button+button[aria-pressed=true]{background:#a8470c}
+#bcDlg label{display:block;font-size:13px;color:var(--m)}
+#bcDlg input:not([type=checkbox]),#bcDlg select{display:block;width:100%;height:46px;margin-top:4px;padding:0 10px;font:16px system-ui,sans-serif;color:var(--t);background:var(--b2);border:1px solid var(--l);border-radius:8px}
+#bcDlg .g3{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:10px}#bcDlg .g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+#bcDlg .v{margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--b2)}#bcDlg .v b{display:block;font-size:18px}
+#bcDlg .v.stop{background:var(--rb);color:var(--r)}#bcDlg .v.wait{background:var(--ab);color:var(--a)}#bcDlg .v.ok{background:var(--gb);color:var(--g)}#bcDlg .v span{color:var(--t)}
+#bcDlg .bt{margin-top:10px;padding:10px 14px;border:1px solid var(--l);border-radius:10px;font-variant-numeric:tabular-nums}
+#bcDlg .bt div{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}#bcDlg .bt strong{font-size:22px}#bcDlg .bt em{font-style:normal;font-weight:700}#bcDlg .bt em.up{color:var(--r)}#bcDlg .bt em.dn{color:var(--g)}#bcDlg .bt small{display:block;font-size:13px;color:var(--m)}
+#bcDlg ul{margin:12px 0 0;padding-left:20px}#bcDlg li{margin:5px 0}
+#bcDlg table{width:100%;border-collapse:collapse;margin-top:12px;font-variant-numeric:tabular-nums}#bcDlg td,#bcDlg th{padding:7px 4px;border-top:1px solid var(--l);text-align:right;font-weight:400}#bcDlg th{color:var(--m);font-size:13px}#bcDlg td:first-child,#bcDlg th:first-child{text-align:left}
+#bcDlg .n{margin:12px 0 0;font-size:13px;color:var(--m)}
+#bcDlg .alt{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}#bcDlg .alt button{min-height:44px;padding:0 12px;border:1px solid var(--l);border-radius:8px;background:var(--b2)}
+#bcDlg .ls{margin-top:10px}#bcDlg .ls button{display:flex;width:100%;min-height:44px;padding:8px 4px;gap:10px;justify-content:space-between;text-align:left;border:0;border-top:1px solid var(--l);background:none}#bcDlg .ls span{font-weight:400;color:var(--m);text-align:right}
+#bcDlg details{margin-top:12px;padding:4px 12px;border:1px solid var(--l);border-radius:10px}#bcDlg summary{min-height:40px;line-height:40px;font-weight:600;cursor:pointer}
+#bcDlg .hr{display:grid;grid-template-columns:1.2fr 1fr 1fr 44px;gap:6px;margin-bottom:6px}#bcDlg .hr button{border:0;background:none;font-size:20px;height:46px;margin-top:4px}
+#bcDlg .ck{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;color:var(--t)}#bcDlg .ck input{width:20px;height:20px}
+#bcBar :focus-visible,#bcDlg :focus-visible{outline:3px solid #58a6ff;outline-offset:-3px}
+</style>
+<div id="bcBar"><button type="button" id="bcOpen">Buy check</button><button type="button" id="bcOpenS">Sell check</button></div>
+<dialog id="bcDlg" aria-labelledby="bcT">
+<div class="bh"><h2 id="bcT">Check before I buy</h2><button class="x" type="button" aria-label="Close">×</button></div>
+<div class="bcTabs"><button type="button" id="bcMB" aria-pressed="true">Buy</button><button type="button" id="bcMS" aria-pressed="false">Sell</button></div>
+<div class="g3"><label>Code or name<input id="bcK" list="bcL" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="700"></label><label>HK$ amount<input id="bcA" inputmode="decimal"></label><label>or shares<input id="bcS" inputmode="decimal"></label></div>
+<datalist id="bcL"></datalist>
+<div class="alt" id="bcQ" hidden><button type="button" data-q="3">Sell a third</button><button type="button" data-q="2">Half</button><button type="button" data-q="1">All</button></div>
+<div class="g2"><label id="bcFw">Paid for by<select id="bcF"></select></label><label>High-beta limit<select id="bcG"><option value="auto">Plan (auto)</option><option value="25">25%</option><option value="35">35%</option><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option></select></label></div>
+<div id="bcR" aria-live="polite"></div>
+
+</dialog>
+<script>
+(function(){
+"use strict";
+/* ---- rules: edit here ---- */
+const MK="HK",HIGH_BETA=1.2,NOT_DEFENSIVE=0.9,MAX_POS=15 /* % of stocks, as on Look-ahead */,EARN_DAYS=7,STALE_DAYS=5;
+const C={
+ US:{cur:"$",sfx:"",data:"dashboard_data.json",ex:500,mkt:"S&P 500",atr:3,lot:0,up:"lookaheadUpload_public",lev:"PLTU AVL RAM SOXL SOXS TQQQ SQQQ AMDL SPCH GGLL AMZU NVDL NVDU TSLL UPRO SPXL TNA FAS TECL LABU BITX MUU INTW METU MSFU AAPU CONL MSTU MSTX QLD SSO USD ROM",fix:{DRAM:3.7,SGOV:0,BIL:0},cash:["SGOV","BIL"],none:"cash or SGOV is another choice"},
+ HK:{cur:"HK$",sfx:".HK",data:"dashboard_data.json",ex:5000,mkt:"Hang Seng",atr:3,lot:1,up:"lookaheadUpload_public",lev:"7552.HK 7500.HK 7300.HK 7226.HK 7200.HK",fix:{},cash:[],none:"waiting in cash is another choice",foot:"Check the board lot in your broker app before ordering."},
+ KLSE:{cur:"RM",sfx:".KL",data:"dashboard-data.json",ex:2000,mkt:"KLCI",atr:2,lot:100,up:"klseLookaheadUpload_public",lev:"",fix:{},cash:[],none:"waiting in cash is another choice"}
+}[MK];
+const LEV=new Set(C.lev.split(" ").filter(Boolean)),CASH=new Set(C.cash),BETA_FIX=C.fix; /* betas missing from vol_regime.json */
+const LEVRX=/\b[23](\.\d)?x\b|ultrapro|proshares ultra\b|leverage shares|direxion daily/i;
+const $=i=>document.getElementById(i),dlg=$("bcDlg");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const usd=(v,d=0)=>(v<0?"−":"")+C.cur+Math.abs(Number(v)).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const num=v=>{const n=parseFloat(String(v).replace(/[$,\s]/g,""));return n>0?n:0};
+const pr=v=>usd(v,MK==="US"||v>=10?2:3);
+const shs=n=>(+n.toFixed(2)).toLocaleString("en-US");
+const norm=t=>String(t).trim().toUpperCase().replace(/^US\./,"").replace(/\.US$/,"");
+let D=null,last="A",mode="buy";
+/* accepts 1155, 1155.KL, 700, or a name such as MAYBANK */
+function resolve(s){
+  const q=norm(s);if(!q)return "";if(MK==="US")return q.replace(".","-");
+  let k=q.replace(/\.(KL|HK)$/,"");if(/^\d{1,4}$/.test(k))k=k.padStart(4,"0");
+  if(D.T[k+C.sfx]||D.H[k+C.sfx]||/^\d/.test(k))return k+C.sfx;
+  const n=t=>(D.T[t].name||"").toUpperCase(),all=Object.keys(D.T);
+  const ex=all.filter(t=>n(t)===q);if(ex.length===1)return ex[0];
+  const st=all.filter(t=>n(t).startsWith(q));return st.length===1?st[0]:"";
+}
+const label=t=>MK==="US"?t:((D.T[t]||D.H[t]||{}).name||t)+" ("+t.replace(C.sfx,"")+")";
+async function load(){
+  const j=async f=>{const r=await fetch(f,{cache:"no-store"});if(!r.ok)throw Error(f);return r.json()};
+  const [d,v]=await Promise.all([j(C.data),j("vol_regime.json")]);
+  const T={},H={},rot=v.rotation||{},K=MK==="KLSE";
+  for(const x of (K?d.all:d.all_tickers)||[]){
+    if(K){const e=x.detail||{},p=x.price,s50=p/(1+(e.pctVsSma50||0)/100),s200=p/(1+(e.pctVsSma200||0)/100);
+      T[x.ticker]={name:x.name,p,mid:e.bbMid,low:e.bbLower,up:e.bbUpper,risk:e.riskLine,atr:e.atr14,kdj:x.kdjAction,ed:x.earningsDays,ee:x.earningsEstimate,macd:x.macdSignal,combo:!!x.combo,
+        sell:x.macdSignal==="Bearish"&&x.emaTrend==="Bearish",down:e.pctVsSma50!=null&&e.pctVsSma200!=null&&p<s200&&s50<s200};}
+    else T[x.ticker]={name:x.company,p:x.current_price,mid:x.middle_bb,low:x.support_lower_bb,up:x.resistance_upper_bb,risk:x.risk_line,atr:x.atr14,kdj:x.kdj_action,ed:x.earnings_days,ee:x.earnings_estimate,sell:x.signal==="SELL"};
+  }
+  for(const h of (K?d.portfolio:(d.portfolio||{}).holdings)||[])H[h.ticker]=K?{t:h.ticker,name:h.name,p:h.currentPrice,mv:h.marketValue,sh:h.shares,cost:h.avgCost}:{t:h.ticker,name:h.company,p:h.current_price,mv:h.market_value,sh:h.shares,cost:h.avg_cost};
+  let view=null;if(K)try{view=(await j("vol_regime_view.json")).view}catch(e){}
+  const cyc=rot.biweekly||rot.monthly||{};
+  return {T,H,B:rot.betas||{},rg:v.regime||{},view,atrm:d.riskAtrMult||C.atr,gone:cyc.dropped_stocks||cyc.dropped_low||[],
+    alts:K?[...(rot.low||[]),...(rot.next_low||[])].filter(a=>a.eligible!==false):[...(rot.low_beta_etfs||[]),...(rot.low_beta_stocks||[])],
+    spark:(((v.vol||{}).VXN||{}).spark||[]).filter(x=>x[1]!=null),gen:d.generated_at||d.generatedAt};
+}
+const isLev=t=>LEV.has(t)||(MK==="US"&&LEVRX.test((D.T[t]||D.H[t]||{}).name||""));
+const beta=t=>typeof D.B[t]==="number"?D.B[t]:(t in BETA_FIX?BETA_FIX[t]:null);
+/* unknown beta counts as high, so risk is never understated */
+const isHigh=t=>isLev(t)||beta(t)===null||beta(t)>=HIGH_BETA;
+
+const ymd=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const RG={defensive:"fear persisting",risk_on:"fear has faded",fresh:"fresh fear spike",late_rally:"calm and near highs",neutral:"neutral"};
+function limit(){
+  const o=$("bcG").value;if(o!=="auto")return {pct:+o,why:"Limit set by you.",auto:false};
+  if(MK!=="US"){
+    let pct=D.rg.auto_high_beta_pct??D.rg.high_beta_pct??50,why="Limit from your Look-ahead mix: "+pct+"/"+(100-pct)+" ("+(RG[D.rg.key]||"default")+").";
+    const w=D.view,t=ymd();
+    if(w&&w.shift_from<=t&&t<=w.until&&pct>w.max_high_beta_pct){pct=w.max_high_beta_pct;why="Limit "+pct+"%: your own view caps high beta until "+w.until+"."}
+    else if(w&&t<w.shift_from)why+=" Your own view caps it at "+w.max_high_beta_pct+"% from "+w.shift_from+".";
+    return {pct,why,auto:true};
+  }
+  const s=D.spark.map(x=>x[1]),n=s.length,q=D.T.QQQ,now=n?s[n-1]:null;
+  const run=f=>{let k=0;for(let i=n-1;i>=0&&f(s[i]);i--)k++;return k};
+  const low=run(x=>x<22),hi=run(x=>x>=30),qok=q&&q.mid!=null&&q.p>q.mid;
+  let pct=50,why="VXN "+(now==null?"not available":now.toFixed(1))+": 50/50 plan. Rises to 60% after 5 closes under 22 with QQQ above its middle band ("+Math.min(low,5)+" of 5 so far).";
+  if(hi>=3){pct=25;why="VXN at or above 30 for "+hi+" closes: defensive 25/75."}
+  else if(low>=5&&qok){pct=60;why="VXN under 22 for "+low+" closes and QQQ above its middle band: up to 60%."}
+  return {pct,why,now,auto:true};
+}
+
+function mix(val,cash){
+  let tot=cash||0,hb=0,bs=0,bw=cash||0;
+  for(const t in val){const v=val[t];if(!(v>0))continue;tot+=v;if(isHigh(t))hb+=v;const b=beta(t);if(b!==null){bs+=b*v;bw+=v}}
+  return {tot,hb:tot?hb/tot*100:0,b:bw?bs/bw:null};
+}
+const vals=()=>{const v={};for(const k in D.H)v[k]=D.H[k].mv;return v};
+const stale=()=>{const a=(Date.now()-new Date(D.gen))/864e5;return a>STALE_DAYS?"The data is "+Math.floor(a)+" days old. Refresh before relying on this.":""};
+function check(t,amt,from){
+  const x=D.T[t],b=beta(t),lev=isLev(t),high=isHigh(t),L=limit(),stop=[],wait=[],good=[];
+  const v0=vals(),v1={...v0};if(from&&v1[from]!=null)v1[from]=Math.max(0,v1[from]-amt);v1[t]=(v1[t]||0)+amt;
+  const A=mix(v0),Z=mix(v1),pf=A.tot>0,pos0=pf?(v0[t]||0)/A.tot*100:0,pos=v1[t]/Z.tot*100;
+  const swapDown=from&&!lev&&beta(from)!==null&&b!==null&&b<beta(from)&&Z.hb<=A.hb+.01;
+  if(lev)stop.push("Leveraged or inverse ETF. Your plan is to sell these, not add.");
+  if(high&&!lev&&b===null)wait.push("No beta on file for "+label(t)+". I'm counting it as high beta to be safe.");
+  else if(high&&!lev&&!pf)wait.push("High beta ("+b.toFixed(1)+"): it tends to move about "+b.toFixed(1)+" times as much as the market.");
+  else if(high&&!lev&&Z.hb>L.pct){
+    if(swapDown)wait.push("High beta ("+b.toFixed(1)+"), but it replaces "+label(from)+" ("+beta(from).toFixed(1)+"), so risk goes down. You're still over your "+L.pct+"% limit.");
+    else stop.push("High beta ("+b.toFixed(1)+"). You'd be at "+Z.hb.toFixed(0)+"% high beta; your limit is "+L.pct+"%.");
+  }else if(high&&!lev){
+    if(L.auto&&L.now!=null&&L.now>=25)stop.push("High beta with VXN at "+L.now.toFixed(1)+". Your plan has no high-beta buys at 25 or above.");
+    else good.push("High beta ("+b.toFixed(1)+"), but still inside your "+L.pct+"% limit.");
+  }
+  if(!high&&b!==null){
+    if(b>=NOT_DEFENSIVE)wait.push("Beta "+b.toFixed(2)+": it moves with the market, so it isn't really defensive.");
+    else good.push("Low beta ("+b.toFixed(2)+")"+(pf?". High beta goes from "+A.hb.toFixed(1)+"% to "+Z.hb.toFixed(1)+"%.":": it tends to move less than the market."));
+  }
+  if(D.gone.includes(t)&&x&&x.mid&&x.p<x.mid)wait.push("It just dropped off your low-beta list and is below its middle band. Your rule says don't add.");
+  if(pf&&pos>MAX_POS&&!CASH.has(t))(high?stop:wait).push(label(t)+" would be "+pos.toFixed(0)+"% of your stocks (your maximum is "+MAX_POS+"%).");
+  let e1=null,e2=null;
+  if(x){
+    const p=x.p,m=x.mid,s=x.low,u=x.up,cb=x.combo&&x.macd!=="Bearish"&&!x.sell;
+    if(x.sell){if(MK==="KLSE")stop.push("SELL signal: MACD and EMA trend are both bearish. Your stock card says don't buy.");
+      else wait.push("The screener's signal is SELL."+(MK==="US"?" Only your ★ Combo picks ignore this.":"")+"")}
+    if(x.down)wait.push("Downtrend: below its 200-day average. This group did worst in your 5-year test.");
+    if(x.combo){if(cb)good.push("★ Combo pick with a bullish MACD. Your test says buy at the close, not wait for a dip.");else if(!x.sell)wait.push("★ Combo pick, but its MACD is bearish. Your test says wait until it turns bullish.")}
+    if(m>0&&s>0){if(!cb){e1=m;e2=s+(m-s)/2}
+      if(!cb&&u&&p>=u)wait.push("Price is at or above its upper band ("+pr(u)+"). No dip, don't chase.");
+      else if(!cb&&p>m)wait.push("Price "+pr(p)+" is above your Entry 1 ("+pr(m)+").");
+      else if(p<=m)good.push("Price "+pr(p)+" is at or below your Entry 1 ("+pr(m)+").");}
+    if(x.risk&&p<x.risk)wait.push("Price is below its risk line ("+pr(x.risk)+").");
+    if(x.ed!=null&&x.ed>=0&&x.ed<=EARN_DAYS)wait.push("Earnings in "+x.ed+" day"+(x.ed===1?"":"s")+(x.ee?" (estimated)":"")+".");
+    if(C.lot>1&&amt/p<C.lot-.01)wait.push("One lot is "+C.lot+" shares, about "+usd(C.lot*p)+". This amount is too small.");
+  }else if(!CASH.has(t))wait.push(label(t)+" isn't in the screener, so there are no price levels to check.");
+  if(stale())wait.push(stale());
+  return {t,amt,stop,wait,good,A,Z,L,pf,pos0,pos,e1,e2,verdict:stop.length?"stop":wait.length?"wait":"ok"};
+}
+/* Sell check. Exit = the Look-ahead page's REVIEW EXIT rules. Money raised is counted as cash (beta 0). */
+function sellCheck(t,sh){
+  const h=D.H[t],x=D.T[t],p=h.p,b=beta(t),lev=isLev(t),high=isHigh(t),L=limit(),exit=[],trim=[],soft=[],keep=[];
+  const v0=vals(),A=mix(v0),pos0=h.mv/A.tot*100,third=h.sh/3;let sug=0,sugWhy="";
+  const rnd=n=>C.lot?Math.min(h.sh,Math.ceil(n/C.lot-1e-9)*C.lot):Math.min(h.sh,Math.ceil(n-1e-9));
+  if(lev)exit.push("Leveraged or inverse ETF. Your plan is to sell these.");
+  if(x){
+    const rl=x.atr&&h.cost?h.cost-D.atrm*x.atr:null;
+    if(rl&&p<rl)exit.push("Price "+pr(p)+" is below your risk line ("+pr(rl)+", which is "+D.atrm+" × ATR under your average cost).");
+    if(x.sell)exit.push("The screener's signal is SELL."+(MK==="US"?" Ignore this if it's one of your ★ Combo picks.":"")+"");
+    if(x.kdj==="Exit")exit.push("KDJ says Exit.");
+    if(x.down&&!exit.length)soft.push("Downtrend: below its 200-day average.");
+    if(x.up&&p>=x.up){trim.push("Price is at or above its upper band ("+pr(x.up)+"), your price to sell a third.");sug=third;sugWhy="a third, because the price is at its upper band"}
+  }
+  if(pos0>MAX_POS&&!CASH.has(t)){trim.push("It's "+pos0.toFixed(0)+"% of your stocks (your maximum is "+MAX_POS+"%).");const n=(h.mv-MAX_POS/100*A.tot)/p;if(n>sug){sug=n;sugWhy="enough to get back to "+MAX_POS+"%"}}
+  if(exit.length){sug=h.sh;sugWhy=lev?"all of it, because it's leveraged or inverse":"exit rules cover the whole position, so decide whether to sell it or keep it for a reason"}
+  sug=rnd(sug);
+  if(!sh)sh=sug||rnd(third);const over=sh>h.sh+1e-6;sh=Math.min(sh,h.sh);
+  const cash=sh*p,v1={...v0};v1[t]=Math.max(0,h.mv-cash);const Z=mix(v1,cash),pos=v1[t]/Z.tot*100;
+  if(high&&!lev&&A.hb>L.pct){
+    soft.push((b===null?"No beta on file, so it counts as high beta":"High beta ("+b.toFixed(1)+")")+", and you're over your "+L.pct+"% limit ("+A.hb.toFixed(0)+"% now). Selling lowers your risk.");
+    if(x&&x.up&&p<x.up&&!exit.length)soft.push("Price "+pr(p)+" is below its upper band ("+pr(x.up)+"), where your rule sells a third.");
+  }
+  if(!high&&b!==null&&b<NOT_DEFENSIVE)keep.push("Low beta ("+b.toFixed(2)+"). Selling it doesn't reduce your high-beta share.");
+  if(high&&!lev&&A.hb<=L.pct)keep.push("You're inside your "+L.pct+"% high-beta limit, so you don't need to sell it to cut risk.");
+  if(!x)soft.push(label(t)+" isn't in the screener, so there are no price levels to check.");
+  if(over)soft.push("You only hold "+shs(h.sh)+" shares, so I used that.");
+  if(!exit.length&&sug&&sh>sug*1.05+.01)soft.push("The rule only asks for about "+shs(sug)+" shares. You're checking "+shs(sh)+".");
+  if(stale())soft.push(stale());
+  const pl=h.cost?(p-h.cost)*sh:null;
+  return {t,sh,cash,exit,trim,soft,keep,A,Z,L,pos0,pos,sug,sugWhy,pl,plp:h.cost?(p/h.cost-1)*100:null,kind:lev?"SELL":exit.length?"REVIEW":trim.length?"TRIM":(high&&A.hb>L.pct)?"OPTIONAL":"KEEP"};
+}
+const row=(n,a,b)=>"<tr><td>"+n+"</td><td>"+a+"</td><td>"+b+"</td></tr>",p1=v=>v.toFixed(1)+"%",li=a=>a.length?"<ul>"+a.map(s=>"<li>"+esc(s)+"</li>").join("")+"</ul>":"";
+function betaBox(A,Z){
+  if(A.b===null||Z.b===null)return "";const d=Z.b-A.b,z=Math.abs(d)<.0005,k=Math.abs(d)<.05?3:2;
+  return '<div class="bt"><small>Portfolio beta</small><div><strong>'+A.b.toFixed(k)+" → "+Z.b.toFixed(k)+'</strong><em class="'+(z?"":d>0?"up":"dn")+'">'+(z?"No change":(d>0?"▲ up ":"▼ down ")+Math.abs(d).toFixed(k))+"</em></div><small>If the "+C.mkt+" falls 1%, your stocks would tend to fall about "+Math.max(0,Z.b).toFixed(1)+"%.</small></div>";
+}
+const foot=L=>'<p class="n">'+esc(L.why)+" Holdings and prices from "+esc(String(D.gen).replace("T"," ").slice(0,16))+". "+(MK==="US"?"Options aren't counted. ":"")+(C.foot?C.foot+" ":"")+"This checks your own rules; it isn't advice.</p>";
+const box=(c,h,t,s)=>'<div class="v '+c+'"><b>'+h+"</b><span>"+(t?"<strong>"+esc(t)+"</strong><br>":"")+s+"</span></div>";
+function render(){
+  if(!D)return;
+  const R=$("bcR"),raw=$("bcK").value,t=resolve(raw),sell=mode==="sell",has=Object.keys(D.H).length>0;
+  $("bcQ").hidden=!(sell&&D.H[t]);$("bcFw").hidden=sell||!has;$("bcA").placeholder=sell?"":String(C.ex);
+  if(norm(raw)&&!t){$("bcS").value="";R.innerHTML=box("","Which stock?","",'No single match for "'+esc(raw)+'". Keep typing, or use its code.');return}
+  const px=(D.T[t]||D.H[t]||{}).p,fl=n=>C.lot?Math.floor(n/C.lot+1e-9)*C.lot:n;
+  if(px){if(last==="S")$("bcA").value=num($("bcS").value)?(num($("bcS").value)*px).toFixed(2):"";else{const n=fl(num($("bcA").value)/px);$("bcS").value=n?(C.lot?n:n.toFixed(2)):""}}
+  const L=limit(),m=mix(vals());
+  if(sell)return renderSell(R,t,has,L,m,px);
+  if(!t){R.innerHTML=(has?box("","You're at "+m.hb.toFixed(0)+"% high beta. Limit: "+L.pct+"%.","","Portfolio beta "+(m.b===null?"–":m.b.toFixed(2))+". Enter a stock to see how it would change."):box("","Enter a stock to check it.","","Add your holdings below to see how a buy would change your portfolio beta."))+foot(L);return}
+  let amt=num($("bcA").value),eg=!amt;if(eg)amt=C.ex;
+  if(C.lot&&px){const n=eg?Math.max(C.lot,fl(amt/px)):fl(amt/px);if(n)amt=n*px}
+  const f=$("bcF").value,c=check(t,amt,f&&f!==t?f:""),h={stop:"DON'T BUY: breaks your plan",wait:"WAIT: read this first",ok:"OK TO BUY: fits your plan"}[c.verdict];
+  const why=[...c.stop,...c.wait];
+  let o=box(c.verdict,h,label(t)+" · "+(eg?"example: ":"")+usd(amt)+(px?" ("+shs(amt/px)+" shares)":""),esc(why[0]||c.good[0]||""));
+  if(c.pf)o+=betaBox(c.A,c.Z);
+  o+=li([...why.slice(1),...(why.length?c.good:c.good.slice(1))]);
+  if(c.pf)o+="<table><thead><tr><th>Your stocks</th><th>Now</th><th>After</th></tr></thead><tbody>"+row("High beta (limit "+c.L.pct+"%)",p1(c.A.hb),p1(c.Z.hb))+row(esc(label(t))+" weight",p1(c.pos0),p1(c.pos))+"</tbody></table>";
+  else o+='<p class="n">Add your holdings below to see how this would change your portfolio beta.</p>';
+  if(c.e1&&c.verdict!=="stop")o+='<p class="n">Your entries: half at '+pr(c.e1)+" or lower, half at "+pr(c.e2)+".</p>";
+  if(c.verdict==="stop"){
+    const seen=new Set(),alt=D.alts.filter(a=>{if(seen.has(a.t)||a.t===t)return false;seen.add(a.t);return check(a.t,amt,"").verdict==="ok"}).slice(0,5);
+    o+='<p class="n">'+(alt.length?"From your low-beta list, these pass every check at this amount:":"Nothing on your low-beta list passes every check today, so "+C.none+".")+"</p>";
+    if(alt.length)o+='<div class="alt">'+alt.map(a=>'<button type="button" data-t="'+esc(a.t)+'">'+esc(label(a.t))+" · "+a.beta.toFixed(2)+"</button>").join("")+"</div>"}
+  R.innerHTML=o+foot(c.L);
+}
+function renderSell(R,t,has,L,m,px){
+  if(!has){R.innerHTML=box("","Add your holdings first","","A sell check needs to know what you own. Open My holdings below.");return}
+  if(!t){
+    const all=Object.keys(D.H).filter(k=>D.H[k].mv>0).map(k=>sellCheck(k,0)),ord={SELL:0,REVIEW:1,TRIM:2},fl=all.filter(c=>c.kind in ord).sort((a,b)=>ord[a.kind]-ord[b.kind]||b.cash-a.cash);
+    R.innerHTML=box("",fl.length?fl.length+" of "+all.length+" holdings meet a sell, review or trim rule":"No holding meets a sell or trim rule","","You're at "+m.hb.toFixed(0)+"% high beta (limit "+L.pct+"%). Portfolio beta "+(m.b===null?"–":m.b.toFixed(2))+".")+
+      (fl.length?'<div class="ls">'+fl.map(c=>'<button type="button" data-t="'+esc(c.t)+'">'+esc(label(c.t))+"<span>"+({SELL:"Sell",REVIEW:"Review exit",TRIM:"Trim"})[c.kind]+" · "+shs(c.sug)+" shares · "+usd(c.cash)+"</span></button>").join("")+"</div>":"")+foot(L);return}
+  if(!D.H[t]){R.innerHTML=box("","You don't hold "+esc(label(t)),"","Pick one of your holdings.");return}
+  const c=sellCheck(t,num($("bcS").value)||(num($("bcA").value)&&px?num($("bcA").value)/px:0)),eg=!num($("bcS").value)&&!num($("bcA").value);
+  const H={SELL:["stop","SELL: your plan is to exit"],REVIEW:["wait","REVIEW EXIT: an exit rule is met"],TRIM:["wait","TRIM: a trim rule is met"],OPTIONAL:["","OPTIONAL: cuts risk, but no sell rule is met"],KEEP:["ok","KEEP: no rule says sell"]}[c.kind];
+  const why=[...c.exit,...c.trim,...(c.kind==="KEEP"?c.keep:[]),...c.soft,...(c.kind==="KEEP"?[]:c.keep)];
+  let o=box(H[0],H[1],label(t)+" · "+(eg?"example: ":"")+"sell "+shs(c.sh)+" of "+shs(D.H[t].sh)+" shares",esc(why[0]||"Nothing to flag."))+betaBox(c.A,c.Z)+li(why.slice(1));
+  if(c.sug)o+='<p class="n"><strong>Your rules point to '+shs(c.sug)+" shares:</strong> "+esc(c.sugWhy)+".</p>";
+  o+="<table><thead><tr><th>Your stocks</th><th>Now</th><th>After</th></tr></thead><tbody>"+row("High beta (limit "+c.L.pct+"%)",p1(c.A.hb),p1(c.Z.hb))+row(esc(label(t))+" weight",p1(c.pos0),p1(c.pos))+row("Cash raised","",usd(c.cash))+(c.pl===null?"":row(c.pl<0?"Loss you'd lock in":"Gain you'd lock in",(c.plp>0?"+":c.plp<0?"−":"")+Math.abs(c.plp).toFixed(1)+"%",usd(c.pl)))+"</tbody></table>";
+  R.innerHTML=o+'<p class="n">"After" counts the money raised as cash with a beta of 0. Fees aren\'t included.</p>'+foot(c.L);
+}
+
+const srcOpts=()=>'<option value="">New cash</option>'+Object.values(D.H).sort((a,b)=>b.mv-a.mv).map(h=>'<option value="'+esc(h.t)+'">Selling '+esc(label(h.t))+" · "+usd(h.mv)+"</option>").join("");
+function setMode(m){mode=m;$("bcMB").setAttribute("aria-pressed",m==="buy");$("bcMS").setAttribute("aria-pressed",m==="sell");$("bcT").textContent="Check before I "+m;$("bcA").value=$("bcS").value="";last="A"}
+async function open(m,t){
+  if(m!==mode)setMode(m);if(!dlg.open)dlg.showModal();if(t)$("bcK").value=t;
+  if(!D){$("bcR").innerHTML='<p class="n">Loading…</p>';
+    try{D=await load()}catch(e){$("bcR").innerHTML=box("wait","Couldn't load the data","","Reload the page, sign in again if asked, and retry. Nothing has been checked.");return}
+    $("bcL").innerHTML=[...new Set([...Object.keys(D.T),...Object.keys(D.H)])].sort().map(k=>'<option value="'+esc(MK==="US"?k:k.replace(C.sfx,""))+'">'+esc((D.T[k]||D.H[k]).name||"")+"</option>").join("");
+    $("bcF").innerHTML=srcOpts()}
+  render();if(!t)$("bcK").focus();
+}
+try{const g=localStorage.getItem("buycheckLimit"+MK+"");if(g)$("bcG").value=g}catch(e){}
+if(!$("bcG").value)$("bcG").value="auto";
+$("bcOpen").onclick=()=>open("buy");$("bcOpenS").onclick=()=>open("sell");dlg.querySelector(".x").onclick=()=>dlg.close();
+$("bcMB").onclick=()=>{setMode("buy");render()};$("bcMS").onclick=()=>{setMode("sell");render()};
+dlg.addEventListener("click",e=>{
+  if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()}
+  const b=e.target.closest("[data-t]"),q=e.target.closest("[data-q]");
+  if(b){$("bcK").value=b.dataset.t.replace(C.sfx||"~","");$("bcF").value="";if(mode==="sell"){$("bcA").value=$("bcS").value=""}last="A";render();dlg.scrollTop=0}
+  if(q){const h=D.H[resolve($("bcK").value)],n=h.sh/+q.dataset.q;$("bcS").value=q.dataset.q==="1"?h.sh:C.lot?Math.max(Math.min(C.lot,h.sh),Math.floor(n/C.lot)*C.lot):n.toFixed(2);last="S";render()}
+});
+$("bcK").oninput=()=>{if(mode==="sell"){$("bcA").value=$("bcS").value="";last="A"}render()};$("bcA").oninput=()=>{last="A";render()};$("bcS").oninput=()=>{last="S";render()};$("bcF").onchange=render;
+$("bcG").onchange=()=>{try{localStorage.setItem("buycheckLimit"+MK+"",$("bcG").value)}catch(e){}render()};
+window.buyCheck=t=>open("buy",t);window.sellCheck=t=>open("sell",t);
+window.__bc=(t,a,f)=>check(resolve(t),a,f?resolve(f):"");window.__sc=(t,n)=>sellCheck(resolve(t),n||0);
+if(location.hash==="#buycheck")open("buy");if(location.hash==="#sellcheck")open("sell");
+})();
+</script>
+<!-- BUYCHECK END -->
 </body>
 </html>
